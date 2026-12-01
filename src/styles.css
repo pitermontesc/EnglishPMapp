@@ -257,7 +257,7 @@ button.mic.closing, button.closing { background: var(--surface); border-color: v
 button.mic svg circle { fill: currentColor; }
 
 /* Story complete */
-.done { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.story-done { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
 .done-score { flex: none; width: 72px; height: 72px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--font-story); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--accent-soft); color: var(--accent); }
 .done-score.good { background: var(--good-soft); color: var(--good); }
@@ -265,7 +265,7 @@ button.mic svg circle { fill: currentColor; }
 .done-score.miss { background: var(--miss-soft); color: var(--miss); }
 .done-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .done-title { font-family: var(--font-story); font-size: 20px; font-weight: 600; }
-@media (max-width: 420px) { .done { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 420px) { .story-done { flex-direction: column; align-items: flex-start; } }
 
 /* Jumping to a section from the plan lands below the sticky top bar */
 section.view > .card { scroll-margin-top: 130px; }
@@ -294,3 +294,117 @@ details.trouble > :not(summary) + :not(summary) { margin-top: 10px; }
 .scene-es { display: none; font-style: normal; margin-top: 2px; }
 #sentences.show-es .scene-es { display: block; }
 .vicon { margin-right: 8px; font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-weight: 400; }
+
+/* ================= Visual refresh: warmer page, soft depth, icons, cover, rewarding feedback ================= */
+:root {
+  --bg: #f4f2ee; --line: #e2ded6; --surface-2: #f8f6f2; --radius: 16px;
+  --shadow: 0 1px 2px rgba(31, 27, 20, .05), 0 8px 24px -12px rgba(31, 27, 20, .16);
+  --shadow-lift: 0 2px 4px rgba(31, 27, 20, .06), 0 16px 32px -12px rgba(31, 27, 20, .24);
+  --flame: #e8590c; --spark: #c98a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --surface-2: #1d2733; --shadow: none; --shadow-lift: 0 0 0 1px var(--line); --flame: #ff9f5a; --spark: #f1c94f; }
+}
+:root[data-theme="dark"] { --surface-2: #1d2733; --shadow: none; --shadow-lift: 0 0 0 1px var(--line); --flame: #ff9f5a; --spark: #f1c94f; }
+
+/* Icons drawn from icons.css masks */
+[data-icon]::before { --s: 16px; }
+nav.tabs a::before, h3[data-icon]::before, .stat[data-icon]::before, .hint.empty::before {
+  content: ""; flex: none; width: var(--s); height: var(--s); background: currentColor;
+  -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+
+/* Brand and tabs */
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+header.top { align-items: center; }
+.logo { width: 34px; height: 34px; border-radius: 9px; box-shadow: var(--shadow); }
+nav.tabs { gap: 4px; padding: 4px; margin-bottom: 10px; width: max-content; max-width: 100%;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); }
+nav.tabs a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px; margin: 0; border: 0; border-radius: 999px;
+  transition: background-color .15s ease, color .15s ease; }
+nav.tabs a:hover { color: var(--ink); background: var(--surface-2); }
+nav.tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 480px) {
+  nav.tabs { width: 100%; }
+  nav.tabs a { flex: 1; justify-content: center; padding: 7px 6px; font-size: 15px; }
+  nav.tabs a::before { display: none; }
+}
+
+/* Cards, headings, buttons */
+.card { border-radius: var(--radius); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--line) 75%, transparent); }
+h3[data-icon] { display: inline-flex; align-items: center; gap: 8px; }
+h3[data-icon]::before { color: var(--accent); }
+button { border-radius: 10px; transition: border-color .15s ease, background-color .15s ease, color .15s ease, transform .1s ease, box-shadow .15s ease; }
+button:active:not(:disabled) { transform: scale(.97); }
+button.primary { box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--accent) 80%, transparent); }
+button.mic { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent));
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 85%, transparent); }
+.reader { border-radius: 0 0 var(--radius) var(--radius); }
+
+/* Story cover: the first picture, edge to edge at the top of the story */
+.cover { margin: -20px -20px 0; }
+.cover .scene { margin: 0; max-width: none; }
+.cover .scene img { aspect-ratio: 21 / 9; object-fit: cover; object-position: center 62%; border: 0; border-radius: var(--radius) var(--radius) 0 0; }
+.cover figcaption { padding: 8px 20px 0; }
+.story:has(#sentences.show-es) .cover .scene-es { display: block; }
+.scene img { border-radius: 12px; box-shadow: var(--shadow); }
+@media (max-width: 420px) { .cover { margin: -16px -16px 0; } .cover figcaption { padding: 8px 16px 0; } }
+
+/* Today's plan: the next step stands out, finished steps turn green */
+.step { border-radius: 14px; box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--line) 75%, transparent); }
+.step.current { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), var(--shadow); }
+.step.current .step-n { background: var(--accent); color: var(--accent-ink); }
+.step.done { background: color-mix(in srgb, var(--good-soft) 55%, var(--surface)); border-color: color-mix(in srgb, var(--good) 28%, var(--line)); }
+
+/* Vocabulary and sound cards */
+.vcard { background: var(--surface-2); border-color: transparent; border-radius: 14px; padding: 14px 16px; gap: 8px; transition: transform .15s ease, box-shadow .15s ease; }
+.vcard:hover { box-shadow: var(--shadow-lift); transform: translateY(-1px); }
+.vword { display: flex; align-items: center; }
+.vicon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; margin-right: 10px;
+  border-radius: 11px; background: var(--surface); box-shadow: var(--shadow); font-size: 20px; line-height: 1; }
+
+/* Exercises: big answer pills, a clear right/wrong and a colored explanation */
+.drill { padding: 16px 0; gap: 10px; }
+.drill .q { font-size: 19px; }
+button.opt { min-height: 42px; padding: 0 16px; border-radius: 999px; font-size: 15px; }
+button.opt:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+button.opt.right::before { content: "✓"; margin-right: 6px; font-weight: 700; }
+button.opt.wrong::before { content: "✗"; margin-right: 6px; font-weight: 700; }
+button.opt.right:disabled, button.opt.wrong:disabled { opacity: 1; }
+.answer { padding: 10px 12px; border-radius: 10px; color: var(--ink); max-width: none; }
+.answer.good { background: var(--good-soft); }
+.answer.miss { background: var(--miss-soft); }
+
+/* Story complete: a score ring that fills to the result */
+.story-done { border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--accent-soft), var(--surface-2) 70%); }
+.story-done .done-score { --c: var(--accent); width: 84px; height: 84px;
+  background: radial-gradient(closest-side, var(--surface) 79%, transparent 81%), conic-gradient(var(--c) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--c) 16%, transparent) 0); color: var(--c); }
+.story-done .done-score.good { --c: var(--good); }
+.story-done .done-score.mark { --c: var(--mark); }
+.story-done .done-score.miss { --c: var(--miss); }
+
+/* Progress: numbers with an icon each */
+.stat { position: relative; border-radius: 14px; box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--line) 75%, transparent); padding: 14px 16px; }
+.stat[data-icon]::before { --s: 20px; display: block; margin-bottom: 8px; color: var(--accent); }
+.stat[data-icon="flame"]::before { color: var(--flame); }
+.stat[data-icon="check"]::before { color: var(--good); }
+.stat[data-icon="sparkles"]::before { color: var(--spark); }
+.bar .track { height: 12px; border-radius: 6px; }
+.bar .fill { border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); }
+
+/* Empty states: an icon and a calm line instead of bare text */
+.hint.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 auto; padding: 18px 12px; text-align: center; }
+.hint.empty::before { --s: 36px; color: color-mix(in srgb, var(--accent) 45%, var(--muted)); opacity: .8; }
+
+/* Gentle motion when a view opens and when a story is finished */
+@media (prefers-reduced-motion: no-preference) {
+  section.view.on > * { animation: fade .3s ease-out backwards; } /* opacity only: a moving card would shift the sticky reading bar */
+  section.view.on > :nth-child(2) { animation-delay: .04s; }
+  section.view.on > :nth-child(3) { animation-delay: .08s; }
+  section.view.on > :nth-child(n+4) { animation-delay: .12s; }
+  .story-done:not([hidden]) { animation: rise .4s ease-out backwards; }
+  .story-done .done-score { animation: pop .6s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+  .answer { animation: rise .25s ease-out backwards; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }

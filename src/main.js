@@ -11,6 +11,7 @@ import "@fontsource/newsreader/500.css";
 import "@fontsource/newsreader/600.css";
 import "@fontsource/newsreader/400-italic.css";
 import "./styles.css";
+import "./icons.css";
 
 import { Capacitor } from "@capacitor/core";
 import { openStore, store, getSetting, setSettings } from "./platform/storage.js";
@@ -278,9 +279,12 @@ function renderLesson() {
   $("lesson-kicker").textContent = (lessonIsToday ? "Today's story" : (lesson.source === "bundled" ? "Starter story" : "Latest story, " + lesson.date)) + (lesson.level ? " · " + lesson.level : "");
   const box = $("sentences"); box.textContent = "";
   const vs = vocabSet(), scenes = scenesOf(lesson);
+  // The picture of the first sentence is the story's cover; the others sit above their sentence.
+  const cover = $("story-cover"); cover.textContent = ""; cover.hidden = !scenes[0];
+  if (scenes[0]) cover.appendChild(sceneFigure(scenes[0]));
   (lesson.sentences || []).forEach((text, idx) => {
     const li = el("li", "sent"); li.dataset.idx = idx;
-    if (scenes[idx]) li.appendChild(sceneFigure(scenes[idx]));
+    if (idx && scenes[idx]) li.appendChild(sceneFigure(scenes[idx]));
     const p = el("p", "sent-text");
     String(text).split(/\s+/).forEach((raw, k) => {
       if (k) p.appendChild(document.createTextNode(" "));
@@ -519,7 +523,7 @@ function renderDone() {
   const n = count(), read = Object.keys(session.reads).length, box = $("story-done");
   if (!n || read < n) { box.hidden = true; return; }
   const acc = accuracy(session), missed = session.missed.filter((w) => troub[w]).length;
-  const sc = $("done-score"); sc.textContent = acc + "%"; sc.className = "done-score " + grade(acc);
+  const sc = $("done-score"); sc.textContent = acc + "%"; sc.className = "done-score " + grade(acc); sc.style.setProperty("--p", acc);
   $("done-title").textContent = acc >= 90 ? "Great reading" : acc >= 70 ? "Good work" : "Story complete";
   $("done-text").textContent = missed
     ? (missed === 1 ? "1 word was not understood. Practice it" : missed + " words were not understood. Practice them") + ", then read the story again."
@@ -542,7 +546,8 @@ function renderPlan() {
   ];
   const box = $("plan"); box.textContent = "";
   steps.forEach((st, i) => {
-    const a = el("a", "step" + (st.done ? " done" : "")); a.href = "#today";
+    const current = !st.done && steps.findIndex((x) => !x.done) === i;
+    const a = el("a", "step" + (st.done ? " done" : "") + (current ? " current" : "")); a.href = "#today";
     a.append(el("span", "step-n", st.done ? "✓" : String(i + 1)), el("span", "step-l", st.label), el("span", "step-d", st.detail));
     a.setAttribute("aria-label", st.label + ": " + (st.done ? "done" : st.detail));
     a.onclick = (e) => { e.preventDefault(); goToCard(st.target); };
@@ -696,6 +701,7 @@ function renderDrills() {
       const picked = session.drills[i]; if (picked == null) return;
       Array.from(opts.children).forEach((b) => { b.disabled = true; if (b.textContent === d.answer) b.classList.add("right"); else if (b.textContent === picked) b.classList.add("wrong"); });
       note.textContent = (picked === d.answer ? "Correct. " : "Not quite. ") + (d.why || "");
+      note.className = "small hint answer " + (picked === d.answer ? "good" : "miss");
       if (d.whyEs) note.appendChild(es("div", "", d.whyEs));
     }
     row.append(opts, note); box.appendChild(row); paint();

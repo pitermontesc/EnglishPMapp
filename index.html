@@ -18,14 +18,14 @@
 <div class="wrap">
   <div class="topbar">
     <header class="top">
-      <h1 class="brand">Daily English</h1>
+      <h1 class="brand"><img class="logo" src="./icons/icon-192.png" alt="" width="34" height="34">Daily English</h1>
       <div class="meta"><span id="today-date"></span><span class="chip" id="streak">Streak 0 days</span></div>
     </header>
     <nav class="tabs" aria-label="Sections">
-      <a href="#today" data-tab="today">Today</a>
-      <a href="#review" data-tab="review">Review</a>
-      <a href="#progress" data-tab="progress">Progress</a>
-      <a href="#settings" data-tab="settings">Settings</a>
+      <a href="#today" data-tab="today" data-icon="book">Today</a>
+      <a href="#review" data-tab="review" data-icon="cards">Review</a>
+      <a href="#progress" data-tab="progress" data-icon="chart">Progress</a>
+      <a href="#settings" data-tab="settings" data-icon="sliders">Settings</a>
     </nav>
   </div>
   <div class="note" id="status" role="status" hidden>
@@ -37,8 +37,9 @@
   <section class="view" id="view-today">
     <nav class="plan" id="plan" aria-label="Today's plan"></nav>
     <div class="card story" id="story-card">
+      <div class="cover" id="story-cover" hidden></div>
       <div class="row" style="justify-content:space-between">
-        <h3 id="lesson-kicker">Today's story</h3>
+        <h3 id="lesson-kicker" data-icon="book">Today's story</h3>
         <span class="chip" id="acc-chip">Not read yet</span>
       </div>
       <h2 id="lesson-title">Loading your lesson…</h2>
@@ -55,7 +56,7 @@
       </div>
       <ol class="sentences" id="sentences"></ol>
 
-      <div class="done" id="story-done" hidden>
+      <div class="story-done" id="story-done" hidden>
         <div class="done-score" id="done-score"></div>
         <div class="done-body">
           <p class="done-title" id="done-title">Story complete</p>
@@ -90,32 +91,32 @@
 
     <div class="card" id="fix-card" tabindex="-1">
       <div class="row" style="justify-content:space-between">
-        <h3>Words to fix</h3>
+        <h3 data-icon="target">Words to fix</h3>
         <button id="coach-btn" class="primary pill" disabled>Coach me on these words</button>
       </div>
-      <p class="hint" id="fix-empty">Words that were not understood while you read will appear here, with the sound, the usual mistake and examples.</p>
+      <p class="hint empty" id="fix-empty" data-icon="target">Words that were not understood while you read will appear here, with the sound, the usual mistake and examples.</p>
       <div id="fix-list"></div>
     </div>
 
     <div class="card" id="focus-card" hidden>
-      <h3>Sound of the day</h3>
+      <h3 data-icon="wave">Sound of the day</h3>
       <h2 id="focus-title"></h2>
       <p class="hint" id="focus-tip"></p>
       <div class="grid" id="focus-items"></div>
     </div>
 
     <div class="card">
-      <h3>New words</h3>
+      <h3 data-icon="sparkles">New words</h3>
       <div class="grid" id="vocab"></div>
     </div>
 
     <div class="card" id="drill-card" tabindex="-1">
-      <div class="row" style="justify-content:space-between"><h3>Exercises</h3><span class="chip" id="drill-chip">0 answered</span></div>
+      <div class="row" style="justify-content:space-between"><h3 data-icon="pencil">Exercises</h3><span class="chip" id="drill-chip">0 answered</span></div>
       <div id="drills"></div>
     </div>
 
     <div class="card" id="speak-card" tabindex="-1">
-      <h3>Speak freely</h3>
+      <h3 data-icon="chat">Speak freely</h3>
       <p class="sent-text" id="speak-prompt"></p>
       <p class="small es" id="speak-es" lang="es" hidden></p>
       <p class="hint">Answer aloud for about a minute without reading. Then ask for feedback on grammar and word choice.</p>
@@ -131,37 +132,37 @@
 
   <section class="view" id="view-review">
     <div class="card">
-      <div class="row" style="justify-content:space-between"><h3>Vocabulary due today</h3><span class="chip" id="due-chip">0 due</span></div>
-      <p class="hint" id="due-empty">Nothing is due. New words from each lesson come back after 1, 3, 7, 14 and 30 days.</p>
+      <div class="row" style="justify-content:space-between"><h3 data-icon="cards">Vocabulary due today</h3><span class="chip" id="due-chip">0 due</span></div>
+      <p class="hint empty" id="due-empty" data-icon="leaf">Nothing is due. New words from each lesson come back after 1, 3, 7, 14 and 30 days.</p>
       <div class="grid" id="due-list"></div>
     </div>
     <div class="card">
-      <h3>Your difficult words</h3>
-      <p class="hint" id="hard-empty">No difficult words yet. They are collected from your readings.</p>
+      <h3 data-icon="target">Your difficult words</h3>
+      <p class="hint empty" id="hard-empty" data-icon="check">No difficult words yet. They are collected from your readings.</p>
       <div id="hard-list"></div>
     </div>
   </section>
 
   <section class="view" id="view-progress">
     <div class="stats">
-      <div class="stat"><div class="n" id="st-streak">0</div><div class="l">day streak</div></div>
-      <div class="stat"><div class="n" id="st-days">0</div><div class="l">days practiced</div></div>
-      <div class="stat"><div class="n" id="st-acc">–</div><div class="l">average words understood</div></div>
-      <div class="stat"><div class="n" id="st-vocab">0</div><div class="l">words in review</div></div>
+      <div class="stat" data-icon="flame"><div class="n" id="st-streak">0</div><div class="l">day streak</div></div>
+      <div class="stat" data-icon="calendar"><div class="n" id="st-days">0</div><div class="l">days practiced</div></div>
+      <div class="stat" data-icon="check"><div class="n" id="st-acc">–</div><div class="l">average words understood</div></div>
+      <div class="stat" data-icon="sparkles"><div class="n" id="st-vocab">0</div><div class="l">words in review</div></div>
     </div>
     <div class="card">
-      <h3>Words understood per day</h3>
-      <p class="hint" id="bars-empty">Your daily results will appear here after your first reading.</p>
+      <h3 data-icon="chart">Words understood per day</h3>
+      <p class="hint empty" id="bars-empty" data-icon="chart">Your daily results will appear here after your first reading.</p>
       <div class="bars" id="bars"></div>
     </div>
     <div class="card">
-      <h3>Most missed words</h3>
+      <h3 data-icon="target">Most missed words</h3>
       <div class="scroll"><table><thead><tr><th>Word</th><th>Sound</th><th class="num">Missed</th><th class="num">Said well</th><th>Last</th></tr></thead><tbody id="miss-table"></tbody></table></div>
     </div>
   </section>
   <section class="view" id="view-settings">
     <div class="card">
-      <div class="row" style="justify-content:space-between"><h3>Claude</h3><span class="chip" id="ai-chip"></span></div>
+      <div class="row" style="justify-content:space-between"><h3 data-icon="key">Claude</h3><span class="chip" id="ai-chip"></span></div>
       <p class="hint">Daily stories, word coaching and speaking feedback are written by Claude with your own Anthropic API key. The key is saved only on this device. Create one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
       <label class="field"><span>API key</span><input type="password" id="set-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label>
       <label class="field"><span>Model</span><select id="set-model"></select></label>
@@ -170,7 +171,7 @@
       <p class="small" id="set-msg" role="status"></p>
     </div>
     <div class="card">
-      <h3>Reading</h3>
+      <h3 data-icon="mic">Reading</h3>
       <label class="field"><span>Pause before the microphone stops</span>
         <select id="set-pause">
           <option value="short">Short: stops quickly when you finish</option>
@@ -183,13 +184,13 @@
       <p class="hint">On: words said softly, like the last one in a sentence, are recognized more easily. Off: stricter, so small pronunciation slips show up in red.</p>
     </div>
     <div class="card">
-      <h3>Your data</h3>
+      <h3 data-icon="database">Your data</h3>
       <p class="hint">Lessons and progress are saved on this device. To continue on another device, export a backup here and import it there.</p>
       <div class="row"><button id="exp-btn">Export backup</button><button id="imp-btn">Import backup</button><input type="file" id="imp-file" accept="application/json,.json" hidden></div>
       <p class="small" id="data-msg" role="status"></p>
     </div>
     <div class="card">
-      <h3>This device</h3>
+      <h3 data-icon="laptop">This device</h3>
       <ul class="plain small" id="dev-info"></ul>
       <details class="trouble">
         <summary>Troubleshooting: microphone log</summary>
