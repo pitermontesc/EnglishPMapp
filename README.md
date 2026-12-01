@@ -73,7 +73,9 @@ sin servidor propio. Cada uso se cobra a tu cuenta de la API.
 - Cada historia trae ayuda en español: la traducción de la frase que estás leyendo (interruptor **Español**
   en la barra de lectura), una explicación de uso y la traducción del ejemplo de cada palabra, el porqué
   de cada respuesta de los ejercicios, frases útiles para *Speak freely* y la traducción de los ejemplos del
-  coaching. Las historias guardadas antes de este cambio no traen traducciones y el interruptor no aparece.
+  coaching. El interruptor **Español** (en la barra de lectura y en Settings → Reading) muestra u oculta todo
+  el español de la app a la vez; los consejos de pronunciación siguen en español. Las historias guardadas antes
+  de este cambio no traen traducciones y el interruptor no aparece.
 - Cada historia nueva trae 3 ilustraciones de momentos clave (dibujos SVG sencillos que hace Claude, con pie de
   foto en inglés y español) y un icono por palabra de vocabulario. Se muestran como imagen, así que nada dentro
   del dibujo puede ejecutarse. Pedirlas alarga un poco la respuesta de Claude, y por eso cada historia cuesta algo más.

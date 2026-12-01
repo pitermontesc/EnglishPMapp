@@ -306,7 +306,7 @@ function renderLesson() {
   select(firstUnread < 0 ? 0 : firstUnread, { scroll: false });
   $("speak-prompt").textContent = lesson.speak || "Retell today's story in your own words.";
   $("speak-es").textContent = lesson.speakHelpEs || ""; $("speak-es").hidden = !lesson.speakHelpEs;
-  $("opt-es-wrap").hidden = !(lesson.sentencesEs && lesson.sentencesEs.length);
+  $("opt-es-wrap").hidden = !hasSpanish(lesson);
   $("speak-text").textContent = session.speak || "";
   $("speak-feedback").hidden = true;
   renderFocus(); renderVocab(); renderDrills(); renderFix(); updateAcc(); updateAIButtons();
@@ -473,17 +473,28 @@ function gradeSentence(idx, heardText, okIdx) {
   // Finishing the story: bring the summary into view above the reading bar.
   if (!wasDone && !$("story-done").hidden) setTimeout(() => ensureVisible($("story-done")), 350);
 }
+// One switch for every Spanish line in the app: translations, explanations, captions and help.
+// It lives in the reading bar (Español) and in Settings; both show the same state.
+function applyEs() {
+  $("sentences").classList.toggle("show-es", prefs.showEs);
+  document.body.classList.toggle("hide-es", !prefs.showEs);
+  $("opt-es").checked = prefs.showEs; $("set-es").checked = prefs.showEs;
+}
+function setShowEs(on) { prefs.showEs = on; setSettings({ showEs: on }); applyEs(); }
+function hasSpanish(L) {
+  return !!((L.sentencesEs && L.sentencesEs.length) || L.speakHelpEs || (L.vocab || []).some((v) => v.es || v.noteEs || v.exampleEs) || (L.drills || []).some((d) => d.whyEs));
+}
 function wireReader() {
   prefs.handsFree = getSetting("handsFree", true);
   prefs.listenFirst = getSetting("listenFirst", false);
   prefs.slow = getSetting("slow", false);
   prefs.showEs = getSetting("showEs", true);
-  const showEs = () => $("sentences").classList.toggle("show-es", prefs.showEs);
   [["opt-handsfree", "handsFree"], ["opt-listenfirst", "listenFirst"], ["opt-slow", "slow"], ["opt-es", "showEs"]].forEach(([id, key]) => {
     const box = $(id); box.checked = prefs[key];
-    box.onchange = () => { prefs[key] = box.checked; setSettings({ [key]: box.checked }); showEs(); };
+    box.onchange = () => { prefs[key] = box.checked; setSettings({ [key]: box.checked }); applyEs(); };
   });
-  showEs();
+  $("set-es").onchange = () => setShowEs($("set-es").checked);
+  applyEs();
   setButton($("r-prev"), "prev"); setButton($("r-next"), "next");
   setButton($("r-listen"), "speaker", "Listen");
   setReadButton("idle"); setPlayButton(false);

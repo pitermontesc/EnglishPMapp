@@ -248,9 +248,14 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("translations are marked as Spanish", await page.$eval(".sent.active .sent-es", (e) => e.lang === "es"));
     await page.click("#opt-es");
     check("the switch hides it", !(await visible(".sent.active .sent-es")));
+    check("and every other Spanish line too (vocabulary, Speak freely help)", await page.$$eval("#vocab .es, #speak-es", (els) => els.length > 0 && els.every((e) => e.offsetParent === null)));
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active");
     check("and is remembered", !(await page.$eval("#opt-es", (c) => c.checked)) && !(await visible(".sent.active .sent-es")));
-    await page.click("#opt-es");
+    await page.goto(base + "#settings"); await page.waitForSelector("#set-es");
+    check("Settings shows the same choice", !(await page.$eval("#set-es", (c) => c.checked)));
+    await page.click("#set-es");
+    await page.goto(base + "#today"); await page.waitForSelector(".sent.active");
+    check("turning it on in Settings brings the translations back", await page.$eval("#opt-es", (c) => c.checked) && await visible(".sent.active .sent-es") && await page.$$eval("#vocab .es", (els) => els.some((e) => e.offsetParent !== null)));
     const card0 = await text("#vocab .vcard");
     check("vocabulary cards explain the word in Spanish", card0.includes(v0.noteEs));
     check("and translate the example", card0.includes(v0.exampleEs));
@@ -396,7 +401,9 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("a wrong file is refused", true);
 
     section("C6. Removing the key");
-    await page.$eval("#set-key", (e) => { e.value = ""; }); await page.click("#set-save");
+    await page.$eval("#set-key", (e) => { e.value = ""; });
+    // Coming back up from the data card can leave Save under the sticky top bar: bring it into view first, as a person would.
+    await page.$eval("#set-save", (b) => b.scrollIntoView({ block: "center" })); await page.click("#set-save");
     await waitText("#set-msg", /Without an API key/);
     check("the app says what still works", (await text("#ai-chip")) === "No API key");
     await page.goto(base + "#today"); await page.waitForSelector(".sent");

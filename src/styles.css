@@ -417,3 +417,8 @@ button.opt.right:disabled, button.opt.wrong:disabled { opacity: 1; }
 /* Jumps from the plan and to a sentence land below the bar (124px on a desktop, 154px on a phone). */
 section.view > .card { scroll-margin-top: 176px; }
 .sent { scroll-margin-top: 176px; }
+
+/* Spanish switched off (Español in the reading bar, or Settings): every Spanish line is hidden. */
+body.hide-es .es { display: none !important; }
+/* Scrolling to a focused control (keyboard, find in page) keeps it clear of the sticky top bar. */
+html { scroll-padding-top: 170px; scroll-padding-bottom: 24px; }
