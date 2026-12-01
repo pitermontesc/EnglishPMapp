@@ -408,3 +408,12 @@ button.opt.right:disabled, button.opt.wrong:disabled { opacity: 1; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+/* Sticky top bar: solid, with a short fade below it, so text scrolling underneath fades out
+   instead of being cut in half against an invisible edge. */
+.topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none;
+  background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 0%, transparent)); }
+/* Jumps from the plan and to a sentence land below the bar (124px on a desktop, 154px on a phone). */
+section.view > .card { scroll-margin-top: 176px; }
+.sent { scroll-margin-top: 176px; }
