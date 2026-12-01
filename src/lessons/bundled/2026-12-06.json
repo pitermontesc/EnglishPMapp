@@ -1,0 +1,245 @@
+{
+ "date": "2026-12-06",
+ "source": "app",
+ "title": "A Windy Sunday Climb",
+ "level": "C1 + C2 words",
+ "topic": "everyday life",
+ "sentences": [
+  "On Sunday morning, my friend and I set out to climb the steep hill that rises behind our town.",
+  "The guidebook described the trail as arduous, and within an hour our legs were burning on the rocky switchbacks.",
+  "The weather changes quickly up there, and soon the bright sky disappeared behind heavy gray clouds.",
+  "A relentless wind pushed against us, and cold drops of rain stung our faces as we climbed.",
+  "My friend suggested turning back, but I was undeterred and promised her that the worst part was almost over.",
+  "We kept going, taking short stops to drink water and share a bag of nuts beneath the dripping trees.",
+  "Just before the summit, the clouds broke apart and warm sunlight poured over the wet grass and rocks.",
+  "From the top, the panoramic view stretched over the river and the rooftops of our town to the distant blue mountains.",
+  "Standing there with aching muscles, I felt an exhilarating mix of tiredness and pride that no office could ever give me.",
+  "I thought about the week ahead, with its release deadlines, long meetings and endless test cases waiting for me.",
+  "I had found solace on that windy hilltop, and I knew hikes like this would rejuvenate me for a busy Monday."
+ ],
+ "sentencesEs": [
+  "El domingo por la mañana, mi amiga y yo salimos a subir la colina empinada que se alza detrás de nuestro pueblo.",
+  "La guía describía el sendero como arduo, y en menos de una hora ya nos ardían las piernas en los zigzags rocosos.",
+  "Allá arriba el clima cambia rápido, y pronto el cielo despejado desapareció detrás de unas nubes grises y densas.",
+  "Un viento implacable nos empujaba, y las gotas de lluvia fría nos picaban en la cara mientras subíamos.",
+  "Mi amiga propuso dar la vuelta, pero yo, sin desanimarme, le prometí que lo peor ya casi había pasado.",
+  "Seguimos adelante, con paradas cortas para tomar agua y compartir una bolsa de frutos secos bajo los árboles que goteaban.",
+  "Justo antes de la cumbre, las nubes se abrieron y una luz de sol cálida cayó sobre el pasto mojado y las rocas.",
+  "Desde la cima, la vista panorámica se extendía sobre el río y los techos de nuestro pueblo hasta las lejanas montañas azules.",
+  "Ahí de pie, con los músculos adoloridos, sentí una mezcla emocionante de cansancio y orgullo que ninguna oficina podría darme jamás.",
+  "Pensé en la semana que venía, con sus fechas de entrega, sus reuniones largas y un sinfín de casos de prueba esperándome.",
+  "En esa cima ventosa había encontrado consuelo, y supe que caminatas como esta me recargarían las energías para un lunes ajetreado."
+ ],
+ "vocab": [
+  {
+   "word": "arduous",
+   "inStory": "arduous",
+   "ipa": "/ˈɑrdʒuəs/",
+   "say": "AR-dyu-es",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "⛰️",
+   "meaning": "very difficult and tiring, needing a lot of effort",
+   "es": "arduo, agotador",
+   "noteEs": "Igual que «arduo», pero en inglés se usa mucho para caminos y viajes: «an arduous climb», «an arduous journey». Ojo: la «d» suena casi como «y»: «AR-dyu-es».",
+   "example": "Moving the whole test suite to a new framework was an arduous task.",
+   "exampleEs": "Migrar toda la batería de pruebas a un nuevo framework fue una tarea ardua."
+  },
+  {
+   "word": "relentless",
+   "inStory": "relentless",
+   "ipa": "/rɪˈlɛntləs/",
+   "say": "ri-LENT-les",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "💨",
+   "meaning": "never stopping or becoming less strong",
+   "es": "implacable, incesante",
+   "noteEs": "Sirve para el clima, la presión o una persona que no se rinde: «relentless rain», «relentless pressure». Con personas puede ser un elogio: «a relentless tester».",
+   "example": "The pressure before the launch was relentless, so the team took turns resting.",
+   "exampleEs": "La presión antes del lanzamiento era implacable, así que el equipo se turnaba para descansar."
+  },
+  {
+   "word": "undeterred",
+   "inStory": "undeterred",
+   "ipa": "/ˌʌndɪˈtɝd/",
+   "say": "an-di-TERD",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "💪",
+   "meaning": "continuing to do something despite problems or warnings",
+   "es": "sin desanimarse, impertérrito",
+   "noteEs": "Viene de «deter» (disuadir) y suele ir con «by»: «undeterred by the rain». La «-ed» suena solo /d/, sin sílaba extra.",
+   "example": "Undeterred by the first rejection, she applied for the job again the next year.",
+   "exampleEs": "Sin desanimarse por el primer rechazo, volvió a postularse para el puesto al año siguiente."
+  },
+  {
+   "word": "panoramic",
+   "inStory": "panoramic",
+   "ipa": "/ˌpænəˈræmɪk/",
+   "say": "pa-ne-RA-mik",
+   "pos": "adjective",
+   "level": "C1",
+   "icon": "🏞️",
+   "meaning": "showing a very wide view of a large area",
+   "es": "panorámico",
+   "noteEs": "Igual que en español, con el acento en «RA». Combinaciones típicas: «a panoramic view», «panoramic windows».",
+   "example": "The restaurant on the top floor offers a panoramic view of the whole city.",
+   "exampleEs": "El restaurante del último piso ofrece una vista panorámica de toda la ciudad."
+  },
+  {
+   "word": "exhilarating",
+   "inStory": "exhilarating",
+   "ipa": "/ɪɡˈzɪləˌreɪtɪŋ/",
+   "say": "ig-ZI-le-rei-ting",
+   "pos": "adjective",
+   "level": "C1",
+   "icon": "🤩",
+   "meaning": "making you feel very happy, excited and full of energy",
+   "es": "emocionante, estimulante",
+   "noteEs": "Describe una alegría intensa, a menudo física: llegar a una cima, bajar rápido en bici. La «h» es muda y la «x» suena /gz/: «ig-ZI-le-rei-ting».",
+   "example": "Riding a bike down the mountain road was absolutely exhilarating.",
+   "exampleEs": "Bajar en bicicleta por el camino de la montaña fue increíblemente emocionante."
+  },
+  {
+   "word": "solace",
+   "inStory": "solace",
+   "ipa": "/ˈsɑləs/",
+   "say": "SA-les",
+   "pos": "noun",
+   "level": "C2",
+   "icon": "🕊️",
+   "meaning": "comfort and calm when you are sad or stressed",
+   "es": "consuelo, alivio",
+   "noteEs": "Falso amigo: no es «solaz» en el sentido de diversión, sino consuelo en un momento difícil. Frases típicas: «find solace in» y «take solace from». Se dice «SA-les», no «so-LEIS».",
+   "example": "After a hard week, he found solace in cooking a long dinner for his family.",
+   "exampleEs": "Después de una semana difícil, encontró consuelo en preparar una cena larga para su familia."
+  },
+  {
+   "word": "rejuvenate",
+   "inStory": "rejuvenate",
+   "ipa": "/rɪˈdʒuvəˌneɪt/",
+   "say": "ri-YU-ve-neit",
+   "pos": "verb",
+   "level": "C1",
+   "icon": "🌱",
+   "meaning": "to make someone feel fresh, young and full of energy again",
+   "es": "revitalizar, rejuvenecer",
+   "noteEs": "En inglés se usa mucho para recuperar energía, no solo para verse más joven: «a weekend away will rejuvenate you». La «j» suena como «y» fuerte: «ri-YU-ve-neit».",
+   "example": "A short vacation by the sea can rejuvenate even the most tired engineer.",
+   "exampleEs": "Unas vacaciones cortas junto al mar pueden revitalizar hasta al ingeniero más cansado."
+  }
+ ],
+ "focus": {
+  "title": "The three sounds of final -s: /s/, /z/ and /ɪz/",
+  "tip": "La -s final suena /s/ después de sonidos sordos como p, t, k (stops, hikes), /z/ después de vocales y sonidos sonoros como g, d, l, n (trees, legs, clouds), y /ɪz/, con una sílaba extra, después de s, z, ch, sh o j (faces, changes). En español la «s» nunca zumba, así que practica la vibración de /z/ y no te comas la sílaba extra de /ɪz/.",
+  "items": [
+   {
+    "text": "stops",
+    "note": "/stɑps/ · after p, a soft hiss"
+   },
+   {
+    "text": "hikes",
+    "note": "/haɪks/ · after k, plain /s/"
+   },
+   {
+    "text": "legs",
+    "note": "/lɛɡz/ · voiced g, then buzz"
+   },
+   {
+    "text": "trees",
+    "note": "/triz/ · after a vowel, buzz like a bee"
+   },
+   {
+    "text": "clouds",
+    "note": "/klaʊdz/ · d plus z together"
+   },
+   {
+    "text": "faces",
+    "note": "/ˈfeɪsɪz/ · two syllables, FEI-siz"
+   },
+   {
+    "text": "changes",
+    "note": "/ˈtʃeɪndʒɪz/ · extra syllable, CHEIN-yiz"
+   }
+  ]
+ },
+ "drills": [
+  {
+   "prompt": "After a week of ____ bug reports and urgent calls, I just wanted a quiet weekend.",
+   "options": [
+    "relentless",
+    "panoramic",
+    "solace",
+    "rejuvenate"
+   ],
+   "answer": "relentless",
+   "why": "Relentless means never stopping or slowing down.",
+   "whyEs": "«Relentless» describe algo que no para nunca, como una semana llena de reportes y llamadas. «Panoramic» es para vistas, «solace» es un sustantivo y «rejuvenate» es un verbo."
+  },
+  {
+   "prompt": "She was ____ by the failed build and ran the pipeline again within minutes.",
+   "options": [
+    "undeterred",
+    "arduous",
+    "panoramic",
+    "exhilarating"
+   ],
+   "answer": "undeterred",
+   "why": "Undeterred means continuing despite a problem.",
+   "whyEs": "«Undeterred by» significa que el problema no la desanimó. «Arduous» describe tareas difíciles, «panoramic» describe vistas y «exhilarating» describe experiencias emocionantes, no personas."
+  },
+  {
+   "prompt": "The hotel room had ____ windows, so we could see the whole bay from our bed.",
+   "options": [
+    "panoramic",
+    "relentless",
+    "arduous",
+    "undeterred"
+   ],
+   "answer": "panoramic",
+   "why": "Panoramic describes a wide view of a large area.",
+   "whyEs": "«Panoramic windows» son ventanas que muestran una vista amplia, por eso se ve toda la bahía. Las otras opciones no describen ventanas ni vistas."
+  },
+  {
+   "prompt": "After a stressful sprint, many testers find ____ in long walks or quiet music.",
+   "options": [
+    "solace",
+    "panoramic",
+    "undeterred",
+    "rejuvenate"
+   ],
+   "answer": "solace",
+   "why": "To find solace in something is to get comfort from it.",
+   "whyEs": "«Find solace in» es encontrar consuelo en algo. Después de «find» hace falta un sustantivo, y «solace» es el único: «panoramic» y «undeterred» son adjetivos y «rejuvenate» es un verbo."
+  }
+ ],
+ "speak": "How do you disconnect from work on the weekend, and how does it change the way you feel on Monday morning?",
+ "speakHelpEs": "Cuenta qué haces para desconectarte, cómo te sientes mientras lo haces y qué efecto tiene en tu semana. Frases útiles: «What really helps me is…» (Lo que realmente me ayuda es…), «It takes my mind off…» (Me distrae de…), «By Monday, I feel…» (Para el lunes, me siento…).",
+ "scenes": [
+  {
+   "at": 0,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff9f6b\"/><stop offset=\"1\" stop-color=\"#ffe7c2\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#a)\"/><circle cx=\"58\" cy=\"50\" r=\"20\" fill=\"#fff3a8\"/><path d=\"M0 150 Q90 62 172 40 Q245 30 320 108 V180 H0Z\" fill=\"#82bb63\"/><path d=\"M0 168 Q130 126 320 152 V180 H0Z\" fill=\"#4e9150\"/><path d=\"M78 180 Q135 156 118 134 Q104 114 152 98 Q196 84 174 62 Q166 50 176 41\" stroke=\"#e3c48f\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M212 74 l11 -24 l11 24Z M240 86 l10 -21 l10 21Z M264 99 l9 -19 l9 19Z M196 66 l8 -17 l8 17Z\" fill=\"#2f6b3a\"/><path d=\"M222 74 v5 M249 86 v5 M272 99 v5 M203 66 v4\" stroke=\"#6b4a2f\" stroke-width=\"2.5\"/><circle cx=\"176\" cy=\"38\" r=\"2.5\" fill=\"#d9534f\"/><path d=\"M176 38 V26 L186 30 L176 34\" fill=\"#d9534f\" stroke=\"#7a3b2e\" stroke-width=\"1.2\"/><g transform=\"translate(108 140) scale(1 1) rotate(0)\"><path d=\"M-2 14 L-5 25 M2 14 L5 25\" stroke=\"#3b3346\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"-8\" y=\"4\" width=\"6\" height=\"9\" rx=\"2\" fill=\"#f2b134\"/><rect x=\"-3\" y=\"3\" width=\"7\" height=\"12\" rx=\"2.5\" fill=\"#2f7fd1\"/><circle cx=\"0.5\" cy=\"-1\" r=\"4\" fill=\"#f1c27d\"/><path d=\"M6 6 L10 25\" stroke=\"#6b4a2f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(126 134) scale(1 1) rotate(0)\"><path d=\"M-2 14 L-5 25 M2 14 L5 25\" stroke=\"#3b3346\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"-8\" y=\"4\" width=\"6\" height=\"9\" rx=\"2\" fill=\"#2f6b3a\"/><rect x=\"-3\" y=\"3\" width=\"7\" height=\"12\" rx=\"2.5\" fill=\"#e8553b\"/><circle cx=\"0.5\" cy=\"-1\" r=\"4\" fill=\"#f1c27d\"/><path d=\"M6 6 L10 25\" stroke=\"#6b4a2f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g></svg>",
+   "caption": "Two friends start up the steep hill on a bright Sunday morning.",
+   "captionEs": "Dos amigos empiezan a subir la colina empinada en una mañana soleada de domingo."
+  },
+  {
+   "at": 3,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4b5875\"/><stop offset=\"1\" stop-color=\"#9aa6bb\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#b)\"/><g fill=\"#d7dce6\"><circle cx=\"60\" cy=\"38\" r=\"22\"/><circle cx=\"92\" cy=\"30\" r=\"26\"/><circle cx=\"126\" cy=\"40\" r=\"20\"/><rect x=\"40\" y=\"38\" width=\"104\" height=\"22\" rx=\"11\"/></g><g fill=\"#c3c9d6\"><circle cx=\"218\" cy=\"32\" r=\"20\"/><circle cx=\"250\" cy=\"24\" r=\"25\"/><circle cx=\"284\" cy=\"34\" r=\"19\"/><rect x=\"200\" y=\"32\" width=\"102\" height=\"22\" rx=\"11\"/></g><path d=\"M-5 40 l-7 13 M32 93 l-7 13 M69 146 l-7 13 M106 89 l-7 13 M143 142 l-7 13 M180 85 l-7 13 M217 138 l-7 13 M254 81 l-7 13 M291 134 l-7 13 M-2 77 l-7 13 M35 130 l-7 13 M72 73 l-7 13 M109 126 l-7 13 M146 69 l-7 13 M183 122 l-7 13 M220 65 l-7 13 M257 118 l-7 13 M294 61 l-7 13 M1 114 l-7 13 M38 57 l-7 13 M75 110 l-7 13 M112 53 l-7 13 M149 106 l-7 13 M186 49 l-7 13 M223 102 l-7 13 M260 45 l-7 13\" stroke=\"#e6f0ff\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".8\"/><path d=\"M0 180 V128 Q120 96 320 70 V180Z\" fill=\"#5f8a5a\"/><path d=\"M0 180 V150 Q160 128 320 120 V180Z\" fill=\"#46704a\"/><path d=\"M226 98 q22 -20 34 -48 q-6 30 -26 52Z M262 92 q16 -16 26 -40 q-4 26 -20 44Z\" fill=\"#2c5233\"/><path d=\"M230 102 l4 -6 M266 95 l3 -5\" stroke=\"#5a3e28\" stroke-width=\"3\"/><path d=\"M14 74 q26 -8 46 0 q14 6 6 -6 M24 92 q34 -8 62 2 M150 84 q30 -10 56 0 q12 5 8 -6\" stroke=\"#ffffff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".75\"/><g transform=\"translate(120 112) scale(1 1) rotate(14)\"><path d=\"M-2 14 L-5 25 M2 14 L5 25\" stroke=\"#3b3346\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"-8\" y=\"4\" width=\"6\" height=\"9\" rx=\"2\" fill=\"#2f6b3a\"/><rect x=\"-3\" y=\"3\" width=\"7\" height=\"12\" rx=\"2.5\" fill=\"#e8553b\"/><circle cx=\"0.5\" cy=\"-1\" r=\"4\" fill=\"#f1c27d\"/><path d=\"M6 6 L10 25\" stroke=\"#6b4a2f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(146 104) scale(1 1) rotate(14)\"><path d=\"M-2 14 L-5 25 M2 14 L5 25\" stroke=\"#3b3346\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"-8\" y=\"4\" width=\"6\" height=\"9\" rx=\"2\" fill=\"#f2b134\"/><rect x=\"-3\" y=\"3\" width=\"7\" height=\"12\" rx=\"2.5\" fill=\"#2f7fd1\"/><circle cx=\"0.5\" cy=\"-1\" r=\"4\" fill=\"#f1c27d\"/><path d=\"M6 6 L10 25\" stroke=\"#6b4a2f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><path d=\"M116 108 q5 -8 10 -2 M142 100 q5 -8 10 -2\" stroke=\"#1f2a44\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></svg>",
+   "caption": "A relentless wind and cold rain push against the hikers.",
+   "captionEs": "Un viento implacable y una lluvia fría empujan a los excursionistas."
+  },
+  {
+   "at": 7,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"c\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3fa7e0\"/><stop offset=\"1\" stop-color=\"#d4f0fb\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#c)\"/><circle cx=\"270\" cy=\"34\" r=\"16\" fill=\"#ffe066\"/><g fill=\"#fff\" opacity=\".9\"><circle cx=\"196\" cy=\"40\" r=\"10\"/><circle cx=\"210\" cy=\"34\" r=\"13\"/><circle cx=\"226\" cy=\"41\" r=\"9\"/><rect x=\"186\" y=\"40\" width=\"48\" height=\"10\" rx=\"5\"/></g><path d=\"M0 98 L40 70 L74 92 L118 58 L162 90 L206 64 L250 94 L290 72 L320 88 V180 H0Z\" fill=\"#7d93c9\"/><path d=\"M118 58 L130 68 L118 66 L108 66Z M206 64 L216 73 L206 71 L197 72Z\" fill=\"#fff\"/><path d=\"M0 116 L60 96 L120 112 L190 92 L260 112 L320 100 V180 H0Z\" fill=\"#9cc9a0\"/><path d=\"M0 132 Q160 116 320 130 V180 H0Z\" fill=\"#b9dc8f\"/><path d=\"M250 180 Q238 156 262 146 Q292 136 270 124 Q252 116 320 112\" stroke=\"#4aa3d8\" stroke-width=\"7\" fill=\"none\"/><rect x=\"118\" y=\"136\" width=\"12\" height=\"10\" fill=\"#fdf6e3\"/><path d=\"M116 136 L124 129 L132 136Z\" fill=\"#e07a5f\"/><rect x=\"134\" y=\"140\" width=\"12\" height=\"10\" fill=\"#fdf6e3\"/><path d=\"M132 140 L140 133 L148 140Z\" fill=\"#f2cc8f\"/><rect x=\"150\" y=\"134\" width=\"12\" height=\"10\" fill=\"#fdf6e3\"/><path d=\"M148 134 L156 127 L164 134Z\" fill=\"#e07a5f\"/><rect x=\"166\" y=\"139\" width=\"12\" height=\"10\" fill=\"#fdf6e3\"/><path d=\"M164 139 L172 132 L180 139Z\" fill=\"#81b29a\"/><rect x=\"182\" y=\"135\" width=\"12\" height=\"10\" fill=\"#fdf6e3\"/><path d=\"M180 135 L188 128 L196 135Z\" fill=\"#f2cc8f\"/><rect x=\"198\" y=\"140\" width=\"12\" height=\"10\" fill=\"#fdf6e3\"/><path d=\"M196 140 L204 133 L212 140Z\" fill=\"#e07a5f\"/><path d=\"M0 180 V150 Q30 120 70 124 Q100 128 108 180Z\" fill=\"#8a7a6a\"/><path d=\"M0 180 V160 Q40 140 96 150 L104 180Z\" fill=\"#6f6152\"/><g transform=\"translate(38 102) scale(1 1) rotate(0)\"><path d=\"M-2 14 L-5 25 M2 14 L5 25\" stroke=\"#3b3346\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"-8\" y=\"4\" width=\"6\" height=\"9\" rx=\"2\" fill=\"#2f6b3a\"/><rect x=\"-3\" y=\"3\" width=\"7\" height=\"12\" rx=\"2.5\" fill=\"#e8553b\"/><circle cx=\"0.5\" cy=\"-1\" r=\"4\" fill=\"#f1c27d\"/><path d=\"M6 6 L10 25\" stroke=\"#6b4a2f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(60 104) scale(1 1) rotate(0)\"><path d=\"M-2 14 L-5 25 M2 14 L5 25\" stroke=\"#3b3346\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"-8\" y=\"4\" width=\"6\" height=\"9\" rx=\"2\" fill=\"#f2b134\"/><rect x=\"-3\" y=\"3\" width=\"7\" height=\"12\" rx=\"2.5\" fill=\"#2f7fd1\"/><circle cx=\"0.5\" cy=\"-1\" r=\"4\" fill=\"#f1c27d\"/><path d=\"M6 6 L10 25\" stroke=\"#6b4a2f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><path d=\"M66 106 L84 96\" stroke=\"#f1c27d\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>",
+   "caption": "From the top, the view stretches over the river, the town and the mountains.",
+   "captionEs": "Desde la cima, la vista se extiende sobre el río, el pueblo y las montañas."
+  },
+  {
+   "at": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"d\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5b3f8c\"/><stop offset=\".6\" stop-color=\"#e3708a\"/><stop offset=\"1\" stop-color=\"#ffc48a\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#d)\"/><circle cx=\"66\" cy=\"132\" r=\"26\" fill=\"#ffd86b\"/><path d=\"M0 140 Q80 118 160 134 T320 126 V180 H0Z\" fill=\"#6a4c7d\"/><path d=\"M150 180 Q190 130 250 128 Q300 128 320 140 V180Z\" fill=\"#3e2f52\"/><ellipse cx=\"238\" cy=\"129\" rx=\"22\" ry=\"8\" fill=\"#7c6a86\"/><g transform=\"translate(236 104)\"><rect x=\"-10\" y=\"6\" width=\"7\" height=\"12\" rx=\"2\" fill=\"#2f6b3a\"/><rect x=\"-4\" y=\"5\" width=\"9\" height=\"16\" rx=\"3\" fill=\"#2f7fd1\"/><circle cx=\"1\" cy=\"0\" r=\"5.5\" fill=\"#f1c27d\"/><path d=\"M-2 21 H12 L12 30 M3 21 H14 L15 30\" stroke=\"#3b3346\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M4 10 L-1 4\" stroke=\"#2f7fd1\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><circle cx=\"222\" cy=\"88\" r=\"3\" fill=\"#fff\"/><circle cx=\"212\" cy=\"76\" r=\"5\" fill=\"#fff\"/><rect x=\"104\" y=\"14\" width=\"112\" height=\"62\" rx=\"18\" fill=\"#fff\"/><rect x=\"116\" y=\"24\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#f4f1fb\" stroke=\"#5b3f8c\" stroke-width=\"2\"/><rect x=\"116\" y=\"24\" width=\"40\" height=\"9\" rx=\"3\" fill=\"#e3708a\"/><g fill=\"#5b3f8c\"><rect x=\"121\" y=\"38\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"133\" y=\"38\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"145\" y=\"38\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"121\" y=\"48\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"145\" y=\"48\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"121\" y=\"57\" width=\"6\" height=\"4\" rx=\"1\"/><rect x=\"133\" y=\"57\" width=\"6\" height=\"4\" rx=\"1\"/></g><rect x=\"131\" y=\"46\" width=\"10\" height=\"9\" rx=\"2\" fill=\"#e3708a\"/><rect x=\"166\" y=\"28\" width=\"40\" height=\"28\" rx=\"3\" fill=\"#33334a\"/><rect x=\"170\" y=\"32\" width=\"32\" height=\"20\" rx=\"2\" fill=\"#9fe0c0\"/><rect x=\"161\" y=\"56\" width=\"50\" height=\"5\" rx=\"2\" fill=\"#6c6c86\"/><path d=\"M175 42 l4 4 l8 -9 M190 46 h8\" stroke=\"#1f6b4a\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "caption": "At sunset, the week ahead appears in his thoughts: deadlines and test cases.",
+   "captionEs": "Al atardecer, la semana que viene aparece en sus pensamientos: fechas de entrega y casos de prueba."
+  }
+ ]
+}

@@ -1,0 +1,245 @@
+{
+ "date": "2026-12-02",
+ "source": "app",
+ "title": "The Bug Nobody Wanted to Hear About",
+ "level": "C1 + C2 words",
+ "topic": "remote work",
+ "sentences": [
+  "Our weekly release meeting started at nine, and by ten there were still fourteen faces staring silently at their screens.",
+  "The product manager kept drifting into tangential stories about his new standing desk, his cat, and a podcast on leadership.",
+  "Meanwhile, I was waiting to share one small detail: the payment page failed whenever a user switched languages at checkout.",
+  "When my turn finally came, the lead developer called my bug report ambiguous and asked if it was even a real problem.",
+  "I decided to be candid: if we shipped on Thursday, some customers would simply be unable to pay.",
+  "Someone unmuted at exactly the wrong moment, and we all heard a dog barking and a long, tired sigh.",
+  "So I shared my screen and reiterated the steps slowly, like a patient teacher with a very sleepy class.",
+  "I clicked the language menu, picked Spanish, filled in the card details, and the page froze with a spinning wheel.",
+  "The call went quiet, and then our director, who is famously pragmatic, asked how long a proper fix would take.",
+  "The developers admitted it was only a few lines of code, which made the hour of debate feel completely superfluous.",
+  "Oddly, the bug seemed to galvanize everyone, and before the call ended we had a fix, a new test, and a quiet dog."
+ ],
+ "sentencesEs": [
+  "Nuestra reunión semanal de lanzamiento empezó a las nueve, y a las diez todavía había catorce caras mirando sus pantallas en silencio.",
+  "El gerente de producto no paraba de desviarse con historias que no venían al caso sobre su nuevo escritorio de pie, su gato y un podcast sobre liderazgo.",
+  "Mientras tanto, yo esperaba para contar un pequeño detalle: la página de pago fallaba cada vez que un usuario cambiaba de idioma al finalizar la compra.",
+  "Cuando por fin llegó mi turno, el desarrollador líder dijo que mi reporte de bug era ambiguo y preguntó si de verdad era un problema.",
+  "Decidí hablar con franqueza: si lo lanzábamos el jueves, algunos clientes simplemente no iban a poder pagar.",
+  "Alguien activó el micrófono justo en el peor momento, y todos escuchamos a un perro ladrando y un suspiro largo y cansado.",
+  "Así que compartí mi pantalla y repetí los pasos despacio, como un profesor paciente frente a una clase muy dormida.",
+  "Hice clic en el menú de idiomas, elegí español, llené los datos de la tarjeta y la página se congeló con una ruedita girando.",
+  "La llamada quedó en silencio, y entonces nuestro director, famoso por ser pragmático, preguntó cuánto tomaría hacer un arreglo bien hecho.",
+  "Los desarrolladores admitieron que eran solo unas pocas líneas de código, y eso hizo que la hora de debate pareciera totalmente innecesaria.",
+  "Curiosamente, el bug pareció ponernos a todos en acción, y antes de que terminara la llamada teníamos un arreglo, una prueba nueva y un perro tranquilo."
+ ],
+ "vocab": [
+  {
+   "word": "tangential",
+   "inStory": "tangential",
+   "ipa": "/tænˈdʒɛnʃəl/",
+   "say": "tan-YEN-shel",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "🌀",
+   "meaning": "only slightly related to the main subject",
+   "es": "que no viene al caso, secundario",
+   "noteEs": "Se usa para comentarios que se desvían del tema: «a tangential remark». Relacionado: «to go off on a tangent» (irse por las ramas). La «g» suena como «y» fuerte: tan-YEN-shel.",
+   "example": "Her question was interesting but tangential, so we saved it for the end of the meeting.",
+   "exampleEs": "Su pregunta era interesante pero no venía al caso, así que la dejamos para el final de la reunión."
+  },
+  {
+   "word": "ambiguous",
+   "inStory": "ambiguous",
+   "ipa": "/æmˈbɪɡjuəs/",
+   "say": "am-BI-guiu-es",
+   "pos": "adjective",
+   "level": "C1",
+   "icon": "❓",
+   "meaning": "able to be understood in more than one way; not clear",
+   "es": "ambiguo, poco claro",
+   "noteEs": "Muy común en QA: «an ambiguous requirement» es un requisito que se puede entender de varias formas. Acento en «BI», con /ɪ/ corta, y la «u» suena «iu».",
+   "example": "The acceptance criteria were ambiguous, so the developer and the tester expected different results.",
+   "exampleEs": "Los criterios de aceptación eran ambiguos, así que el desarrollador y la persona de QA esperaban resultados distintos."
+  },
+  {
+   "word": "candid",
+   "inStory": "candid",
+   "ipa": "/ˈkændɪd/",
+   "say": "KAN-did",
+   "pos": "adjective",
+   "level": "C1",
+   "icon": "🗣️",
+   "meaning": "honest and direct, even when the truth is uncomfortable",
+   "es": "franco, sincero",
+   "noteEs": "Falso amigo: no significa «cándido» (ingenuo). «To be candid» es hablar con franqueza, y «candid feedback» es una opinión honesta sin rodeos.",
+   "example": "I appreciate your candid feedback, even though it was hard to hear.",
+   "exampleEs": "Agradezco tu opinión sincera, aunque me costó escucharla."
+  },
+  {
+   "word": "reiterate",
+   "inStory": "reiterated",
+   "ipa": "/riˈɪtəˌreɪt/",
+   "say": "ri-IT-e-reit",
+   "pos": "verb",
+   "level": "C2",
+   "icon": "🔁",
+   "meaning": "to say something again, usually to make it clearer or stronger",
+   "es": "reiterar, volver a decir",
+   "noteEs": "Más formal que «repeat» y muy típico de reuniones: «I want to reiterate that…». Empieza con /i/ larga y sigue con /ɪ/ corta; en pasado, la -ed suena /ɪd/: ri-IT-e-rei-tid.",
+   "example": "The manager reiterated that nobody should deploy on Friday afternoon.",
+   "exampleEs": "El gerente reiteró que nadie debía hacer un despliegue el viernes por la tarde."
+  },
+  {
+   "word": "pragmatic",
+   "inStory": "pragmatic",
+   "ipa": "/præɡˈmætɪk/",
+   "say": "prag-MA-tik",
+   "pos": "adjective",
+   "level": "C1",
+   "icon": "🛠️",
+   "meaning": "dealing with problems in a practical, realistic way",
+   "es": "pragmático, práctico",
+   "noteEs": "Describe a alguien que busca soluciones realistas en lugar de perfectas. Colocación muy común: «a pragmatic approach». Acento en «MA».",
+   "example": "We took a pragmatic approach and automated only the most important tests first.",
+   "exampleEs": "Tomamos un enfoque práctico y automatizamos primero solo las pruebas más importantes."
+  },
+  {
+   "word": "superfluous",
+   "inStory": "superfluous",
+   "ipa": "/suˈpɝfluəs/",
+   "say": "su-PER-flu-es",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "✂️",
+   "meaning": "more than is needed; unnecessary",
+   "es": "superfluo, innecesario",
+   "noteEs": "Más formal que «unnecessary»; se usa para pasos, palabras o reuniones que sobran: «superfluous steps». Ojo: el acento va en «PER», nunca «su-per-FLU-ous».",
+   "example": "I removed the superfluous steps from the test case to make it easier to follow.",
+   "exampleEs": "Quité los pasos innecesarios del caso de prueba para que fuera más fácil de seguir."
+  },
+  {
+   "word": "galvanize",
+   "inStory": "galvanize",
+   "ipa": "/ˈɡælvəˌnaɪz/",
+   "say": "GAL-ve-naiz",
+   "pos": "verb",
+   "level": "C2",
+   "icon": "⚡",
+   "meaning": "to shock or excite people into taking action",
+   "es": "impulsar, poner en acción",
+   "noteEs": "Viene de la electricidad: es como una descarga que despierta a la gente. Colocación típica: «galvanize someone into action». Acento en «GAL».",
+   "example": "The angry customer email galvanized the whole team into fixing the problem that same day.",
+   "exampleEs": "El correo del cliente molesto puso a todo el equipo en acción para resolver el problema ese mismo día."
+  }
+ ],
+ "focus": {
+  "title": "Short /ɪ/ vs long /i/: ship and sheep",
+  "tip": "En español hay una sola «i», pero en inglés hay dos: /i/ es larga y tensa, con los labios estirados como en una sonrisa (meeting, feel, sleepy), y /ɪ/ es corta y relajada, casi entre «i» y «e» (it, still, filled). Si alargas todas las «i», «ship» suena como «sheep» y «fill» como «feel», así que exagera la diferencia al leer.",
+  "items": [
+   {
+    "text": "meeting",
+    "note": "/ˈmitɪŋ/ · long ee, then short i"
+   },
+   {
+    "text": "still",
+    "note": "/stɪl/ vs steal /stil/ · short, relaxed"
+   },
+   {
+    "text": "it",
+    "note": "/ɪt/ vs eat /it/ · quick and short"
+   },
+   {
+    "text": "shipped",
+    "note": "/ʃɪpt/ vs sheep /ʃip/ · keep it short"
+   },
+   {
+    "text": "filled",
+    "note": "/fɪld/ vs field /fild/ · relaxed i"
+   },
+   {
+    "text": "feel",
+    "note": "/fil/ vs fill /fɪl/ · long, smiling ee"
+   },
+   {
+    "text": "sleepy",
+    "note": "/ˈslipi/ · long ee, lips stretched"
+   }
+  ]
+ },
+ "drills": [
+  {
+   "prompt": "The ticket only said the button should be big, which was far too ____ to test.",
+   "options": [
+    "ambiguous",
+    "candid",
+    "superfluous",
+    "pragmatic"
+   ],
+   "answer": "ambiguous",
+   "why": "Ambiguous means it can be understood in more than one way.",
+   "whyEs": "«Ambiguous» es algo que se puede entender de varias maneras: ¿qué tan grande es «big»? «Candid» es franco, «superfluous» es innecesario y «pragmatic» es práctico."
+  },
+  {
+   "prompt": "Please stay on topic, because these ____ comments are making the meeting twice as long.",
+   "options": [
+    "tangential",
+    "galvanize",
+    "candid",
+    "reiterated"
+   ],
+   "answer": "tangential",
+   "why": "Tangential comments drift away from the main subject.",
+   "whyEs": "«Tangential» describe comentarios que se desvían del tema principal. «Galvanize» y «reiterated» son verbos, y unos comentarios «candid» serían sinceros, no necesariamente fuera de tema."
+  },
+  {
+   "prompt": "Let me be ____ with you: this release is not ready, and I would not ship it today.",
+   "options": [
+    "candid",
+    "ambiguous",
+    "tangential",
+    "superfluous"
+   ],
+   "answer": "candid",
+   "why": "To be candid is to speak honestly and directly.",
+   "whyEs": "«To be candid» es hablar con franqueza, justo antes de dar una mala noticia. Las demás opciones no encajan con «let me be … with you»."
+  },
+  {
+   "prompt": "Instead of waiting for a perfect solution, the team chose a ____ fix that could ship by Friday.",
+   "options": [
+    "pragmatic",
+    "superfluous",
+    "tangential",
+    "ambiguous"
+   ],
+   "answer": "pragmatic",
+   "why": "A pragmatic fix is practical and realistic.",
+   "whyEs": "«Pragmatic» describe una solución práctica y realista en lugar de perfecta. Un arreglo «superfluous» sobraría, «tangential» no vendría al caso y «ambiguous» sería poco claro."
+  }
+ ],
+ "speak": "Have you ever had to share bad news about a release that nobody wanted to hear, and how did you handle it?",
+ "speakHelpEs": "Explica la situación, cómo diste la noticia y qué pasó después. Frases útiles: «I had to tell the team that…» (Tuve que decirle al equipo que…), «To be candid, …» (Para ser franco/a, …), «Looking back, I would…» (En retrospectiva, yo…).",
+ "scenes": [
+  {
+   "at": 0,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"w\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f6dcb4\"/><stop offset=\"1\" stop-color=\"#fbeedd\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#w)\"/><rect x=\"14\" y=\"18\" width=\"40\" height=\"52\" rx=\"3\" fill=\"#9fd3f0\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M34 18V70M14 44H54\" stroke=\"#fff\" stroke-width=\"3\"/><rect y=\"150\" width=\"320\" height=\"30\" fill=\"#8b5e3c\"/><rect y=\"150\" width=\"320\" height=\"4\" fill=\"#a8744d\"/><path d=\"M24 150 h22 l-3 -18 h-16Z\" fill=\"#d9734f\"/><path d=\"M35 132 q-14 -10 -10 -26 q8 10 10 26 q2 -18 12 -24 q2 14 -12 24\" fill=\"#4f9a5a\"/><rect x=\"64\" y=\"24\" width=\"192\" height=\"122\" rx=\"7\" fill=\"#33384a\"/><rect x=\"70\" y=\"30\" width=\"180\" height=\"114\" rx=\"3\" fill=\"#1f2230\"/><rect x=\"75\" y=\"35\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#5b6ee1\"/><rect x=\"90\" y=\"57\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#ffcf5c\"/><circle cx=\"102\" cy=\"48\" r=\"7\" fill=\"#f1c7a3\"/><path d=\"M95 47 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#3b2a20\"/><rect x=\"133\" y=\"35\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#e1735b\"/><rect x=\"148\" y=\"57\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#2e3a59\"/><circle cx=\"160\" cy=\"48\" r=\"7\" fill=\"#c98b62\"/><path d=\"M153 47 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#1f1a17\"/><rect x=\"191\" y=\"35\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#47a37d\"/><rect x=\"206\" y=\"57\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#e8e8f0\"/><circle cx=\"218\" cy=\"48\" r=\"7\" fill=\"#f6d5b8\"/><path d=\"M211 47 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#c9893c\"/><rect x=\"75\" y=\"71\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#9a5be1\"/><rect x=\"90\" y=\"93\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#f27b9b\"/><circle cx=\"102\" cy=\"84\" r=\"7\" fill=\"#8d5a3b\"/><path d=\"M95 83 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#1f1a17\"/><rect x=\"133\" y=\"71\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#2f8fb0\" stroke=\"#4cd28a\" stroke-width=\"2\"/><rect x=\"148\" y=\"93\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#ffffff\"/><circle cx=\"160\" cy=\"84\" r=\"7\" fill=\"#e9b993\"/><path d=\"M153 83 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#5a3a22\"/><rect x=\"191\" y=\"71\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#e1b35b\"/><rect x=\"206\" y=\"93\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#4a6fd1\"/><circle cx=\"218\" cy=\"84\" r=\"7\" fill=\"#f1c7a3\"/><path d=\"M211 83 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#7a4a2a\"/><path d=\"M231 103 v-9 l3 3 h4 l3 -3 v9Z\" fill=\"#f0a64b\"/><rect x=\"75\" y=\"107\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#d14f6b\"/><rect x=\"90\" y=\"129\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#7fd1b9\"/><circle cx=\"102\" cy=\"120\" r=\"7\" fill=\"#b77b55\"/><path d=\"M95 119 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#2a1d16\"/><rect x=\"133\" y=\"107\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#5bb0e1\"/><rect x=\"148\" y=\"129\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#2f2f38\"/><circle cx=\"160\" cy=\"120\" r=\"7\" fill=\"#f6d5b8\"/><path d=\"M153 119 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#d9b46a\"/><rect x=\"191\" y=\"107\" width=\"54\" height=\"32\" rx=\"3\" fill=\"#6b7a8f\"/><rect x=\"206\" y=\"129\" width=\"24\" height=\"10\" rx=\"5\" fill=\"#ffd166\"/><circle cx=\"218\" cy=\"120\" r=\"7\" fill=\"#c98b62\"/><path d=\"M211 119 a7 7 0 0 1 14 0 q-7 -4 -14 0Z\" fill=\"#1f1a17\"/><path d=\"M54 146 H266 L282 156 H38Z\" fill=\"#c4cad6\"/><rect x=\"272\" y=\"124\" width=\"20\" height=\"24\" rx=\"3\" fill=\"#3f7fd6\"/><path d=\"M292 130 q9 0 9 7 q0 7 -9 7\" stroke=\"#3f7fd6\" stroke-width=\"3\" fill=\"none\"/><path d=\"M278 118 q-3 -5 0 -10 M286 118 q-3 -5 0 -10\" stroke=\"#b9a58f\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/></svg>",
+   "caption": "A long video meeting full of silent faces.",
+   "captionEs": "Una larga videollamada llena de caras en silencio."
+  },
+  {
+   "at": 5,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#2e2a4f\"/><rect x=\"36\" y=\"20\" width=\"248\" height=\"140\" rx=\"10\" fill=\"#fde2cf\"/><rect x=\"36\" y=\"120\" width=\"248\" height=\"40\" fill=\"#e9b88f\"/><path d=\"M36 150 v-20 h248 v20 a10 10 0 0 1 -10 10 h-228 a10 10 0 0 1 -10 -10Z\" fill=\"#d79b6c\"/><rect x=\"186\" y=\"40\" width=\"54\" height=\"40\" rx=\"3\" fill=\"#f7f1e6\" stroke=\"#b07d4f\" stroke-width=\"3\"/><path d=\"M190 76 l14 -18 l10 12 l8 -8 l14 14Z\" fill=\"#7cb87a\"/><rect x=\"150\" y=\"96\" width=\"100\" height=\"40\" rx=\"12\" fill=\"#6c63c7\"/><rect x=\"156\" y=\"84\" width=\"88\" height=\"22\" rx=\"10\" fill=\"#7f77d9\"/><circle cx=\"200\" cy=\"84\" r=\"17\" fill=\"#e7b48f\"/><path d=\"M183 82 a17 17 0 0 1 34 0 q-17 -9 -34 0Z\" fill=\"#4a2f22\"/><path d=\"M191 86 q3 2 6 0 M203 86 q3 2 6 0\" stroke=\"#3a2a22\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"200\" cy=\"94\" rx=\"3\" ry=\"2\" fill=\"#a0503c\"/><rect x=\"174\" y=\"112\" width=\"52\" height=\"30\" rx=\"12\" fill=\"#3d5a99\"/><ellipse cx=\"104\" cy=\"122\" rx=\"32\" ry=\"16\" fill=\"#b8763f\"/><rect x=\"80\" y=\"128\" width=\"8\" height=\"20\" rx=\"3\" fill=\"#a3652f\"/><rect x=\"118\" y=\"128\" width=\"8\" height=\"20\" rx=\"3\" fill=\"#a3652f\"/><path d=\"M136 116 q10 -10 6 -22\" stroke=\"#b8763f\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"78\" cy=\"98\" r=\"18\" fill=\"#c4834a\"/><path d=\"M66 86 q-10 4 -6 22 q8 -4 10 -16Z\" fill=\"#7a4a24\"/><path d=\"M62 102 h-12 a8 6 0 0 0 0 12 h10Z\" fill=\"#c4834a\"/><circle cx=\"48\" cy=\"106\" r=\"3\" fill=\"#2a1d16\"/><path d=\"M52 112 h10 l-4 6Z\" fill=\"#c9455a\"/><circle cx=\"80\" cy=\"94\" r=\"3\" fill=\"#2a1d16\"/><path d=\"M40 92 q-6 8 0 16 M30 86 q-10 14 0 28\" stroke=\"#ff6b6b\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"64\" cy=\"140\" r=\"11\" fill=\"#2fbf71\"/><rect x=\"61\" y=\"133\" width=\"6\" height=\"10\" rx=\"3\" fill=\"#fff\"/><path d=\"M58 140 a6 6 0 0 0 12 0 M64 146 v3\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\"/></svg>",
+   "caption": "Someone unmutes, and everyone hears a dog barking.",
+   "captionEs": "Alguien activa el micrófono y todos escuchan a un perro ladrando."
+  },
+  {
+   "at": 7,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#127c7c\"/><stop offset=\"1\" stop-color=\"#0b4d5c\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#b)\"/><rect x=\"34\" y=\"14\" width=\"252\" height=\"152\" rx=\"8\" fill=\"#ffffff\"/><path d=\"M34 22 a8 8 0 0 1 8 -8 h236 a8 8 0 0 1 8 8 v8 h-252Z\" fill=\"#dfe4ea\"/><circle cx=\"46\" cy=\"22\" r=\"3\" fill=\"#ff6159\"/><circle cx=\"56\" cy=\"22\" r=\"3\" fill=\"#ffbd2e\"/><circle cx=\"66\" cy=\"22\" r=\"3\" fill=\"#28c941\"/><rect x=\"200\" y=\"38\" width=\"72\" height=\"18\" rx=\"4\" fill=\"#f3f5f8\" stroke=\"#c3cad3\"/><rect x=\"206\" y=\"42\" width=\"16\" height=\"10\" fill=\"#c60b1e\"/><rect x=\"206\" y=\"45\" width=\"16\" height=\"4\" fill=\"#ffc400\"/><path d=\"M258 44 l4 4 l4 -4\" stroke=\"#6b7685\" stroke-width=\"2\" fill=\"none\"/><rect x=\"52\" y=\"40\" width=\"80\" height=\"8\" rx=\"4\" fill=\"#2d3142\"/><rect x=\"52\" y=\"64\" width=\"150\" height=\"16\" rx=\"4\" fill=\"#f3f5f8\" stroke=\"#c3cad3\"/><rect x=\"58\" y=\"70\" width=\"70\" height=\"4\" rx=\"2\" fill=\"#9aa4b1\"/><rect x=\"52\" y=\"88\" width=\"70\" height=\"16\" rx=\"4\" fill=\"#f3f5f8\" stroke=\"#c3cad3\"/><rect x=\"132\" y=\"88\" width=\"70\" height=\"16\" rx=\"4\" fill=\"#f3f5f8\" stroke=\"#c3cad3\"/><rect x=\"176\" y=\"66\" width=\"20\" height=\"12\" rx=\"2\" fill=\"#ffb84d\"/><rect x=\"52\" y=\"116\" width=\"150\" height=\"24\" rx=\"6\" fill=\"#7a8bd9\"/><rect x=\"104\" y=\"125\" width=\"46\" height=\"6\" rx=\"3\" fill=\"#dfe5ff\"/><rect x=\"34\" y=\"30\" width=\"252\" height=\"136\" fill=\"#1b2433\" opacity=\".25\"/><circle cx=\"236\" cy=\"112\" r=\"26\" fill=\"#ffffff\"/><circle cx=\"236\" cy=\"112\" r=\"16\" fill=\"none\" stroke=\"#e3e7ee\" stroke-width=\"6\"/><path d=\"M236 96 a16 16 0 0 1 16 16\" fill=\"none\" stroke=\"#4361ee\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M150 136 l0 22 l6 -6 l5 11 l5 -2 l-5 -11 l8 0Z\" fill=\"#ffffff\" stroke=\"#1b2433\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>",
+   "caption": "On the shared screen, the payment page freezes after switching to Spanish.",
+   "captionEs": "En la pantalla compartida, la página de pago se congela al cambiar a español."
+  },
+  {
+   "at": 10,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd27a\"/><stop offset=\"1\" stop-color=\"#ffefc9\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#s)\"/><rect x=\"30\" y=\"20\" width=\"6\" height=\"10\" fill=\"#e4572e\" transform=\"rotate(20 33 25)\"/><rect x=\"280\" y=\"26\" width=\"6\" height=\"10\" fill=\"#4361ee\" transform=\"rotate(-25 283 31)\"/><rect x=\"66\" y=\"56\" width=\"6\" height=\"10\" fill=\"#2fbf71\" transform=\"rotate(40 69 61)\"/><rect x=\"250\" y=\"70\" width=\"6\" height=\"10\" fill=\"#c74bd6\" transform=\"rotate(15 253 75)\"/><circle cx=\"292\" cy=\"96\" r=\"4\" fill=\"#e4572e\"/><circle cx=\"24\" cy=\"90\" r=\"4\" fill=\"#4361ee\"/><rect x=\"88\" y=\"18\" width=\"144\" height=\"96\" rx=\"7\" fill=\"#2d3142\"/><rect x=\"94\" y=\"24\" width=\"132\" height=\"84\" rx=\"3\" fill=\"#f4fbf6\"/><circle cx=\"160\" cy=\"58\" r=\"24\" fill=\"#2fbf71\"/><path d=\"M148 58 l8 8 l16 -17\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"112\" y=\"90\" width=\"44\" height=\"8\" rx=\"4\" fill=\"#bfe8cf\"/><rect x=\"164\" y=\"90\" width=\"44\" height=\"8\" rx=\"4\" fill=\"#bfe8cf\"/><path d=\"M76 114 H244 L256 124 H64Z\" fill=\"#c4cad6\"/><rect y=\"124\" width=\"320\" height=\"56\" fill=\"#8fc27a\"/><circle cx=\"38\" cy=\"112\" r=\"11\" fill=\"#f1c7a3\"/><path d=\"M33 112 q5 5 10 0\" stroke=\"#3a2a22\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"24\" y=\"122\" width=\"28\" height=\"24\" rx=\"10\" fill=\"#5b6ee1\"/><path d=\"M26 126 l-12 -18\" stroke=\"#5b6ee1\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"282\" cy=\"112\" r=\"11\" fill=\"#c98b62\"/><path d=\"M277 112 q5 5 10 0\" stroke=\"#3a2a22\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"268\" y=\"122\" width=\"28\" height=\"24\" rx=\"10\" fill=\"#e1735b\"/><path d=\"M294 126 l12 -18\" stroke=\"#e1735b\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"166\" cy=\"156\" rx=\"40\" ry=\"13\" fill=\"#6b4a8a\"/><ellipse cx=\"166\" cy=\"150\" rx=\"28\" ry=\"12\" fill=\"#b8763f\"/><circle cx=\"142\" cy=\"148\" r=\"11\" fill=\"#c4834a\"/><path d=\"M136 140 q-8 4 -4 14 q6 -2 8 -10Z\" fill=\"#7a4a24\"/><path d=\"M137 149 q3 2 6 0\" stroke=\"#2a1d16\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M194 150 q10 2 8 -6\" stroke=\"#b8763f\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M150 128 h8 l-8 8 h8 M162 116 h6 l-6 6 h6\" stroke=\"#4a3b6b\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "caption": "A fix, a new test, and finally a quiet dog.",
+   "captionEs": "Un arreglo, una prueba nueva y, por fin, un perro tranquilo."
+  }
+ ]
+}

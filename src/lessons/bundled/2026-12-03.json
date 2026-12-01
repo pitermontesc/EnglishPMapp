@@ -1,0 +1,245 @@
+{
+ "date": "2026-12-03",
+ "source": "app",
+ "title": "Lost Luggage on the Way to the Conference",
+ "level": "C1 + C2 words",
+ "topic": "travel",
+ "sentences": [
+  "My flight to a software testing conference was due to leave at seven, but the departure board showed a long delay.",
+  "The airport was vast and labyrinthine, with moving walkways, endless corridors and gates that seemed to change numbers every hour.",
+  "I had checked my suitcase, but I still carried a cumbersome bag full of cables, laptops and stickers for our booth.",
+  "After four hours, an unflappable gate agent calmed a crowd of angry travelers and announced that we could finally board.",
+  "When I landed, I waited by the baggage belt for almost an hour, but my suitcase never appeared.",
+  "Tired and disheveled, I followed the signs to the lost baggage office, hidden at the very end of a basement corridor.",
+  "The clerk asked me a series of mundane questions about the color, the brand and the size of my suitcase.",
+  "Out of habit, I answered as if I were writing a bug report, describing every scratch, sticker and broken wheel.",
+  "My talk was early the next day, and that suitcase held my best jacket and an indispensable backup of my demo.",
+  "As tenacious as any good tester, I called the airline every hour until they tracked the bag by its barcode.",
+  "It arrived at my hotel just before midnight, and the next morning I gave my talk in my favorite blue jacket."
+ ],
+ "sentencesEs": [
+  "Mi vuelo a una conferencia de pruebas de software debía salir a las siete, pero el tablero de salidas mostraba un retraso largo.",
+  "El aeropuerto era enorme y laberíntico, con pasillos rodantes, corredores interminables y puertas de embarque que parecían cambiar de número cada hora.",
+  "Había documentado mi maleta, pero aun así cargaba un bolso aparatoso lleno de cables, laptops y calcomanías para nuestro stand.",
+  "Después de cuatro horas, una agente de la puerta que no perdía la calma tranquilizó a una multitud de viajeros enojados y anunció que por fin podíamos abordar.",
+  "Cuando aterricé, esperé junto a la banda de equipaje casi una hora, pero mi maleta nunca apareció.",
+  "Cansado y desaliñado, seguí los letreros hasta la oficina de equipaje perdido, escondida al fondo de un pasillo del sótano.",
+  "El empleado me hizo una serie de preguntas rutinarias sobre el color, la marca y el tamaño de mi maleta.",
+  "Por costumbre, respondí como si estuviera escribiendo un reporte de bug, describiendo cada rayón, cada calcomanía y la rueda rota.",
+  "Mi charla era temprano al día siguiente, y en esa maleta estaban mi mejor saco y una copia de respaldo imprescindible de mi demo.",
+  "Tenaz como cualquier buen tester, llamé a la aerolínea cada hora hasta que rastrearon la maleta por su código de barras.",
+  "Llegó a mi hotel justo antes de la medianoche, y a la mañana siguiente di mi charla con mi saco azul favorito."
+ ],
+ "vocab": [
+  {
+   "word": "labyrinthine",
+   "inStory": "labyrinthine",
+   "ipa": "/ˌlæbəˈrɪnθɪn/",
+   "say": "la-be-RIN-thin",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "🌀",
+   "meaning": "complicated and confusing, like a maze",
+   "es": "laberíntico",
+   "noteEs": "Se usa para edificios con muchos pasillos y también para trámites enredados: «labyrinthine bureaucracy». La «th» es /θ/, con la lengua entre los dientes, y la «b» se hace con los dos labios.",
+   "example": "New employees often get lost in the labyrinthine corridors of the old hospital.",
+   "exampleEs": "Los empleados nuevos suelen perderse en los pasillos laberínticos del viejo hospital."
+  },
+  {
+   "word": "cumbersome",
+   "inStory": "cumbersome",
+   "ipa": "/ˈkʌmbərsəm/",
+   "say": "KAM-ber-sem",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "🎒",
+   "meaning": "large and heavy, so difficult to carry or use; also slow and complicated",
+   "es": "aparatoso, engorroso",
+   "noteEs": "Sirve para objetos voluminosos y también para procesos lentos: «a cumbersome process». A diferencia de «climb» o «comb», aquí la «b» sí se pronuncia.",
+   "example": "The old login process was so cumbersome that many users gave up halfway.",
+   "exampleEs": "El viejo proceso de inicio de sesión era tan engorroso que muchos usuarios se rendían a mitad de camino."
+  },
+  {
+   "word": "unflappable",
+   "inStory": "unflappable",
+   "ipa": "/ʌnˈflæpəbəl/",
+   "say": "an-FLA-pe-bel",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "😌",
+   "meaning": "always calm, even in difficult or stressful situations",
+   "es": "imperturbable, que no pierde la calma",
+   "noteEs": "Viene de «flap» (alboroto, nerviosismo) y es un elogio: «an unflappable pilot». Es más coloquial que «imperturbable».",
+   "example": "Our unflappable project manager kept everyone calm during the outage.",
+   "exampleEs": "Nuestra gerente de proyecto, que nunca pierde la calma, mantuvo tranquilos a todos durante la caída del sistema."
+  },
+  {
+   "word": "disheveled",
+   "inStory": "disheveled",
+   "ipa": "/dɪˈʃɛvəld/",
+   "say": "di-SHE-veld",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "🌪️",
+   "meaning": "untidy in appearance, especially your hair and clothes",
+   "es": "desaliñado, despeinado",
+   "noteEs": "Se dice de personas, pelo o ropa en desorden. La -ed final suena /d/, sin sílaba extra, y en inglés británico se escribe «dishevelled».",
+   "example": "He arrived at the meeting disheveled after running through the rain.",
+   "exampleEs": "Llegó desaliñado a la reunión después de correr bajo la lluvia."
+  },
+  {
+   "word": "mundane",
+   "inStory": "mundane",
+   "ipa": "/mʌnˈdeɪn/",
+   "say": "man-DEIN",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "📋",
+   "meaning": "ordinary, routine and rather boring",
+   "es": "rutinario, trivial",
+   "noteEs": "Falso amigo: casi nunca significa «mundano» en el sentido de sofisticado o de la alta sociedad. Se usa para lo cotidiano y aburrido: «mundane tasks», «mundane details».",
+   "example": "Automation frees testers from mundane tasks like filling in the same form again and again.",
+   "exampleEs": "La automatización libera a los testers de tareas rutinarias como llenar el mismo formulario una y otra vez."
+  },
+  {
+   "word": "indispensable",
+   "inStory": "indispensable",
+   "ipa": "/ˌɪndɪˈspɛnsəbəl/",
+   "say": "in-di-SPEN-se-bel",
+   "pos": "adjective",
+   "level": "C1",
+   "icon": "🔑",
+   "meaning": "so important or useful that you cannot manage without it",
+   "es": "imprescindible, indispensable",
+   "noteEs": "Igual que en español, pero el acento va en «SPEN» y la terminación se reduce a «-se-bel». Suele ir con «to» o «for»: «indispensable to the team».",
+   "example": "A good charger is indispensable on a long trip.",
+   "exampleEs": "Un buen cargador es imprescindible en un viaje largo."
+  },
+  {
+   "word": "tenacious",
+   "inStory": "tenacious",
+   "ipa": "/təˈneɪʃəs/",
+   "say": "te-NEI-shes",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "💪",
+   "meaning": "determined and not willing to give up easily",
+   "es": "tenaz, perseverante",
+   "noteEs": "Es el «tenaz» del español y suele ser un elogio: «a tenacious tester». Ojo con la pronunciación: «ei» en la sílaba fuerte y «sh» en «-cious».",
+   "example": "The tenacious developer spent three days tracking down the memory leak.",
+   "exampleEs": "La tenaz desarrolladora pasó tres días rastreando la fuga de memoria."
+  }
+ ],
+ "focus": {
+  "title": "/b/ vs /v/: berry or very",
+  "tip": "En español la «b» y la «v» suenan igual, pero en inglés son dos sonidos distintos: /b/ se hace juntando los dos labios (berry, ban) y /v/ apoyando los dientes de arriba sobre el labio inferior mientras vibra la voz (very, van). Si los mezclas, «very» suena como «berry» y «best» como «vest».",
+  "items": [
+   {
+    "text": "very",
+    "note": "/ˈvɛri/ · teeth on lip, not berry"
+   },
+   {
+    "text": "vast",
+    "note": "/væst/ · buzzing v, lip under teeth"
+   },
+   {
+    "text": "baggage",
+    "note": "/ˈbæɡɪdʒ/ · both lips close firmly"
+   },
+   {
+    "text": "belt",
+    "note": "/bɛlt/ · lips pop, not a soft v"
+   },
+   {
+    "text": "travelers",
+    "note": "/ˈtrævələrz/ · v in the middle, keep it"
+   },
+   {
+    "text": "barcode",
+    "note": "/ˈbɑrkoʊd/ · strong b, lips together"
+   },
+   {
+    "text": "favorite",
+    "note": "/ˈfeɪvərɪt/ · f then v, both lip-teeth"
+   }
+  ]
+ },
+ "drills": [
+  {
+   "prompt": "Even when the server crashed during the live demo, our ____ team lead simply restarted it and kept talking.",
+   "options": [
+    "unflappable",
+    "disheveled",
+    "mundane",
+    "labyrinthine"
+   ],
+   "answer": "unflappable",
+   "why": "Unflappable describes someone who stays calm under pressure.",
+   "whyEs": "«Unflappable» describe a alguien que no pierde la calma bajo presión, como el líder que reinicia el servidor y sigue hablando. «Disheveled» es desaliñado, «mundane» es rutinario y «labyrinthine» se usa para lugares o trámites enredados."
+  },
+  {
+   "prompt": "Updating the same spreadsheet every Friday is a ____ task, but someone has to do it.",
+   "options": [
+    "mundane",
+    "tenacious",
+    "indispensable",
+    "unflappable"
+   ],
+   "answer": "mundane",
+   "why": "Mundane means ordinary, routine and boring.",
+   "whyEs": "«Mundane» es rutinario y aburrido, y el «but someone has to do it» lo confirma. «Tenacious» y «unflappable» describen personas, e «indispensable» pediría el artículo «an»."
+  },
+  {
+   "prompt": "The old deployment process was so ____ that it took twelve manual steps to release a single fix.",
+   "options": [
+    "cumbersome",
+    "disheveled",
+    "tenacious",
+    "unflappable"
+   ],
+   "answer": "cumbersome",
+   "why": "Cumbersome describes something slow, heavy and complicated to use.",
+   "whyEs": "«Cumbersome» se usa para objetos pesados y también para procesos lentos y complicados, como uno de doce pasos manuales. Las otras opciones describen a personas: desaliñada, tenaz o imperturbable."
+  },
+  {
+   "prompt": "She was ____ about the flaky test and kept investigating for days until she found the root cause.",
+   "options": [
+    "tenacious",
+    "mundane",
+    "labyrinthine",
+    "cumbersome"
+   ],
+   "answer": "tenacious",
+   "why": "Tenacious means determined and not giving up.",
+   "whyEs": "«Tenacious» es tenaz: alguien que no se rinde hasta encontrar la causa. «Mundane» es rutinario, «labyrinthine» es laberíntico y «cumbersome» es aparatoso; ninguno describe la actitud de una persona."
+  }
+ ],
+ "speak": "Tell me about a trip that did not go as planned. What went wrong, and what did you learn from it?",
+ "speakHelpEs": "Cuenta qué pasó, cómo te sentiste y qué hiciste para resolverlo. Frases útiles: «It all started when…» (Todo empezó cuando…), «To make matters worse,…» (Para colmo,…), «Looking back, I learned that…» (En retrospectiva, aprendí que…).",
+ "scenes": [
+  {
+   "at": 0,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3b2a6b\"/><stop offset=\"1\" stop-color=\"#f29e6d\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"#ddd5ea\"/><rect width=\"320\" height=\"118\" fill=\"url(#s)\"/><circle cx=\"214\" cy=\"40\" r=\"14\" fill=\"#ffd27a\"/><rect y=\"98\" width=\"320\" height=\"20\" fill=\"#4a3f5e\"/><rect x=\"176\" y=\"80\" width=\"112\" height=\"16\" rx=\"8\" fill=\"#f4f1fa\"/><path d=\"M268 82 L286 58 L298 58 L292 84Z\" fill=\"#f4f1fa\"/><path d=\"M218 90 L246 108 L260 108 L246 90Z\" fill=\"#c9c0dc\"/><path d=\"M276 64 L290 64 L287 72 L273 72Z\" fill=\"#e0633a\"/><circle cx=\"196\" cy=\"86\" r=\"2\" fill=\"#5a6fa8\"/><circle cx=\"206\" cy=\"86\" r=\"2\" fill=\"#5a6fa8\"/><circle cx=\"216\" cy=\"86\" r=\"2\" fill=\"#5a6fa8\"/><circle cx=\"226\" cy=\"86\" r=\"2\" fill=\"#5a6fa8\"/><circle cx=\"236\" cy=\"86\" r=\"2\" fill=\"#5a6fa8\"/><circle cx=\"246\" cy=\"86\" r=\"2\" fill=\"#5a6fa8\"/><path d=\"M0 0 H320 V6 H0Z M78 0 H84 V118 H78Z M158 0 H164 V118 H158Z M238 0 H244 V118 H238Z\" fill=\"#2b2440\"/><rect y=\"118\" width=\"320\" height=\"62\" fill=\"#d6cfe3\"/><path d=\"M0 140 H320 M0 162 H320\" stroke=\"#c4bbd6\" stroke-width=\"2\"/><path d=\"M36 6 V16 M110 6 V16\" stroke=\"#1d1b2b\" stroke-width=\"2\"/><rect x=\"18\" y=\"16\" width=\"110\" height=\"68\" rx=\"4\" fill=\"#1d1b2b\"/><rect x=\"26\" y=\"25\" width=\"50\" height=\"6\" rx=\"2\" fill=\"#e8e3f3\"/><rect x=\"84\" y=\"25\" width=\"36\" height=\"6\" rx=\"2\" fill=\"#4cc38a\"/><rect x=\"26\" y=\"38\" width=\"50\" height=\"6\" rx=\"2\" fill=\"#e8e3f3\"/><rect x=\"84\" y=\"38\" width=\"36\" height=\"6\" rx=\"2\" fill=\"#ff4d4d\"/><rect x=\"26\" y=\"51\" width=\"50\" height=\"6\" rx=\"2\" fill=\"#e8e3f3\"/><rect x=\"84\" y=\"51\" width=\"36\" height=\"6\" rx=\"2\" fill=\"#ff4d4d\"/><rect x=\"26\" y=\"64\" width=\"50\" height=\"6\" rx=\"2\" fill=\"#e8e3f3\"/><rect x=\"84\" y=\"64\" width=\"36\" height=\"6\" rx=\"2\" fill=\"#ff4d4d\"/><circle cx=\"150\" cy=\"104\" r=\"9\" fill=\"#8d5a3b\"/><path d=\"M141 102 a9 9 0 0 1 18 0 a10 6 0 0 0 -18 0Z\" fill=\"#2b1d14\"/><rect x=\"139\" y=\"114\" width=\"22\" height=\"32\" rx=\"6\" fill=\"#2f6fb0\"/><rect x=\"141\" y=\"144\" width=\"7\" height=\"24\" fill=\"#2b2b3a\"/><rect x=\"152\" y=\"144\" width=\"7\" height=\"24\" fill=\"#2b2b3a\"/><path d=\"M142 116 L132 128\" stroke=\"#6b4a2f\" stroke-width=\"3\"/><rect x=\"124\" y=\"126\" width=\"16\" height=\"18\" rx=\"3\" fill=\"#6b4a2f\"/><rect x=\"174\" y=\"124\" width=\"6\" height=\"12\" fill=\"none\" stroke=\"#3a3a46\" stroke-width=\"2.5\"/><rect x=\"166\" y=\"135\" width=\"22\" height=\"30\" rx=\"3\" fill=\"#e0633a\"/><path d=\"M172 138 V162 M182 138 V162\" stroke=\"#b8482a\" stroke-width=\"2\"/><circle cx=\"170\" cy=\"167\" r=\"2.5\" fill=\"#2b2b3a\"/><circle cx=\"184\" cy=\"167\" r=\"2.5\" fill=\"#2b2b3a\"/></svg>",
+   "caption": "At sunset, the departure board turns red with delays.",
+   "captionEs": "Al atardecer, el tablero de salidas se llena de retrasos en rojo."
+  },
+  {
+   "at": 4,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#1f6f78\"/><rect width=\"320\" height=\"90\" fill=\"#2b8a94\"/><path d=\"M0 30 H320 M0 60 H320\" stroke=\"#3aa0aa\" stroke-width=\"3\"/><circle cx=\"268\" cy=\"36\" r=\"18\" fill=\"#fdf6e3\" stroke=\"#14454b\" stroke-width=\"4\"/><path d=\"M268 36 V24 M268 36 L277 40\" stroke=\"#14454b\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"10\" width=\"70\" height=\"26\" rx=\"4\" fill=\"#ffd04d\"/><rect x=\"48\" y=\"16\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#14454b\"/><rect x=\"70\" y=\"18\" width=\"32\" height=\"4\" rx=\"2\" fill=\"#14454b\"/><rect x=\"70\" y=\"25\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#14454b\"/><rect y=\"150\" width=\"320\" height=\"30\" fill=\"#c9b79c\"/><rect x=\"20\" y=\"104\" width=\"250\" height=\"50\" rx=\"25\" fill=\"#3d3f4a\"/><rect x=\"30\" y=\"112\" width=\"230\" height=\"34\" rx=\"17\" fill=\"#6c707e\"/><path d=\"M60 112 V146 M90 112 V146 M120 112 V146 M150 112 V146 M180 112 V146 M210 112 V146 M240 112 V146\" stroke=\"#585b68\" stroke-width=\"2\"/><rect x=\"40\" y=\"96\" width=\"34\" height=\"24\" rx=\"4\" fill=\"#e85d75\"/><rect x=\"52\" y=\"90\" width=\"10\" height=\"7\" rx=\"2\" fill=\"none\" stroke=\"#a83a4f\" stroke-width=\"2.5\"/><rect x=\"86\" y=\"102\" width=\"28\" height=\"18\" rx=\"4\" fill=\"#ffd04d\"/><rect x=\"128\" y=\"94\" width=\"24\" height=\"26\" rx=\"3\" fill=\"#7bc96f\"/><path d=\"M134 94 V120 M146 94 V120\" stroke=\"#56a04b\" stroke-width=\"2\"/><rect x=\"164\" y=\"100\" width=\"22\" height=\"20\" rx=\"3\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><rect x=\"198\" y=\"98\" width=\"36\" height=\"22\" rx=\"5\" fill=\"#8a6fe0\"/><rect x=\"242\" y=\"104\" width=\"18\" height=\"16\" rx=\"3\" fill=\"#f2994a\"/><circle cx=\"292\" cy=\"100\" r=\"9\" fill=\"#e0a476\"/><path d=\"M283 98 q2 -12 10 -9 q9 -2 8 9 q-3 -5 -9 -4 q-5 -1 -9 4Z\" fill=\"#3b2a1e\"/><rect x=\"282\" y=\"110\" width=\"20\" height=\"30\" rx=\"6\" fill=\"#2f6fb0\"/><path d=\"M302 116 L310 126 L302 132\" stroke=\"#2f6fb0\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"284\" y=\"138\" width=\"7\" height=\"26\" fill=\"#2b2b3a\"/><rect x=\"294\" y=\"138\" width=\"7\" height=\"26\" fill=\"#2b2b3a\"/><rect x=\"262\" y=\"132\" width=\"16\" height=\"18\" rx=\"3\" fill=\"#6b4a2f\"/><path d=\"M270 132 L284 114\" stroke=\"#6b4a2f\" stroke-width=\"3\"/></svg>",
+   "caption": "The bags go around the belt, but one spot stays empty.",
+   "captionEs": "Las maletas dan vueltas en la banda, pero un lugar sigue vacío."
+  },
+  {
+   "at": 7,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#d8f0e3\"/><circle cx=\"40\" cy=\"30\" r=\"60\" fill=\"#c3e6d3\"/><circle cx=\"300\" cy=\"170\" r=\"70\" fill=\"#c3e6d3\"/><rect x=\"40\" y=\"16\" width=\"130\" height=\"152\" rx=\"8\" fill=\"#8a5a3c\"/><rect x=\"50\" y=\"28\" width=\"110\" height=\"134\" rx=\"4\" fill=\"#ffffff\"/><rect x=\"82\" y=\"10\" width=\"46\" height=\"16\" rx=\"4\" fill=\"#b8bec7\"/><rect x=\"62\" y=\"40\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"#2e7d5b\" stroke-width=\"2\"/><path d=\"M63 45 l3 3 l6 -7\" stroke=\"#2e7d5b\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"78\" y=\"43\" width=\"66\" height=\"4\" rx=\"2\" fill=\"#9aa3ad\"/><rect x=\"62\" y=\"58\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"#2e7d5b\" stroke-width=\"2\"/><path d=\"M63 63 l3 3 l6 -7\" stroke=\"#2e7d5b\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"78\" y=\"61\" width=\"54\" height=\"4\" rx=\"2\" fill=\"#9aa3ad\"/><rect x=\"62\" y=\"76\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"#2e7d5b\" stroke-width=\"2\"/><path d=\"M63 81 l3 3 l6 -7\" stroke=\"#2e7d5b\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"78\" y=\"79\" width=\"60\" height=\"4\" rx=\"2\" fill=\"#9aa3ad\"/><rect x=\"72\" y=\"100\" width=\"56\" height=\"44\" rx=\"5\" fill=\"#e0633a\"/><rect x=\"92\" y=\"92\" width=\"16\" height=\"9\" rx=\"2\" fill=\"none\" stroke=\"#9c3f22\" stroke-width=\"2.5\"/><circle cx=\"84\" cy=\"114\" r=\"5\" fill=\"#ffd04d\"/><rect x=\"104\" y=\"124\" width=\"14\" height=\"9\" rx=\"2\" fill=\"#5bb0e8\"/><path d=\"M110 104 l6 8 l-4 3\" stroke=\"#7a2d16\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"80\" cy=\"148\" r=\"4\" fill=\"#2b2b3a\"/><path d=\"M116 146 l8 6\" stroke=\"#2b2b3a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M182 150 L246 66 L256 74 L192 158Z\" fill=\"#3b6fd1\"/><path d=\"M182 150 L192 158 L178 164Z\" fill=\"#f4d6a0\"/><rect x=\"241\" y=\"62\" width=\"14\" height=\"10\" rx=\"2\" transform=\"rotate(37 248 67)\" fill=\"#e85d75\"/><circle cx=\"262\" cy=\"112\" r=\"16\" fill=\"#e0a476\"/><path d=\"M246 108 l-4 -12 l9 6 l1 -14 l7 10 l5 -13 l4 13 l8 -9 l-1 13 l9 -4 l-5 12 q-10 -10 -33 -2Z\" fill=\"#3b2a1e\"/><circle cx=\"256\" cy=\"114\" r=\"2\" fill=\"#2b1d14\"/><circle cx=\"268\" cy=\"114\" r=\"2\" fill=\"#2b1d14\"/><path d=\"M256 122 q6 -3 12 0\" stroke=\"#2b1d14\" stroke-width=\"2\" fill=\"none\"/><path d=\"M236 180 V148 q0 -14 26 -14 q26 0 26 14 V180Z\" fill=\"#2f6fb0\"/><path d=\"M262 134 L254 150 L262 146 L270 150Z\" fill=\"#ffffff\"/></svg>",
+   "caption": "A disheveled tester fills in the lost baggage form like a bug report.",
+   "captionEs": "Un tester desaliñado llena el formulario de equipaje perdido como si fuera un reporte de bug."
+  },
+  {
+   "at": 10,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"l\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff6c2\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#fff6c2\" stop-opacity=\"0\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"#151a3d\"/><rect x=\"150\" y=\"18\" width=\"150\" height=\"88\" rx=\"6\" fill=\"#2a3170\"/><rect x=\"158\" y=\"26\" width=\"134\" height=\"72\" rx=\"3\" fill=\"#f3f6ff\"/><rect x=\"172\" y=\"70\" width=\"16\" height=\"20\" fill=\"#6c8cff\"/><rect x=\"196\" y=\"58\" width=\"16\" height=\"32\" fill=\"#6c8cff\"/><rect x=\"220\" y=\"46\" width=\"16\" height=\"44\" fill=\"#6c8cff\"/><circle cx=\"268\" cy=\"50\" r=\"14\" fill=\"#3ccf8e\"/><path d=\"M261 50 l5 5 l9 -10\" stroke=\"#ffffff\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M60 0 H110 L150 150 H20Z\" fill=\"url(#l)\"/><rect y=\"132\" width=\"320\" height=\"18\" fill=\"#6b3fa0\"/><rect y=\"132\" width=\"320\" height=\"4\" fill=\"#8a5cc4\"/><circle cx=\"84\" cy=\"70\" r=\"11\" fill=\"#c98a5c\"/><path d=\"M73 68 a11 11 0 0 1 22 0 q-4 -6 -11 -5 q-7 -1 -11 5Z\" fill=\"#2b1d14\"/><path d=\"M68 132 V96 q0 -14 16 -14 q16 0 16 14 V132Z\" fill=\"#2563c9\"/><path d=\"M84 82 L78 96 L84 92 L90 96Z\" fill=\"#ffffff\"/><path d=\"M98 92 L118 76\" stroke=\"#2563c9\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"119\" cy=\"75\" r=\"4\" fill=\"#c98a5c\"/><path d=\"M62 104 h44 l-5 28 h-34Z\" fill=\"#3a2a5c\"/><rect x=\"60\" y=\"99\" width=\"48\" height=\"6\" rx=\"2\" fill=\"#5a4685\"/><path d=\"M76 99 L72 89\" stroke=\"#c0c4d6\" stroke-width=\"2\"/><circle cx=\"71\" cy=\"87\" r=\"2.5\" fill=\"#2b2b3a\"/><circle cx=\"24\" cy=\"166\" r=\"12\" fill=\"#0b0e24\"/><circle cx=\"64\" cy=\"170\" r=\"13\" fill=\"#0b0e24\"/><circle cx=\"106\" cy=\"166\" r=\"12\" fill=\"#0b0e24\"/><circle cx=\"148\" cy=\"170\" r=\"13\" fill=\"#0b0e24\"/><circle cx=\"190\" cy=\"166\" r=\"12\" fill=\"#0b0e24\"/><circle cx=\"232\" cy=\"170\" r=\"13\" fill=\"#0b0e24\"/><circle cx=\"274\" cy=\"166\" r=\"12\" fill=\"#0b0e24\"/><circle cx=\"312\" cy=\"170\" r=\"12\" fill=\"#0b0e24\"/><rect y=\"176\" width=\"320\" height=\"4\" fill=\"#0b0e24\"/><circle cx=\"30\" cy=\"24\" r=\"2\" fill=\"#fff6c2\"/><circle cx=\"130\" cy=\"12\" r=\"1.5\" fill=\"#fff6c2\"/><circle cx=\"310\" cy=\"10\" r=\"1.5\" fill=\"#fff6c2\"/></svg>",
+   "caption": "The next morning, the talk goes well in the favorite blue jacket.",
+   "captionEs": "A la mañana siguiente, la charla sale bien con el saco azul favorito."
+  }
+ ]
+}
