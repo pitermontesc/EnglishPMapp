@@ -503,6 +503,41 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
   } finally { await close(); }
 }
 
+// ---------- E. A story bundled with the app ----------
+{
+  const { page, pageErrors, h, close } = await openBrowser({ ...cfg, bundled: true });
+  const { text } = h;
+  const stored = () => page.evaluate(() => ({ lessons: JSON.parse(localStorage.getItem("de:lessons") || "{}"), settings: JSON.parse(localStorage.getItem("de:settings") || "{}") }));
+  try {
+    section("E1. A story bundled with the app is saved the first time it opens");
+    await page.goto(base + "#today", { waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active");
+    let s = await stored();
+    check("the bundled story is saved on the device", s.lessons["2026-11-30"] && s.lessons["2026-11-30"].title === "A Weekend Without My Phone");
+    check("it is shown, with its Spanish translations", (await text("#lesson-title")) === "A Weekend Without My Phone" && (await page.$$(".sent-es")).length === 11);
+    check("it is marked as saved", (s.settings.bundledApplied || []).includes("2026-11-30"));
+
+    section("E2. A story already read that day is left alone");
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem("de:lessons", JSON.stringify({ "2026-11-30": { date: "2026-11-30", title: "Another Story", sentences: ["I read this one already."], vocab: [], drills: [] } }));
+      localStorage.setItem("de:sessions", JSON.stringify({ "2026-11-30": { date: "2026-11-30", lesson: "2026-11-30", reads: { 0: { score: 1 } }, missed: [], drills: {}, accuracy: 1 } }));
+    });
+    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active");
+    s = await stored();
+    check("the story that was read is kept", s.lessons["2026-11-30"].title === "Another Story");
+    check("the bundled story is not tried again later", (s.settings.bundledApplied || []).includes("2026-11-30"));
+
+    section("E3. Once saved, it is not saved again");
+    await page.evaluate(() => { localStorage.setItem("de:lessons", "{}"); localStorage.setItem("de:sessions", "{}"); });
+    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active");
+    s = await stored();
+    check("a later launch does not bring it back", !s.lessons["2026-11-30"]);
+    check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
+  } catch (e) {
+    check("part E ran to the end", false, e.message);
+  } finally { await close(); }
+}
+
 await server.close();
 rmSync(files, { recursive: true, force: true });
 process.exit(finish());

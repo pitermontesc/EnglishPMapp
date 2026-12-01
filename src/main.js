@@ -845,6 +845,23 @@ function route() {
 }
 
 // ---------- load ----------
+// Stories written outside the app (src/lessons/bundled/<date>.json) are saved once, the first time
+// a version that carries them opens. A story that was already read on that date is left alone,
+// so the results saved for it still match its sentences.
+const BUNDLED = Object.values(import.meta.glob("./lessons/bundled/*.json", { eager: true, import: "default" }));
+function applyBundled() {
+  if (window.__noBundled) return; // the drills start from an empty profile
+  const done = getSetting("bundledApplied", []);
+  const fresh = BUNDLED.filter((L) => L && L.date && !done.includes(L.date));
+  if (!fresh.length) return;
+  const sessions = store.all("sessions");
+  fresh.forEach((L) => {
+    const read = sessions.some((s) => s.lesson === L.date && Object.keys(s.reads || {}).length);
+    if (!read) save("lessons", L.date, L);
+  });
+  setSettings({ bundledApplied: done.concat(fresh.map((L) => L.date)) });
+}
+
 function loadFromStore() {
   allSessions = store.all("sessions");
   troub = {}; store.all("words").forEach((t) => { if (t.word) troub[t.word] = t; });
@@ -878,6 +895,7 @@ async function init() {
   refreshAI();
   try { dict = await createDictation(); } catch (e) { dict = null; }
   if (dict) wireDictation();
+  applyBundled();
   loadFromStore();
   route();
   if (!dict && $("status").hidden) status(micHelp() + " Listening and exercises work here.", { key: "nomic" });

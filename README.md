@@ -75,6 +75,10 @@ sin servidor propio. Cada uso se cobra a tu cuenta de la API.
   de cada respuesta de los ejercicios, frases útiles para *Speak freely* y la traducción de los ejemplos del
   coaching. Las historias guardadas antes de este cambio no traen traducciones y el interruptor no aparece.
 
+Las historias escritas fuera de la app se pueden incluir en `src/lessons/bundled/<fecha>.json`: la app las
+guarda una sola vez, la primera vez que se abre una versión que las trae. Si ese día ya se leyó otra historia,
+se deja la que se leyó para que sus resultados sigan cuadrando.
+
 No publiques la versión web con una clave escrita en el código: cada persona pone la suya en Settings.
 
 ## Cómo funciona cada pieza
