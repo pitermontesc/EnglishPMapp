@@ -23,7 +23,13 @@ const LESSON = {
     "The team celebrated quietly because nobody trusted the silence yet.",
     "By Friday the dashboards proved that the fix was genuinely robust.",
   ],
-  vocab: [{ word: "robust", inStory: "robust", ipa: "/roʊˈbʌst/", say: "rou-BAST", pos: "adjective", level: "C1", meaning: "strong and reliable", es: "robusto", example: "We need a robust test suite." }],
+  vocab: [{ word: "robust", inStory: "robust", ipa: "/roʊˈbʌst/", say: "rou-BAST", pos: "adjective", level: "C1", meaning: "strong and reliable", es: "robusto", example: "We need a robust test suite.", icon: "💪" }],
+  // One good illustration (without xmlns, which the app adds), one that is not an SVG and one past the end.
+  scenes: [
+    { at: 1, svg: '<svg viewBox="0 0 320 180"><rect width="320" height="180" fill="#8ec5e8"/><circle cx="160" cy="90" r="40" fill="#ffd66b"/></svg>', caption: "A quiet office after the release.", captionEs: "Una oficina tranquila después del lanzamiento." },
+    { at: 2, svg: "<script>alert(1)</script>", caption: "bad" },
+    { at: 9, svg: '<svg viewBox="0 0 320 180"></svg>', caption: "past the end" },
+  ],
   focus: { title: "Past tense -ed", tip: "Pronuncia la terminación -ed.", items: [{ text: "celebrated", note: "/ˈsɛləbreɪtɪd/ final -id" }] },
   drills: [{ prompt: "By Friday the fix was genuinely ____.", options: ["robust", "fragile", "silent", "late"], answer: "robust", why: "Robust means strong and reliable." }],
   speak: "Tell me about a release at work that went better than you expected.",
@@ -494,6 +500,11 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     const req = (await claude()).find((c) => c.prompt.includes("Create today's English lesson"));
     check("it avoids repeating recent stories and reuses difficult words", req.prompt.includes("avoid these recent titles: " + YESTERDAY_LESSON.title) && req.prompt.includes("thorough"));
     check("it uses the default model, Opus 5.5", req.model === "claude-opus-5-5");
+    check("it asks for illustrations and vocabulary icons", req.prompt.includes('"scenes"') && req.prompt.includes('"icon"'));
+    const scenes = await page.$$eval("#sentences .scene", (fs) => fs.map((f) => ({ idx: f.closest(".sent").dataset.idx, src: f.querySelector("img").src.slice(0, 26), w: f.querySelector("img").naturalWidth, cap: f.querySelector("figcaption").textContent })));
+    check("the illustration is shown above its sentence, as an image", scenes.length === 1 && scenes[0].idx === "1" && scenes[0].src === "data:image/svg+xml;charset" && scenes[0].w > 0, JSON.stringify(scenes));
+    check("its caption has the Spanish translation", !!scenes[0] && scenes[0].cap.includes("A quiet office") && scenes[0].cap.includes("Una oficina tranquila"));
+    check("a vocabulary card shows the word's icon", (await page.$eval("#vocab .vcard .vword", (e) => e.textContent)).startsWith("💪"));
     check("the streak and history are kept", (await text("#streak")) === "3-day streak");
     check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
@@ -503,35 +514,54 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
   } finally { await close(); }
 }
 
-// ---------- E. A story bundled with the app ----------
+// ---------- E. Stories bundled with the app ----------
 {
+  const dir = new URL("../../src/lessons/bundled/", import.meta.url);
+  const bundled = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir))));
+  const key = (L) => L.date + (L.rev ? "@" + L.rev : "");
+  const shown = bundled.find((L) => L.date === TODAY) || bundled.slice().sort((x, y) => (x.date < y.date ? 1 : -1))[0];
+  const R = bundled.find((L) => L.rev > 1); // a story updated after it was first shipped (illustrations added)
   const { page, pageErrors, h, close } = await openBrowser({ ...cfg, bundled: true });
   const { text } = h;
   const stored = () => page.evaluate(() => ({ lessons: JSON.parse(localStorage.getItem("de:lessons") || "{}"), settings: JSON.parse(localStorage.getItem("de:settings") || "{}") }));
+  const setStore = (o) => page.evaluate((o) => { localStorage.clear(); Object.entries(o).forEach(([k, v]) => localStorage.setItem("de:" + k, JSON.stringify(v))); }, o);
+  const reopen = async () => { await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active"); };
+  const readSession = (date) => ({ [date]: { date, lesson: date, reads: { 0: { score: 1 } }, missed: [], drills: {}, accuracy: 1 } });
   try {
-    section("E1. A story bundled with the app is saved the first time it opens");
+    section("E1. Stories bundled with the app are saved the first time it opens");
     await page.goto(base + "#today", { waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active");
     let s = await stored();
-    check("the bundled story is saved on the device", s.lessons["2026-11-30"] && s.lessons["2026-11-30"].title === "A Weekend Without My Phone");
-    check("it is shown, with its Spanish translations", (await text("#lesson-title")) === "A Weekend Without My Phone" && (await page.$$(".sent-es")).length === 11);
-    check("it is marked as saved", (s.settings.bundledApplied || []).includes("2026-11-30"));
+    check("every bundled story is saved on the device", bundled.every((L) => s.lessons[L.date] && s.lessons[L.date].title === L.title), Object.keys(s.lessons).join(","));
+    check("the story for today (or the latest one) is shown, with its translations", (await text("#lesson-title")) === shown.title && (await page.$$(".sent-es")).length === shown.sentences.length);
+    const imgs = await page.$$eval("#sentences .scene img", (is) => is.map((i) => i.naturalWidth));
+    check("its illustrations are drawn", imgs.length === (shown.scenes || []).length && imgs.every((w) => w > 0), JSON.stringify(imgs));
+    const icons = await page.$$eval("#vocab .vicon", (is) => is.length);
+    check("its vocabulary cards have icons", icons > 0 && icons === shown.vocab.filter((v) => v.icon).length);
+    check("they are marked as saved", bundled.every((L) => (s.settings.bundledApplied || []).includes(key(L))));
+    await page.click("#opt-es");
+    check("with Español off, the Spanish captions are hidden", await page.$$eval(".scene-es", (es) => es.every((e) => getComputedStyle(e).display === "none")));
+    await page.click("#opt-es");
 
-    section("E2. A story already read that day is left alone");
-    await page.evaluate(() => {
-      localStorage.clear();
-      localStorage.setItem("de:lessons", JSON.stringify({ "2026-11-30": { date: "2026-11-30", title: "Another Story", sentences: ["I read this one already."], vocab: [], drills: [] } }));
-      localStorage.setItem("de:sessions", JSON.stringify({ "2026-11-30": { date: "2026-11-30", lesson: "2026-11-30", reads: { 0: { score: 1 } }, missed: [], drills: {}, accuracy: 1 } }));
-    });
-    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active");
-    s = await stored();
-    check("the story that was read is kept", s.lessons["2026-11-30"].title === "Another Story");
-    check("the bundled story is not tried again later", (s.settings.bundledApplied || []).includes("2026-11-30"));
+    section("E2. A different story already read that day is left alone");
+    await setStore({ lessons: { [R.date]: { date: R.date, title: "Another Story", sentences: ["I read this one already."], vocab: [], drills: [] } }, sessions: readSession(R.date) });
+    await reopen(); s = await stored();
+    check("the story that was read is kept", s.lessons[R.date].title === "Another Story");
+    check("the bundled story is not tried again later", (s.settings.bundledApplied || []).includes(key(R)));
 
     section("E3. Once saved, it is not saved again");
     await page.evaluate(() => { localStorage.setItem("de:lessons", "{}"); localStorage.setItem("de:sessions", "{}"); });
-    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent.active");
-    s = await stored();
-    check("a later launch does not bring it back", !s.lessons["2026-11-30"]);
+    await reopen(); s = await stored();
+    check("a later launch does not bring it back", !s.lessons[R.date]);
+
+    section("E4. An updated bundled story (illustrations added)");
+    const { scenes: _scenes, rev: _rev, ...old } = R;
+    const before = bundled.map((L) => L.date);
+    await setStore({ lessons: { [R.date]: old }, sessions: readSession(R.date), settings: { bundledApplied: before } });
+    await reopen(); s = await stored();
+    check("the same story gets its illustrations, even after it was read", (s.lessons[R.date].scenes || []).length === R.scenes.length && s.lessons[R.date].rev === R.rev);
+    await setStore({ lessons: { [R.date]: { date: R.date, title: "Another Story", sentences: ["A story made later."], vocab: [], drills: [] } }, settings: { bundledApplied: before } });
+    await reopen(); s = await stored();
+    check("an update never replaces a different story", s.lessons[R.date].title === "Another Story");
     check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
     check("part E ran to the end", false, e.message);

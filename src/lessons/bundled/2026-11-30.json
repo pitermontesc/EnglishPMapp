@@ -1,63 +1,240 @@
 {
-  "date": "2026-11-30",
-  "source": "app",
-  "title": "A Weekend Without My Phone",
-  "level": "C1 + C2 words",
-  "topic": "everyday life",
-  "sentences": [
-    "Last Friday evening, I locked my phone in a kitchen drawer and promised myself I would not open it until Monday.",
-    "Screens are so ubiquitous in my life that the first few hours felt strangely quiet and a little uncomfortable.",
-    "I kept reaching for my pocket, and that incessant urge to check for messages surprised me more than I expected.",
-    "On Saturday morning I walked to the farmers market instead of scrolling through the news over breakfast.",
-    "An elderly vendor, usually reticent with strangers, told me how her family had grown tomatoes on the same land for decades.",
-    "It was a serendipitous conversation that would never have happened if I had been staring at a screen.",
-    "In the afternoon I finally read the novel that had been sitting on my nightstand since the summer.",
-    "By Sunday I noticed that constant notifications had exacerbated my stress far more than any deadline at work.",
-    "The calm I felt was ephemeral, of course, because Monday arrived with dozens of unread emails waiting for me.",
-    "Still, I unlocked my phone feeling slightly wistful, as if I were leaving a small and peaceful island.",
-    "Now I keep one quiet evening every week, and I protect it as carefully as an important release."
-  ],
-  "sentencesEs": [
-    "El viernes pasado por la noche, guardé mi teléfono en un cajón de la cocina y me prometí no abrir el cajón hasta el lunes.",
-    "Las pantallas son tan omnipresentes en mi vida que las primeras horas se sintieron extrañamente silenciosas y un poco incómodas.",
-    "No dejaba de llevar la mano al bolsillo, y esas ganas incesantes de revisar los mensajes me sorprendieron más de lo que esperaba.",
-    "El sábado por la mañana caminé hasta el mercado de productores en lugar de revisar las noticias en el teléfono durante el desayuno.",
-    "Una vendedora mayor, normalmente reservada con los desconocidos, me contó cómo su familia había cultivado tomates en la misma tierra durante décadas.",
-    "Fue una conversación fortuita que nunca habría ocurrido si hubiera estado mirando una pantalla.",
-    "Por la tarde por fin leí la novela que llevaba en mi mesita de noche desde el verano.",
-    "Para el domingo noté que las notificaciones constantes habían agravado mi estrés mucho más que cualquier fecha límite del trabajo.",
-    "La calma que sentí fue efímera, claro, porque el lunes llegó con decenas de correos sin leer esperándome.",
-    "Aun así, desbloqueé el teléfono con algo de nostalgia, como si estuviera dejando una isla pequeña y tranquila.",
-    "Ahora me reservo una noche tranquila cada semana y la protejo con tanto cuidado como un lanzamiento importante."
-  ],
-  "vocab": [
-    { "word": "ubiquitous", "inStory": "ubiquitous", "ipa": "/juˈbɪkwətəs/", "say": "yu-BI-kwi-tes", "pos": "adjective", "level": "C2", "meaning": "found or seen everywhere", "es": "omnipresente", "noteEs": "Se usa para cosas que están en todas partes: «ubiquitous screens», «smartphones are ubiquitous». Empieza con sonido «yu», no «u».", "example": "Coffee shops have become ubiquitous in this neighborhood.", "exampleEs": "Las cafeterías se han vuelto omnipresentes en este barrio." },
-    { "word": "incessant", "inStory": "incessant", "ipa": "/ɪnˈsɛsənt/", "say": "in-SE-sent", "pos": "adjective", "level": "C2", "meaning": "never stopping, especially in an annoying way", "es": "incesante, constante", "noteEs": "Casi siempre describe algo molesto que no para: «incessant noise», «incessant questions». Es más fuerte y negativo que «constant».", "example": "The incessant beeping of the alarm kept the whole floor awake.", "exampleEs": "El pitido incesante de la alarma mantuvo despierto a todo el piso." },
-    { "word": "reticent", "inStory": "reticent", "ipa": "/ˈrɛtəsənt/", "say": "RE-ti-sent", "pos": "adjective", "level": "C2", "meaning": "not willing to share thoughts or feelings", "es": "reservado, callado", "noteEs": "En inglés significa sobre todo «reservado, que no cuenta lo que piensa»; se parece al español «reticente» (reacio), pero no es igual. Se usa con «about»: «reticent about her past».", "example": "He was reticent about his reasons for leaving the company.", "exampleEs": "Era reservado sobre sus razones para dejar la empresa." },
-    { "word": "serendipitous", "inStory": "serendipitous", "ipa": "/ˌsɛrənˈdɪpətəs/", "say": "se-ren-DI-pi-tes", "pos": "adjective", "level": "C2", "meaning": "happening by lucky chance", "es": "fortuito, afortunado por casualidad", "noteEs": "Describe un encuentro o hallazgo feliz que no buscabas. Viene de «serendipity» (serendipia); el acento va en DI.", "example": "Our serendipitous meeting at the airport turned into a lasting friendship.", "exampleEs": "Nuestro encuentro fortuito en el aeropuerto se convirtió en una amistad duradera." },
-    { "word": "exacerbate", "inStory": "exacerbated", "ipa": "/ɪɡˈzæsərˌbeɪt/", "say": "ig-ZA-ser-beit", "pos": "verb", "level": "C2", "meaning": "to make a bad situation worse", "es": "agravar, empeorar", "noteEs": "Solo se usa con cosas que ya son malas: «exacerbate the problem», «exacerbate stress». La «x» suena «gz».", "example": "Skipping the code review only exacerbated the delay.", "exampleEs": "Saltarse la revisión de código solo agravó el retraso." },
-    { "word": "ephemeral", "inStory": "ephemeral", "ipa": "/ɪˈfɛmərəl/", "say": "i-FE-me-rel", "pos": "adjective", "level": "C2", "meaning": "lasting a very short time", "es": "efímero, pasajero", "noteEs": "Más literario que «short-lived». Muy común con «moment», «fame» o «beauty». La «ph» suena «f».", "example": "The excitement after the launch was ephemeral, and the real work began the next day.", "exampleEs": "La emoción tras el lanzamiento fue efímera, y el trabajo de verdad empezó al día siguiente." },
-    { "word": "wistful", "inStory": "wistful", "ipa": "/ˈwɪstfəl/", "say": "UIST-fel", "pos": "adjective", "level": "C2", "meaning": "sadly thinking about something you miss", "es": "nostálgico, melancólico", "noteEs": "Mezcla de nostalgia y tristeza suave por algo que pasó o que no se puede tener. Frases típicas: «a wistful smile», «feel wistful».", "example": "She gave a wistful smile when she saw photos of her old office.", "exampleEs": "Esbozó una sonrisa nostálgica al ver fotos de su antigua oficina." }
-  ],
-  "focus": {
-    "title": "The three sounds of -ed: /t/, /d/, /ɪd/",
-    "tip": "La terminación -ed casi nunca añade una sílaba: después de sonidos sordos como k, s o p suena /t/ (locked = «lokt»), y después de sonidos sonoros suena /d/ (arrived = «a-RAIVD»). Solo se añade la sílaba /ɪd/ cuando el verbo termina en t o d: expected, exacerbated.",
-    "items": [
-      { "text": "locked", "note": "/lɑkt/ · one syllable, ends in t" },
-      { "text": "walked", "note": "/wɔkt/ · silent l, ends in t" },
-      { "text": "promised", "note": "/ˈprɑməst/ · no extra syllable" },
-      { "text": "happened", "note": "/ˈhæpənd/ · two syllables, soft d" },
-      { "text": "arrived", "note": "/əˈraɪvd/ · voiced v, then d" },
-      { "text": "expected", "note": "/ɪkˈspɛktɪd/ · extra syllable -id" },
-      { "text": "exacerbated", "note": "/ɪɡˈzæsərˌbeɪtɪd/ · t plus -id" }
-    ]
+ "date": "2026-11-30",
+ "source": "app",
+ "title": "A Weekend Without My Phone",
+ "level": "C1 + C2 words",
+ "topic": "everyday life",
+ "sentences": [
+  "Last Friday evening, I locked my phone in a kitchen drawer and promised myself I would not open it until Monday.",
+  "Screens are so ubiquitous in my life that the first few hours felt strangely quiet and a little uncomfortable.",
+  "I kept reaching for my pocket, and that incessant urge to check for messages surprised me more than I expected.",
+  "On Saturday morning I walked to the farmers market instead of scrolling through the news over breakfast.",
+  "An elderly vendor, usually reticent with strangers, told me how her family had grown tomatoes on the same land for decades.",
+  "It was a serendipitous conversation that would never have happened if I had been staring at a screen.",
+  "In the afternoon I finally read the novel that had been sitting on my nightstand since the summer.",
+  "By Sunday I noticed that constant notifications had exacerbated my stress far more than any deadline at work.",
+  "The calm I felt was ephemeral, of course, because Monday arrived with dozens of unread emails waiting for me.",
+  "Still, I unlocked my phone feeling slightly wistful, as if I were leaving a small and peaceful island.",
+  "Now I keep one quiet evening every week, and I protect it as carefully as an important release."
+ ],
+ "sentencesEs": [
+  "El viernes pasado por la noche, guardé mi teléfono en un cajón de la cocina y me prometí no abrir el cajón hasta el lunes.",
+  "Las pantallas son tan omnipresentes en mi vida que las primeras horas se sintieron extrañamente silenciosas y un poco incómodas.",
+  "No dejaba de llevar la mano al bolsillo, y esas ganas incesantes de revisar los mensajes me sorprendieron más de lo que esperaba.",
+  "El sábado por la mañana caminé hasta el mercado de productores en lugar de revisar las noticias en el teléfono durante el desayuno.",
+  "Una vendedora mayor, normalmente reservada con los desconocidos, me contó cómo su familia había cultivado tomates en la misma tierra durante décadas.",
+  "Fue una conversación fortuita que nunca habría ocurrido si hubiera estado mirando una pantalla.",
+  "Por la tarde por fin leí la novela que llevaba en mi mesita de noche desde el verano.",
+  "Para el domingo noté que las notificaciones constantes habían agravado mi estrés mucho más que cualquier fecha límite del trabajo.",
+  "La calma que sentí fue efímera, claro, porque el lunes llegó con decenas de correos sin leer esperándome.",
+  "Aun así, desbloqueé el teléfono con algo de nostalgia, como si estuviera dejando una isla pequeña y tranquila.",
+  "Ahora me reservo una noche tranquila cada semana y la protejo con tanto cuidado como un lanzamiento importante."
+ ],
+ "vocab": [
+  {
+   "word": "ubiquitous",
+   "inStory": "ubiquitous",
+   "ipa": "/juˈbɪkwətəs/",
+   "say": "yu-BI-kwi-tes",
+   "pos": "adjective",
+   "level": "C2",
+   "meaning": "found or seen everywhere",
+   "es": "omnipresente",
+   "noteEs": "Se usa para cosas que están en todas partes: «ubiquitous screens», «smartphones are ubiquitous». Empieza con sonido «yu», no «u».",
+   "example": "Coffee shops have become ubiquitous in this neighborhood.",
+   "exampleEs": "Las cafeterías se han vuelto omnipresentes en este barrio.",
+   "icon": "🌐"
   },
-  "drills": [
-    { "prompt": "My phone's notifications were so ____ that I could not focus on anything.", "options": ["incessant", "reticent", "wistful", "ephemeral"], "answer": "incessant", "why": "Incessant means never stopping, usually in an annoying way.", "whyEs": "«Incessant» es incesante, que no para y molesta, justo como las notificaciones. «Reticent» es reservado, «wistful» nostálgico y «ephemeral» efímero." },
-    { "prompt": "Running into an old friend at the market was completely ____.", "options": ["serendipitous", "ubiquitous", "exacerbated", "incessant"], "answer": "serendipitous", "why": "Serendipitous describes a lucky, unplanned event.", "whyEs": "«Serendipitous» es fortuito y afortunado: algo bueno que no buscabas. «Ubiquitous» es omnipresente, «exacerbated» agravado e «incessant» incesante." },
-    { "prompt": "Working late every night only ____ my stress.", "options": ["exacerbated", "reticent", "ephemeral", "wistful"], "answer": "exacerbated", "why": "Exacerbate means to make a bad situation worse.", "whyEs": "Hace falta un verbo en pasado, y «exacerbated» (agravó) es el único. Además, se usa con cosas que ya son malas, como el estrés." },
-    { "prompt": "The vendor was ____ at first, but she slowly began to share her story.", "options": ["reticent", "ubiquitous", "serendipitous", "incessant"], "answer": "reticent", "why": "Reticent describes someone who does not easily share thoughts or feelings.", "whyEs": "«Reticent» es reservado, alguien que no cuenta fácilmente lo que piensa; por eso encaja con «at first… but slowly began to share». Las demás no describen a una persona así." }
-  ],
-  "speak": "How do you set limits on your phone or work notifications, and what changed when you tried?",
-  "speakHelpEs": "Explica qué haces (o harías) para poner límites y qué notaste después. Frases útiles: «I've started to…» (He empezado a…), «What surprised me was…» (Lo que me sorprendió fue…), «It made a real difference because…» (Marcó una diferencia real porque…)."
+  {
+   "word": "incessant",
+   "inStory": "incessant",
+   "ipa": "/ɪnˈsɛsənt/",
+   "say": "in-SE-sent",
+   "pos": "adjective",
+   "level": "C2",
+   "meaning": "never stopping, especially in an annoying way",
+   "es": "incesante, constante",
+   "noteEs": "Casi siempre describe algo molesto que no para: «incessant noise», «incessant questions». Es más fuerte y negativo que «constant».",
+   "example": "The incessant beeping of the alarm kept the whole floor awake.",
+   "exampleEs": "El pitido incesante de la alarma mantuvo despierto a todo el piso.",
+   "icon": "🔔"
+  },
+  {
+   "word": "reticent",
+   "inStory": "reticent",
+   "ipa": "/ˈrɛtəsənt/",
+   "say": "RE-ti-sent",
+   "pos": "adjective",
+   "level": "C2",
+   "meaning": "not willing to share thoughts or feelings",
+   "es": "reservado, callado",
+   "noteEs": "En inglés significa sobre todo «reservado, que no cuenta lo que piensa»; se parece al español «reticente» (reacio), pero no es igual. Se usa con «about»: «reticent about her past».",
+   "example": "He was reticent about his reasons for leaving the company.",
+   "exampleEs": "Era reservado sobre sus razones para dejar la empresa.",
+   "icon": "🤐"
+  },
+  {
+   "word": "serendipitous",
+   "inStory": "serendipitous",
+   "ipa": "/ˌsɛrənˈdɪpətəs/",
+   "say": "se-ren-DI-pi-tes",
+   "pos": "adjective",
+   "level": "C2",
+   "meaning": "happening by lucky chance",
+   "es": "fortuito, afortunado por casualidad",
+   "noteEs": "Describe un encuentro o hallazgo feliz que no buscabas. Viene de «serendipity» (serendipia); el acento va en DI.",
+   "example": "Our serendipitous meeting at the airport turned into a lasting friendship.",
+   "exampleEs": "Nuestro encuentro fortuito en el aeropuerto se convirtió en una amistad duradera.",
+   "icon": "🍀"
+  },
+  {
+   "word": "exacerbate",
+   "inStory": "exacerbated",
+   "ipa": "/ɪɡˈzæsərˌbeɪt/",
+   "say": "ig-ZA-ser-beit",
+   "pos": "verb",
+   "level": "C2",
+   "meaning": "to make a bad situation worse",
+   "es": "agravar, empeorar",
+   "noteEs": "Solo se usa con cosas que ya son malas: «exacerbate the problem», «exacerbate stress». La «x» suena «gz».",
+   "example": "Skipping the code review only exacerbated the delay.",
+   "exampleEs": "Saltarse la revisión de código solo agravó el retraso.",
+   "icon": "📈"
+  },
+  {
+   "word": "ephemeral",
+   "inStory": "ephemeral",
+   "ipa": "/ɪˈfɛmərəl/",
+   "say": "i-FE-me-rel",
+   "pos": "adjective",
+   "level": "C2",
+   "meaning": "lasting a very short time",
+   "es": "efímero, pasajero",
+   "noteEs": "Más literario que «short-lived». Muy común con «moment», «fame» o «beauty». La «ph» suena «f».",
+   "example": "The excitement after the launch was ephemeral, and the real work began the next day.",
+   "exampleEs": "La emoción tras el lanzamiento fue efímera, y el trabajo de verdad empezó al día siguiente.",
+   "icon": "🫧"
+  },
+  {
+   "word": "wistful",
+   "inStory": "wistful",
+   "ipa": "/ˈwɪstfəl/",
+   "say": "UIST-fel",
+   "pos": "adjective",
+   "level": "C2",
+   "meaning": "sadly thinking about something you miss",
+   "es": "nostálgico, melancólico",
+   "noteEs": "Mezcla de nostalgia y tristeza suave por algo que pasó o que no se puede tener. Frases típicas: «a wistful smile», «feel wistful».",
+   "example": "She gave a wistful smile when she saw photos of her old office.",
+   "exampleEs": "Esbozó una sonrisa nostálgica al ver fotos de su antigua oficina.",
+   "icon": "🥲"
+  }
+ ],
+ "focus": {
+  "title": "The three sounds of -ed: /t/, /d/, /ɪd/",
+  "tip": "La terminación -ed casi nunca añade una sílaba: después de sonidos sordos como k, s o p suena /t/ (locked = «lokt»), y después de sonidos sonoros suena /d/ (arrived = «a-RAIVD»). Solo se añade la sílaba /ɪd/ cuando el verbo termina en t o d: expected, exacerbated.",
+  "items": [
+   {
+    "text": "locked",
+    "note": "/lɑkt/ · one syllable, ends in t"
+   },
+   {
+    "text": "walked",
+    "note": "/wɔkt/ · silent l, ends in t"
+   },
+   {
+    "text": "promised",
+    "note": "/ˈprɑməst/ · no extra syllable"
+   },
+   {
+    "text": "happened",
+    "note": "/ˈhæpənd/ · two syllables, soft d"
+   },
+   {
+    "text": "arrived",
+    "note": "/əˈraɪvd/ · voiced v, then d"
+   },
+   {
+    "text": "expected",
+    "note": "/ɪkˈspɛktɪd/ · extra syllable -id"
+   },
+   {
+    "text": "exacerbated",
+    "note": "/ɪɡˈzæsərˌbeɪtɪd/ · t plus -id"
+   }
+  ]
+ },
+ "drills": [
+  {
+   "prompt": "My phone's notifications were so ____ that I could not focus on anything.",
+   "options": [
+    "incessant",
+    "reticent",
+    "wistful",
+    "ephemeral"
+   ],
+   "answer": "incessant",
+   "why": "Incessant means never stopping, usually in an annoying way.",
+   "whyEs": "«Incessant» es incesante, que no para y molesta, justo como las notificaciones. «Reticent» es reservado, «wistful» nostálgico y «ephemeral» efímero."
+  },
+  {
+   "prompt": "Running into an old friend at the market was completely ____.",
+   "options": [
+    "serendipitous",
+    "ubiquitous",
+    "exacerbated",
+    "incessant"
+   ],
+   "answer": "serendipitous",
+   "why": "Serendipitous describes a lucky, unplanned event.",
+   "whyEs": "«Serendipitous» es fortuito y afortunado: algo bueno que no buscabas. «Ubiquitous» es omnipresente, «exacerbated» agravado e «incessant» incesante."
+  },
+  {
+   "prompt": "Working late every night only ____ my stress.",
+   "options": [
+    "exacerbated",
+    "reticent",
+    "ephemeral",
+    "wistful"
+   ],
+   "answer": "exacerbated",
+   "why": "Exacerbate means to make a bad situation worse.",
+   "whyEs": "Hace falta un verbo en pasado, y «exacerbated» (agravó) es el único. Además, se usa con cosas que ya son malas, como el estrés."
+  },
+  {
+   "prompt": "The vendor was ____ at first, but she slowly began to share her story.",
+   "options": [
+    "reticent",
+    "ubiquitous",
+    "serendipitous",
+    "incessant"
+   ],
+   "answer": "reticent",
+   "why": "Reticent describes someone who does not easily share thoughts or feelings.",
+   "whyEs": "«Reticent» es reservado, alguien que no cuenta fácilmente lo que piensa; por eso encaja con «at first… but slowly began to share». Las demás no describen a una persona así."
+  }
+ ],
+ "speak": "How do you set limits on your phone or work notifications, and what changed when you tried?",
+ "speakHelpEs": "Explica qué haces (o harías) para poner límites y qué notaste después. Frases útiles: «I've started to…» (He empezado a…), «What surprised me was…» (Lo que me sorprendió fue…), «It made a real difference because…» (Marcó una diferencia real porque…).",
+ "rev": 2,
+ "scenes": [
+  {
+   "at": 0,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#f4ead9\"/><rect x=\"210\" y=\"16\" width=\"70\" height=\"46\" rx=\"4\" fill=\"#bfe0f2\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M245 16 V62 M210 39 H280\" stroke=\"#fff\" stroke-width=\"3\"/><path d=\"M232 32 a9 9 0 1 0 9 12 a7 7 0 1 1 -9 -12Z\" fill=\"#f5b942\"/><rect x=\"56\" y=\"40\" width=\"22\" height=\"22\" rx=\"3\" fill=\"#c0704d\"/><ellipse cx=\"60\" cy=\"34\" rx=\"7\" ry=\"11\" fill=\"#5d9c59\"/><ellipse cx=\"74\" cy=\"32\" rx=\"7\" ry=\"12\" fill=\"#6aa86b\"/><ellipse cx=\"67\" cy=\"28\" rx=\"6\" ry=\"13\" fill=\"#4f8f55\"/><rect y=\"62\" width=\"320\" height=\"10\" fill=\"#8d6e53\"/><rect x=\"30\" y=\"72\" width=\"260\" height=\"108\" fill=\"#d9b48f\"/><path d=\"M70 98 H250 L264 124 H56Z\" fill=\"#b98b62\"/><path d=\"M80 102 H240 L250 120 H70Z\" fill=\"#7a5a3f\"/><rect x=\"138\" y=\"104\" width=\"44\" height=\"13\" rx=\"3\" fill=\"#2d3142\"/><rect x=\"142\" y=\"106.5\" width=\"36\" height=\"8\" rx=\"1.5\" fill=\"#3d4359\"/><rect x=\"56\" y=\"124\" width=\"208\" height=\"36\" rx=\"3\" fill=\"#c99a6e\"/><rect x=\"140\" y=\"138\" width=\"40\" height=\"8\" rx=\"4\" fill=\"#6d5644\"/><rect x=\"30\" y=\"164\" width=\"260\" height=\"2\" fill=\"#b98b62\"/></svg>",
+   "caption": "On Friday evening, the phone goes into the kitchen drawer.",
+   "captionEs": "El viernes por la noche, el teléfono va al cajón de la cocina."
+  },
+  {
+   "at": 4,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#dff1fb\"/><rect y=\"150\" width=\"320\" height=\"30\" fill=\"#e8dcc5\"/><rect x=\"44\" y=\"60\" width=\"5\" height=\"96\" fill=\"#7a5a3f\"/><rect x=\"271\" y=\"60\" width=\"5\" height=\"96\" fill=\"#7a5a3f\"/><circle cx=\"40\" cy=\"62\" r=\"10\" fill=\"#e74c3c\"/><circle cx=\"60\" cy=\"62\" r=\"10\" fill=\"#fff\"/><circle cx=\"80\" cy=\"62\" r=\"10\" fill=\"#e74c3c\"/><circle cx=\"100\" cy=\"62\" r=\"10\" fill=\"#fff\"/><circle cx=\"120\" cy=\"62\" r=\"10\" fill=\"#e74c3c\"/><circle cx=\"140\" cy=\"62\" r=\"10\" fill=\"#fff\"/><circle cx=\"160\" cy=\"62\" r=\"10\" fill=\"#e74c3c\"/><circle cx=\"180\" cy=\"62\" r=\"10\" fill=\"#fff\"/><circle cx=\"200\" cy=\"62\" r=\"10\" fill=\"#e74c3c\"/><circle cx=\"220\" cy=\"62\" r=\"10\" fill=\"#fff\"/><circle cx=\"240\" cy=\"62\" r=\"10\" fill=\"#e74c3c\"/><circle cx=\"260\" cy=\"62\" r=\"10\" fill=\"#fff\"/><circle cx=\"280\" cy=\"62\" r=\"10\" fill=\"#e74c3c\"/><rect x=\"30\" y=\"34\" width=\"260\" height=\"28\" fill=\"#e74c3c\"/><rect x=\"50\" y=\"34\" width=\"20\" height=\"28\" fill=\"#fff\"/><rect x=\"90\" y=\"34\" width=\"20\" height=\"28\" fill=\"#fff\"/><rect x=\"130\" y=\"34\" width=\"20\" height=\"28\" fill=\"#fff\"/><rect x=\"170\" y=\"34\" width=\"20\" height=\"28\" fill=\"#fff\"/><rect x=\"210\" y=\"34\" width=\"20\" height=\"28\" fill=\"#fff\"/><rect x=\"250\" y=\"34\" width=\"20\" height=\"28\" fill=\"#fff\"/><rect x=\"22\" y=\"28\" width=\"276\" height=\"8\" rx=\"3\" fill=\"#c0392b\"/><circle cx=\"208\" cy=\"84\" r=\"12\" fill=\"#b9784a\"/><path d=\"M195 84 a13 13 0 0 1 26 0 a10 6 0 0 0 -26 0Z\" fill=\"#8e5a9c\"/><path d=\"M194 82 a14 14 0 0 1 28 0 l-3 -2 a11 11 0 0 0 -22 0Z\" fill=\"#8e5a9c\"/><rect x=\"191\" y=\"96\" width=\"34\" height=\"30\" rx=\"10\" fill=\"#5b8c5a\"/><rect x=\"60\" y=\"104\" width=\"54\" height=\"16\" rx=\"2\" fill=\"#a77b52\"/><circle cx=\"70\" cy=\"100\" r=\"7\" fill=\"#e5483b\"/><path d=\"M67 94 l3 2 l3 -2\" stroke=\"#3f8f3a\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"83\" cy=\"100\" r=\"7\" fill=\"#e5483b\"/><path d=\"M80 94 l3 2 l3 -2\" stroke=\"#3f8f3a\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"96\" cy=\"100\" r=\"7\" fill=\"#e5483b\"/><path d=\"M93 94 l3 2 l3 -2\" stroke=\"#3f8f3a\" stroke-width=\"2\" fill=\"none\"/><rect x=\"120\" y=\"104\" width=\"54\" height=\"16\" rx=\"2\" fill=\"#a77b52\"/><circle cx=\"130\" cy=\"100\" r=\"7\" fill=\"#e5483b\"/><path d=\"M127 94 l3 2 l3 -2\" stroke=\"#3f8f3a\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"143\" cy=\"100\" r=\"7\" fill=\"#e5483b\"/><path d=\"M140 94 l3 2 l3 -2\" stroke=\"#3f8f3a\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"156\" cy=\"100\" r=\"7\" fill=\"#e5483b\"/><path d=\"M153 94 l3 2 l3 -2\" stroke=\"#3f8f3a\" stroke-width=\"2\" fill=\"none\"/><rect x=\"232\" y=\"104\" width=\"34\" height=\"16\" rx=\"2\" fill=\"#a77b52\"/><ellipse cx=\"242\" cy=\"100\" rx=\"7\" ry=\"5\" fill=\"#7cb342\"/><ellipse cx=\"256\" cy=\"99\" rx=\"7\" ry=\"5\" fill=\"#8bc34a\"/><rect x=\"50\" y=\"118\" width=\"220\" height=\"10\" fill=\"#8d6e53\"/><rect x=\"50\" y=\"128\" width=\"220\" height=\"26\" fill=\"#f3d9a4\"/></svg>",
+   "caption": "At the market, a quiet vendor shares her family's story.",
+   "captionEs": "En el mercado, una vendedora reservada cuenta la historia de su familia."
+  },
+  {
+   "at": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbd3b0\"/><stop offset=\"1\" stop-color=\"#f8b9c0\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#g)\"/><circle cx=\"224\" cy=\"112\" r=\"26\" fill=\"#ffb15e\"/><rect y=\"112\" width=\"320\" height=\"68\" fill=\"#6fb3c9\"/><path d=\"M20 132 H70 M110 148 H160 M220 136 H290 M40 164 H100 M190 162 H250\" stroke=\"#a9d6e5\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><ellipse cx=\"118\" cy=\"122\" rx=\"62\" ry=\"12\" fill=\"#f2d49b\"/><path d=\"M116 120 Q112 92 124 70\" stroke=\"#8d6e53\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M124 70 q-22 -6 -34 8 q16 -4 34 -8Z M124 70 q20 -10 34 2 q-16 -2 -34 -2Z M124 70 q-8 -18 -26 -18 q14 8 26 18Z M124 70 q10 -18 28 -16 q-16 6 -28 16Z\" fill=\"#4f8f55\"/><path d=\"M240 146 h36 l-6 9 h-25Z\" fill=\"#7a5a3f\"/><path d=\"M257 146 V118 L272 142Z\" fill=\"#fff\"/><path d=\"M257 120 V146\" stroke=\"#5b4636\" stroke-width=\"2\"/></svg>",
+   "caption": "Unlocking the phone feels like leaving a small, peaceful island.",
+   "captionEs": "Desbloquear el teléfono se siente como dejar una isla pequeña y tranquila."
+  }
+ ]
 }

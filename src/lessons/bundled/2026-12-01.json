@@ -1,0 +1,245 @@
+{
+ "date": "2026-12-01",
+ "source": "app",
+ "title": "Testing Offline Mode on a Mountain Train",
+ "level": "C1 + C2 words",
+ "topic": "software testing",
+ "sentences": [
+  "Our team had promised customers a reliable offline mode, so I decided to test it on a real mountain train.",
+  "The coverage along the route was famously intermittent, dropping to nothing whenever the tracks curved between the steep cliffs.",
+  "I sat by the window with two phones, a notebook, and a thermos of strong black coffee.",
+  "Ostensibly, the app saved every change on the phone and synced it the moment the signal came back.",
+  "As the train went through the first long tunnel, I wrote three notes and watched the little cloud icon turn gray.",
+  "The tension in my chest was palpable, because last month a similar test had quietly lost a customer's data.",
+  "Outside, the old bridge looked precarious, but the train crossed it slowly and smoothly, as it had for a century.",
+  "When we left the tunnel, the notes appeared on the second phone without a single duplicate or missing word.",
+  "Then I found the real problem: a bright red error banner that stayed conspicuous long after the sync had finished.",
+  "The schedule was moving inexorably toward Friday's release, so I recorded a short video and filed the bug right there.",
+  "Back at the office, the developers fixed it within an hour, and I felt quietly vindicated by my unusual test lab."
+ ],
+ "sentencesEs": [
+  "Nuestro equipo les había prometido a los clientes un modo sin conexión confiable, así que decidí probarlo en un tren de montaña de verdad.",
+  "La cobertura a lo largo de la ruta era famosa por ser intermitente: desaparecía por completo cada vez que las vías se curvaban entre los acantilados.",
+  "Me senté junto a la ventana con dos teléfonos, una libreta y un termo de café negro bien cargado.",
+  "En teoría, la app guardaba cada cambio en el teléfono y lo sincronizaba en cuanto volvía la señal.",
+  "Mientras el tren atravesaba el primer túnel largo, escribí tres notas y vi cómo el pequeño ícono de la nube se volvía gris.",
+  "La tensión en mi pecho era palpable, porque el mes pasado una prueba parecida había perdido sin avisar los datos de un cliente.",
+  "Afuera, el viejo puente se veía precario, pero el tren lo cruzó despacio y sin sobresaltos, como lo había hecho durante un siglo.",
+  "Al salir del túnel, las notas aparecieron en el segundo teléfono sin un solo duplicado ni una palabra faltante.",
+  "Entonces encontré el verdadero problema: un aviso de error rojo brillante que seguía bien visible mucho después de terminar la sincronización.",
+  "El calendario avanzaba de forma inexorable hacia el lanzamiento del viernes, así que grabé un video corto y reporté el error ahí mismo.",
+  "De vuelta en la oficina, los desarrolladores lo arreglaron en menos de una hora, y sentí en silencio que mi peculiar laboratorio de pruebas me había dado la razón."
+ ],
+ "vocab": [
+  {
+   "word": "intermittent",
+   "inStory": "intermittent",
+   "ipa": "/ˌɪntərˈmɪtənt/",
+   "say": "in-ter-MI-tent",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "📶",
+   "meaning": "stopping and starting again; not continuous",
+   "es": "intermitente",
+   "noteEs": "Igual que en español, y muy usado en QA: «an intermittent bug» es un error que aparece solo a veces. El acento va en «MI».",
+   "example": "The test failures were intermittent, so they were hard to reproduce.",
+   "exampleEs": "Los fallos de las pruebas eran intermitentes, así que costaba reproducirlos."
+  },
+  {
+   "word": "ostensibly",
+   "inStory": "Ostensibly",
+   "ipa": "/ɑˈstɛnsəbli/",
+   "say": "a-STEN-se-bli",
+   "pos": "adverb",
+   "level": "C2",
+   "icon": "🤔",
+   "meaning": "apparently or officially, though perhaps not really",
+   "es": "en teoría, aparentemente",
+   "noteEs": "Falso amigo: no es «ostensiblemente» (que en español significa «a la vista»). Indica que algo parece o se dice que es así, pero quizá no lo sea.",
+   "example": "The meeting was ostensibly about the budget, but everyone talked about the new manager.",
+   "exampleEs": "En teoría, la reunión era sobre el presupuesto, pero todos hablaron del nuevo gerente."
+  },
+  {
+   "word": "palpable",
+   "inStory": "palpable",
+   "ipa": "/ˈpælpəbəl/",
+   "say": "PAL-pe-bel",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "😬",
+   "meaning": "so strong that you can almost touch it",
+   "es": "palpable",
+   "noteEs": "Se usa para emociones o ambientes intensos: «palpable tension», «palpable excitement». Acento en la primera sílaba: «PAL-pe-bel», no «pal-PA-ble».",
+   "example": "There was palpable excitement in the room before the launch.",
+   "exampleEs": "Se sentía una emoción palpable en la sala antes del lanzamiento."
+  },
+  {
+   "word": "precarious",
+   "inStory": "precarious",
+   "ipa": "/prɪˈkɛriəs/",
+   "say": "pri-KE-ri-es",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "🌉",
+   "meaning": "not safe or steady; likely to fall or fail",
+   "es": "precario, inestable",
+   "noteEs": "En inglés se usa mucho para cosas físicamente inestables (un puente, una escalera, una pila de cajas), no solo para situaciones económicas.",
+   "example": "The ladder looked precarious on the wet floor.",
+   "exampleEs": "La escalera se veía inestable sobre el piso mojado."
+  },
+  {
+   "word": "conspicuous",
+   "inStory": "conspicuous",
+   "ipa": "/kənˈspɪkjuəs/",
+   "say": "ken-SPI-kiu-es",
+   "pos": "adjective",
+   "level": "C2",
+   "icon": "🚨",
+   "meaning": "very easy to see or notice",
+   "es": "llamativo, muy visible",
+   "noteEs": "Algo que salta a la vista, a veces demasiado. Expresión útil: «conspicuous by its absence» (se nota por su ausencia).",
+   "example": "She wore a conspicuous yellow coat so her friends could find her.",
+   "exampleEs": "Llevaba un abrigo amarillo muy llamativo para que sus amigos la encontraran."
+  },
+  {
+   "word": "inexorably",
+   "inStory": "inexorably",
+   "ipa": "/ɪˈnɛksərəbli/",
+   "say": "i-NEK-se-re-bli",
+   "pos": "adverb",
+   "level": "C2",
+   "icon": "⏳",
+   "meaning": "in a way that cannot be stopped",
+   "es": "inexorablemente, sin remedio",
+   "noteEs": "Para cosas que avanzan sin que nadie pueda frenarlas: el tiempo, una fecha límite, un cambio. Acento en «NEK»; la «x» suena «ks».",
+   "example": "Prices rose inexorably throughout the year.",
+   "exampleEs": "Los precios subieron sin remedio durante todo el año."
+  },
+  {
+   "word": "vindicate",
+   "inStory": "vindicated",
+   "ipa": "/ˈvɪndɪˌkeɪt/",
+   "say": "VIN-di-keit",
+   "pos": "verb",
+   "level": "C2",
+   "icon": "✅",
+   "meaning": "to show that someone was right after others doubted them",
+   "es": "dar la razón, reivindicar",
+   "noteEs": "«Feel vindicated» es sentir que por fin te dieron la razón. En pasado, «vindicated», la -ed añade la sílaba /ɪd/: «VIN-di-kei-tid».",
+   "example": "When the bug appeared in production, the tester who reported it felt vindicated.",
+   "exampleEs": "Cuando el error apareció en producción, la persona de QA que lo había reportado sintió que le daban la razón."
+  }
+ ],
+ "focus": {
+  "title": "The two th sounds: /θ/ and /ð/",
+  "tip": "En inglés hay dos «th»: /θ/ es sorda, como la «z» de España (think, through, nothing), y /ð/ es sonora y suave, como la «d» de «nada» (the, without, smoothly). En las dos, saca la punta de la lengua entre los dientes y no la cambies por «t», «d» o «s».",
+  "items": [
+   {
+    "text": "the",
+    "note": "/ðə/ · tongue out, soft voice"
+   },
+   {
+    "text": "through",
+    "note": "/θru/ · not «tru», tongue out"
+   },
+   {
+    "text": "three",
+    "note": "/θri/ vs tree /tri/ · minimal pair"
+   },
+   {
+    "text": "thermos",
+    "note": "/ˈθɝməs/ · voiceless th first"
+   },
+   {
+    "text": "nothing",
+    "note": "/ˈnʌθɪŋ/ · voiceless th inside"
+   },
+   {
+    "text": "smoothly",
+    "note": "/ˈsmuðli/ · voiced, like soft d"
+   },
+   {
+    "text": "without",
+    "note": "/wɪˈðaʊt/ · voiced th, stress out"
+   }
+  ]
+ },
+ "drills": [
+  {
+   "prompt": "The Wi-Fi on the train was ____, so the video kept freezing and starting again.",
+   "options": [
+    "intermittent",
+    "conspicuous",
+    "vindicated",
+    "palpable"
+   ],
+   "answer": "intermittent",
+   "why": "Intermittent means stopping and starting again.",
+   "whyEs": "«Intermittent» es algo que se corta y vuelve, como la señal del tren. «Conspicuous» es llamativo, «vindicated» es haber recibido la razón y «palpable» se usa para emociones intensas."
+  },
+  {
+   "prompt": "The new feature was ____ finished, but nobody had tested it on a slow network.",
+   "options": [
+    "ostensibly",
+    "precarious",
+    "palpable",
+    "conspicuous"
+   ],
+   "answer": "ostensibly",
+   "why": "Ostensibly means apparently, though it may not be true.",
+   "whyEs": "«Ostensibly» significa «en teoría»: parecía terminada, pero nadie la había probado. Además, delante de «finished» hace falta un adverbio, y es el único."
+  },
+  {
+   "prompt": "The servers stacked on that old shelf looked ____, so we moved them to the floor.",
+   "options": [
+    "precarious",
+    "intermittent",
+    "vindicated",
+    "inexorably"
+   ],
+   "answer": "precarious",
+   "why": "Precarious describes something unsteady that might fall.",
+   "whyEs": "«Precarious» describe algo inestable que puede caerse. «Intermittent» es intermitente, «vindicated» se dice de personas e «inexorably» es un adverbio."
+  },
+  {
+   "prompt": "When the crash was finally reproduced, the tester who had reported it felt ____.",
+   "options": [
+    "vindicated",
+    "conspicuous",
+    "intermittent",
+    "precarious"
+   ],
+   "answer": "vindicated",
+   "why": "To feel vindicated is to be shown right after others doubted you.",
+   "whyEs": "«Feel vindicated» es sentir que te dieron la razón después de que dudaran de ti, justo lo que pasa cuando por fin se reproduce el error que reportaste."
+  }
+ ],
+ "speak": "What is the most unusual place where you have tested software, or where you would like to test it, and why?",
+ "speakHelpEs": "Describe el lugar, qué probaste (o probarías) y qué descubriste. Frases útiles: «The idea was to…» (La idea era…), «What I didn't expect was…» (Lo que no esperaba era…), «In the end, it turned out that…» (Al final, resultó que…).",
+ "scenes": [
+  {
+   "at": 0,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8ec5e8\"/><stop offset=\"1\" stop-color=\"#e3f3fc\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#g)\"/><circle cx=\"266\" cy=\"36\" r=\"15\" fill=\"#ffd66b\"/><path d=\"M0 122 L70 50 L120 100 L180 30 L250 105 L290 72 L320 98 V180 H0Z\" fill=\"#7d8fa8\"/><path d=\"M70 50 L82 62 L76 59 L70 64 L64 59 L58 62Z M180 30 L195 46 L188 43 L181 49 L173 43 L166 46Z M290 72 L299 80 L294 78 L289 82 L284 78 L281 80Z\" fill=\"#fff\"/><path d=\"M0 146 Q80 122 160 140 T320 128 V180 H0Z\" fill=\"#6aa86b\"/><path d=\"M0 168 Q90 150 180 162 T320 156 V180 H0Z\" fill=\"#4f8f55\"/><rect x=\"0\" y=\"158\" width=\"320\" height=\"4\" fill=\"#5b4636\"/><circle cx=\"205\" cy=\"100\" r=\"6\" fill=\"#fff\" opacity=\".9\"/><circle cx=\"215\" cy=\"89\" r=\"8\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"229\" cy=\"80\" r=\"10\" fill=\"#fff\" opacity=\".8\"/><rect x=\"60\" y=\"128\" width=\"58\" height=\"26\" rx=\"5\" fill=\"#d9534f\"/><rect x=\"66\" y=\"133\" width=\"12\" height=\"9\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"82\" y=\"133\" width=\"12\" height=\"9\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"98\" y=\"133\" width=\"12\" height=\"9\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"122\" y=\"128\" width=\"58\" height=\"26\" rx=\"5\" fill=\"#d9534f\"/><rect x=\"128\" y=\"133\" width=\"12\" height=\"9\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"144\" y=\"133\" width=\"12\" height=\"9\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"160\" y=\"133\" width=\"12\" height=\"9\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"186\" y=\"122\" width=\"54\" height=\"32\" rx=\"6\" fill=\"#b83227\"/><rect x=\"194\" y=\"128\" width=\"16\" height=\"12\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"238\" y=\"134\" width=\"12\" height=\"20\" rx=\"3\" fill=\"#962a20\"/><rect x=\"200\" y=\"110\" width=\"9\" height=\"13\" fill=\"#33333d\"/><circle cx=\"72\" cy=\"156\" r=\"5\" fill=\"#2f2f38\"/><circle cx=\"106\" cy=\"156\" r=\"5\" fill=\"#2f2f38\"/><circle cx=\"134\" cy=\"156\" r=\"5\" fill=\"#2f2f38\"/><circle cx=\"168\" cy=\"156\" r=\"5\" fill=\"#2f2f38\"/><circle cx=\"198\" cy=\"156\" r=\"5\" fill=\"#2f2f38\"/><circle cx=\"228\" cy=\"156\" r=\"5\" fill=\"#2f2f38\"/></svg>",
+   "caption": "A small train climbs between the mountains.",
+   "captionEs": "Un pequeño tren sube entre las montañas."
+  },
+  {
+   "at": 4,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#1f2233\"/><path d=\"M30 180 V96 A130 86 0 0 1 290 96 V180Z\" fill=\"#30365a\"/><path d=\"M62 180 V104 A98 66 0 0 1 258 104 V180Z\" fill=\"#12141d\"/><circle cx=\"74\" cy=\"76\" r=\"3\" fill=\"#ffd66b\"/><circle cx=\"112\" cy=\"50\" r=\"3\" fill=\"#ffd66b\"/><circle cx=\"160\" cy=\"42\" r=\"3\" fill=\"#ffd66b\"/><circle cx=\"208\" cy=\"50\" r=\"3\" fill=\"#ffd66b\"/><circle cx=\"246\" cy=\"76\" r=\"3\" fill=\"#ffd66b\"/><rect x=\"116\" y=\"34\" width=\"88\" height=\"146\" rx=\"13\" fill=\"#d9deea\"/><rect x=\"122\" y=\"44\" width=\"76\" height=\"136\" rx=\"7\" fill=\"#fff\"/><path d=\"M147 80 a9 9 0 0 1 1-18 a12 12 0 0 1 23-2 a9 9 0 0 1 2 20Z\" fill=\"#a3a9b5\"/><line x1=\"145\" y1=\"88\" x2=\"177\" y2=\"56\" stroke=\"#e05656\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><rect x=\"132\" y=\"102\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"137\" y=\"107\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><rect x=\"132\" y=\"120\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"137\" y=\"125\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><rect x=\"132\" y=\"138\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"137\" y=\"143\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/></svg>",
+   "caption": "In the tunnel, the cloud turns gray, but the notes stay on the phone.",
+   "captionEs": "En el túnel, la nube se pone gris, pero las notas se quedan en el teléfono."
+  },
+  {
+   "at": 6,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f7cf9a\"/><stop offset=\"1\" stop-color=\"#fcefe0\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#g)\"/><path d=\"M36 34 q6 -6 12 0 q6 -6 12 0 M64 22 q5 -5 10 0 q5 -5 10 0\" stroke=\"#6b5b53\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M95 165 Q160 152 225 165 V180 H95Z\" fill=\"#5fa8d3\"/><path d=\"M100 72 V162 M130 72 V158 M160 72 V156 M190 72 V158 M220 72 V162 M100 117 H220 M100 72 L130 117 M130 72 L100 117 M130 72 L160 117 M160 72 L130 117 M160 72 L190 117 M190 72 L160 117 M190 72 L220 117 M220 72 L190 117 M100 117 L130 158 M130 117 L100 162 M130 117 L160 156 M160 117 L130 158 M160 117 L190 158 M190 117 L160 156 M190 117 L220 162 M220 117 L190 158\" stroke=\"#7a5535\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M0 66 H84 L98 180 H0Z\" fill=\"#a0785a\"/><path d=\"M320 66 H236 L222 180 H320Z\" fill=\"#a0785a\"/><path d=\"M0 66 H84 L86 76 H0Z M320 66 H236 L234 76 H320Z\" fill=\"#6aa86b\"/><rect x=\"60\" y=\"66\" width=\"200\" height=\"6\" fill=\"#5b3f27\"/><rect x=\"104\" y=\"50\" width=\"40\" height=\"15\" rx=\"3\" fill=\"#d9534f\"/><rect x=\"108\" y=\"54\" width=\"8\" height=\"6\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"120\" y=\"54\" width=\"8\" height=\"6\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"132\" y=\"54\" width=\"8\" height=\"6\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"148\" y=\"50\" width=\"40\" height=\"15\" rx=\"3\" fill=\"#d9534f\"/><rect x=\"152\" y=\"54\" width=\"8\" height=\"6\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"164\" y=\"54\" width=\"8\" height=\"6\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"176\" y=\"54\" width=\"8\" height=\"6\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"192\" y=\"46\" width=\"38\" height=\"19\" rx=\"4\" fill=\"#b83227\"/><rect x=\"198\" y=\"50\" width=\"11\" height=\"8\" rx=\"2\" fill=\"#fdf3d8\"/><rect x=\"202\" y=\"38\" width=\"6\" height=\"9\" fill=\"#33333d\"/><circle cx=\"111\" cy=\"66\" r=\"3\" fill=\"#2f2f38\"/><circle cx=\"137\" cy=\"66\" r=\"3\" fill=\"#2f2f38\"/><circle cx=\"155\" cy=\"66\" r=\"3\" fill=\"#2f2f38\"/><circle cx=\"181\" cy=\"66\" r=\"3\" fill=\"#2f2f38\"/><circle cx=\"199\" cy=\"66\" r=\"3\" fill=\"#2f2f38\"/><circle cx=\"223\" cy=\"66\" r=\"3\" fill=\"#2f2f38\"/></svg>",
+   "caption": "The old bridge looks precarious, but the train crosses it smoothly.",
+   "captionEs": "El viejo puente parece inestable, pero el tren lo cruza sin problemas."
+  },
+  {
+   "at": 8,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#eaf1f7\"/><rect y=\"152\" width=\"320\" height=\"28\" fill=\"#c9a77c\"/><rect x=\"50\" y=\"20\" width=\"84\" height=\"140\" rx=\"12\" fill=\"#2d3142\"/><rect x=\"56\" y=\"30\" width=\"72\" height=\"118\" rx=\"6\" fill=\"#fff\"/><path d=\"M78 58 a8 8 0 0 1 1-16 a11 11 0 0 1 21-2 a8 8 0 0 1 2 18Z\" fill=\"#5cb85c\"/><path d=\"M83 50 l5 5 l9 -10\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"64\" y=\"72\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"69\" y=\"77\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><rect x=\"64\" y=\"90\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"69\" y=\"95\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><rect x=\"64\" y=\"108\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"69\" y=\"113\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><path d=\"M140 92 H176\" stroke=\"#5b6b7b\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M174 84 L184 92 L174 100Z\" fill=\"#5b6b7b\"/><rect x=\"186\" y=\"20\" width=\"84\" height=\"140\" rx=\"12\" fill=\"#2d3142\"/><rect x=\"192\" y=\"30\" width=\"72\" height=\"118\" rx=\"6\" fill=\"#fff\"/><rect x=\"196\" y=\"36\" width=\"64\" height=\"22\" rx=\"4\" fill=\"#e74c3c\"/><circle cx=\"207\" cy=\"47\" r=\"6\" fill=\"#fff\"/><rect x=\"206\" y=\"42\" width=\"2.2\" height=\"6\" fill=\"#e74c3c\"/><rect x=\"206\" y=\"49.5\" width=\"2.2\" height=\"2.2\" fill=\"#e74c3c\"/><rect x=\"217\" y=\"44\" width=\"36\" height=\"3\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"217\" y=\"49\" width=\"24\" height=\"3\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"200\" y=\"72\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"205\" y=\"77\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><rect x=\"200\" y=\"90\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"205\" y=\"95\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><rect x=\"200\" y=\"108\" width=\"56\" height=\"13\" rx=\"3\" fill=\"#ffe9a8\"/><rect x=\"205\" y=\"113\" width=\"34\" height=\"3\" rx=\"1.5\" fill=\"#c9a43c\"/><circle cx=\"250\" cy=\"52\" r=\"20\" fill=\"#ffffff\" fill-opacity=\".25\" stroke=\"#34495e\" stroke-width=\"5\"/><path d=\"M264 67 L286 90\" stroke=\"#34495e\" stroke-width=\"8\" stroke-linecap=\"round\"/></svg>",
+   "caption": "The notes sync, but a red error banner will not go away.",
+   "captionEs": "Las notas se sincronizan, pero un aviso rojo de error no desaparece."
+  }
+ ]
+}

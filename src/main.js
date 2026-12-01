@@ -246,14 +246,41 @@ function count() { return (lesson && lesson.sentences || []).length; }
 function vocabSet() {
   const s = {}; (lesson.vocab || []).forEach((v) => { words(v.inStory || v.word).forEach((w) => { if (w.length > 3) s[w] = 1; }); }); return s;
 }
+// Illustrations: { at: sentence index, svg, caption, captionEs }. The SVG is shown as an image
+// (data URL in <img>), so nothing inside it can run or load anything.
+function scenesOf(L) {
+  const out = {}, n = (L.sentences || []).length;
+  (Array.isArray(L.scenes) ? L.scenes : []).forEach((s) => {
+    if (!s || typeof s.svg !== "string") return;
+    let svg = s.svg.trim(); const at = Number(s.at);
+    if (!/^<svg[\s>]/i.test(svg) || svg.length > 20000 || !Number.isInteger(at) || at < 0 || at >= n || out[at]) return;
+    if (!/^<svg[^>]*\sxmlns=/i.test(svg)) svg = svg.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+    out[at] = { svg, caption: String(s.caption || ""), captionEs: String(s.captionEs || "") };
+  });
+  return out;
+}
+function sceneFigure(s) {
+  const f = el("figure", "scene"), img = el("img");
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.svg);
+  img.alt = s.caption; img.decoding = "async"; f.appendChild(img);
+  if (s.caption || s.captionEs) {
+    const cap = el("figcaption", "small", s.caption);
+    if (s.captionEs) cap.appendChild(es("span", "scene-es", s.captionEs));
+    f.appendChild(cap);
+  }
+  return f;
+}
+function iconOf(v) { return Array.from(String((v && v.icon) || "").trim()).slice(0, 4).join(""); }
+
 function renderLesson() {
   endFlow();
   $("lesson-title").textContent = lesson.title || "Today's story";
   $("lesson-kicker").textContent = (lessonIsToday ? "Today's story" : (lesson.source === "bundled" ? "Starter story" : "Latest story, " + lesson.date)) + (lesson.level ? " · " + lesson.level : "");
   const box = $("sentences"); box.textContent = "";
-  const vs = vocabSet();
+  const vs = vocabSet(), scenes = scenesOf(lesson);
   (lesson.sentences || []).forEach((text, idx) => {
     const li = el("li", "sent"); li.dataset.idx = idx;
+    if (scenes[idx]) li.appendChild(sceneFigure(scenes[idx]));
     const p = el("p", "sent-text");
     String(text).split(/\s+/).forEach((raw, k) => {
       if (k) p.appendChild(document.createTextNode(" "));
@@ -614,7 +641,8 @@ function renderFocus() {
 }
 function vocabCard(v, withGrade) {
   const c = el("div", "vcard");
-  c.appendChild(el("div", "vword", v.word));
+  const head = c.appendChild(el("div", "vword", v.word)), icon = iconOf(v);
+  if (icon) { const i = el("span", "vicon", icon); i.setAttribute("aria-hidden", "true"); head.prepend(i); }
   const meta = [v.ipa, v.say].filter(Boolean).join("  ·  "); if (meta) c.appendChild(el("div", "ipa", meta));
   const body = el("div"); body.style.display = "flex"; body.style.flexDirection = "column"; body.style.gap = "6px";
   if (v.level || v.pos) body.appendChild(el("div", "row", "")).appendChild(el("span", "chip mark", [v.level, v.pos].filter(Boolean).join(" · ")));
@@ -644,7 +672,7 @@ function seedVocab() {
   if (!lessonIsToday && lesson.source !== "bundled") return;
   (lesson.vocab || []).forEach((v) => {
     const id = docId(v.word); if (vocabDocs[id]) return;
-    const body = { word: String(v.word), ipa: String(v.ipa || ""), say: String(v.say || ""), meaning: String(v.meaning || ""), es: String(v.es || ""), example: String(v.example || ""), noteEs: String(v.noteEs || ""), exampleEs: String(v.exampleEs || ""), level: String(v.level || ""), pos: String(v.pos || ""), added: TODAY, due: addDays(TODAY, 1), step: 0 };
+    const body = { word: String(v.word), ipa: String(v.ipa || ""), say: String(v.say || ""), meaning: String(v.meaning || ""), es: String(v.es || ""), example: String(v.example || ""), noteEs: String(v.noteEs || ""), exampleEs: String(v.exampleEs || ""), icon: iconOf(v), level: String(v.level || ""), pos: String(v.pos || ""), added: TODAY, due: addDays(TODAY, 1), step: 0 };
     vocabDocs[id] = body; save("vocab", id, body);
   });
 }
@@ -755,7 +783,8 @@ function makeLesson() {
     '"title": string; "level": "C1 + C2 words"; "topic": string;\n' +
     '"sentences": array of 9 to 11 sentences forming one story (12 to 22 words each);\n' +
     '"sentencesEs": array with a natural Latin American Spanish translation of each sentence, same order;\n' +
-    '"vocab": array of 7 objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation)};\n' +
+    '"vocab": array of 7 objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation),"icon" (one emoji that pictures the word)};\n' +
+    '"scenes": array of 3 illustrations of key moments, each {"at" (index of the sentence it illustrates, starting at 0; use 0 for the first one),"svg" (one complete <svg> element with xmlns and viewBox="0 0 320 180": a simple flat illustration with its own full background, solid colors and basic shapes, no text, no external images, no scripts, under 3000 characters),"caption" (short English caption),"captionEs" (its Spanish translation)};\n' +
     '"focus": {"title" (one pronunciation point present in the story),"tip" (2 sentences in Spanish),"items": array of 5 to 7 {"text" (word or minimal pair from the story),"note" (IPA and a 3 to 6 word cue)}};\n' +
     '"drills": array of 4 {"prompt" (sentence with ____ for one vocab word),"options" (4 strings),"answer" (one of the options),"why" (one short sentence),"whyEs" (one or two sentences IN SPANISH explaining the answer and why the other options do not fit)};\n' +
     '"speak": one open question related to the story;\n' +
@@ -846,20 +875,25 @@ function route() {
 
 // ---------- load ----------
 // Stories written outside the app (src/lessons/bundled/<date>.json) are saved once, the first time
-// a version that carries them opens. A story that was already read on that date is left alone,
-// so the results saved for it still match its sentences.
+// a version that carries them opens. A different story that was already read on that date is left
+// alone, so the results saved for it still match its sentences. A file with a higher "rev" is an
+// update (for example, illustrations added): it only replaces the same story, never another one.
 const BUNDLED = Object.values(import.meta.glob("./lessons/bundled/*.json", { eager: true, import: "default" }));
+function bundledKey(L) { return L.date + (L.rev ? "@" + L.rev : ""); }
 function applyBundled() {
   if (window.__noBundled) return; // the drills start from an empty profile
   const done = getSetting("bundledApplied", []);
-  const fresh = BUNDLED.filter((L) => L && L.date && !done.includes(L.date));
+  const fresh = BUNDLED.filter((L) => L && L.date && !done.includes(bundledKey(L)));
   if (!fresh.length) return;
   const sessions = store.all("sessions");
   fresh.forEach((L) => {
+    const mine = store.get("lessons", L.date);
+    const same = !!mine && JSON.stringify(mine.sentences) === JSON.stringify(L.sentences);
+    const update = done.some((k) => k.split("@")[0] === L.date);
     const read = sessions.some((s) => s.lesson === L.date && Object.keys(s.reads || {}).length);
-    if (!read) save("lessons", L.date, L);
+    if (update ? same : (same || !read)) save("lessons", L.date, L);
   });
-  setSettings({ bundledApplied: done.concat(fresh.map((L) => L.date)) });
+  setSettings({ bundledApplied: done.concat(fresh.map(bundledKey)) });
 }
 
 function loadFromStore() {

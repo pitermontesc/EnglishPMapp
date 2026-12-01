@@ -74,10 +74,14 @@ sin servidor propio. Cada uso se cobra a tu cuenta de la API.
   en la barra de lectura), una explicación de uso y la traducción del ejemplo de cada palabra, el porqué
   de cada respuesta de los ejercicios, frases útiles para *Speak freely* y la traducción de los ejemplos del
   coaching. Las historias guardadas antes de este cambio no traen traducciones y el interruptor no aparece.
+- Cada historia nueva trae 3 ilustraciones de momentos clave (dibujos SVG sencillos que hace Claude, con pie de
+  foto en inglés y español) y un icono por palabra de vocabulario. Se muestran como imagen, así que nada dentro
+  del dibujo puede ejecutarse. Pedirlas alarga un poco la respuesta de Claude, y por eso cada historia cuesta algo más.
 
 Las historias escritas fuera de la app se pueden incluir en `src/lessons/bundled/<fecha>.json`: la app las
 guarda una sola vez, la primera vez que se abre una versión que las trae. Si ese día ya se leyó otra historia,
-se deja la que se leyó para que sus resultados sigan cuadrando.
+se deja la que se leyó para que sus resultados sigan cuadrando. Para corregir o ilustrar una historia ya
+enviada, súbele `"rev"` (2, 3…): la app la vuelve a guardar solo si es la misma historia (mismas frases).
 
 No publiques la versión web con una clave escrita en el código: cada persona pone la suya en Settings.
 

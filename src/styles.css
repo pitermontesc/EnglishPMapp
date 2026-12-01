@@ -286,3 +286,11 @@ details.trouble > :not(summary) + :not(summary) { margin-top: 10px; }
 .drill .es { margin-top: 4px; }
 .ex-es { display: block; font-family: var(--font-ui); font-style: normal; font-size: 13px; margin-top: 2px; }
 #speak-es { margin: 6px 0 0; }
+
+/* Illustrations: a scene above the sentence it shows; icons on vocabulary cards. */
+.scene { margin: 2px 0 10px; max-width: 480px; }
+.scene img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--line); background: var(--line); }
+.scene figcaption { margin-top: 6px; color: var(--muted); font-style: italic; }
+.scene-es { display: none; font-style: normal; margin-top: 2px; }
+#sentences.show-es .scene-es { display: block; }
+.vicon { margin-right: 8px; font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-weight: 400; }
