@@ -148,7 +148,9 @@ src/main.js                lógica de la app (lecciones, lectura, repaso, progre
 src/core/                  lógica pura con pruebas: texto y puntajes (text.js), fin de cada lectura (take.js)
 tests/unit/                pruebas de unidad (Vitest)
 tests/e2e/                 simulacros en Chrome: un día completo (session.mjs) y toda la funcionalidad (features.mjs)
-src/styles.css             estilos (claro/oscuro, márgenes seguros para notch)
+src/styles.css             estilos al estilo del sistema de diseño Ravn UI: Inter, neutros piedra, acento rosa,
+                           bordes de 1px y esquinas de 6-8px; modo oscuro con las superficies azul marino de Ravn
+src/icons.css, src/ui-icons.js  iconos Lucide (los de Ravn UI), generados con npm run ui-icons
 src/platform/              adaptadores: storage, speech, tts, ai, files
 src/lessons/starter.json   historia incluida para usar la app sin clave
 src/lessons/bundled/       historias incluidas en la app, una por fecha
@@ -165,7 +167,8 @@ artifact/index.html        versión original que corre dentro de Claude (artifac
 ## Iconos
 
 ```bash
-npm run icons      # regenera iconos y splash para web y Mac desde scripts/make-icons.mjs
+npm run icons      # regenera el icono de la app y el splash para web y Mac desde scripts/make-icons.mjs
+npm run ui-icons   # regenera los iconos de la interfaz desde Lucide (scripts/make-ui-icons.mjs)
 ```
 
 ## Identificador de la app

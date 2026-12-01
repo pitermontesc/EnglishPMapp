@@ -1,15 +1,11 @@
 // Daily English: standalone app for Chrome (web) and Mac.
 // Same lesson flow as the Claude artifact (artifact/index.html), with the artifact's
 // runtime capabilities replaced by platform adapters in ./platform.
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/newsreader/400.css";
-import "@fontsource/newsreader/500.css";
-import "@fontsource/newsreader/600.css";
-import "@fontsource/newsreader/400-italic.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/400-italic.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
 import "./styles.css";
 import "./icons.css";
 
@@ -18,6 +14,7 @@ import { openStore, store, getSetting, setSettings } from "./platform/storage.js
 import { createDictation, diag, micLog } from "./platform/speech.js";
 import { speak, stop as stopSpeech, ttsAvailable, preload } from "./platform/tts.js";
 import { tappedWord } from "./core/audiokey.js";
+import { ICONS } from "./ui-icons.js";
 import { createAI, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
 import { saveTextFile } from "./platform/files.js";
 import STARTER from "./lessons/starter.json";
@@ -77,16 +74,6 @@ function aiError(e, what) {
 }
 
 // ---------- icons ----------
-const ICONS = {
-  mic: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
-  stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>',
-  speaker: '<path d="M4 10v4h4l5 4V6L8 10H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
-  play: '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>',
-  pause: '<path d="M8 5v14M16 5v14"/>',
-  prev: '<path d="m15 6-6 6 6 6"/>',
-  next: '<path d="m9 6 6 6-6 6"/>',
-  dots: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
-};
 function icon(name) { return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>"; }
 function setButton(btn, name, label) { btn.innerHTML = icon(name) + (label ? "<span>" + label + "</span>" : ""); }
 
