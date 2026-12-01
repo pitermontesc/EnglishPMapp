@@ -22,8 +22,9 @@ export const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.ap
 //                  { status, errorType } | { text } | { stopReason } | { offline: true }
 //   __offline      while true, every Claude call fails as if there were no connection
 //   __noBundled    skips the stories bundled with the app (cfg.bundled turns them back on)
+//   __noClips      skips the recorded voice clips, so everything goes to the fake voice (cfg.clips turns them on)
 export function standIns(cfg) {
-  window.__noBundled = !cfg.bundled;
+  window.__noBundled = !cfg.bundled; window.__noClips = !cfg.clips;
   window.__say = []; window.__wordMs = 70; window.__micError = "";
   window.__spoken = []; window.__ttsMs = 40;
   window.__claude = []; window.__claudeNext = []; window.__badKeys = ["sk-ant-bad"];

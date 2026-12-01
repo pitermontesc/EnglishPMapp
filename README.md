@@ -84,6 +84,24 @@ Las historias escritas fuera de la app se pueden incluir en `src/lessons/bundled
 guarda una sola vez, la primera vez que se abre una versión que las trae. Si ese día ya se leyó otra historia,
 se deja la que se leyó para que sus resultados sigan cuadrando. Para corregir o ilustrar una historia ya
 enviada, súbele `"rev"` (2, 3…): la app la vuelve a guardar solo si es la misma historia (mismas frases).
+Las historias de días futuros esperan a su fecha: la app nunca muestra antes de tiempo la de otro día.
+
+### Voz natural para las historias incluidas
+
+```bash
+npm run audio      # graba con voz neuronal los textos nuevos de src/lessons/bundled/ y starter.json
+```
+
+Cada frase, cada palabra de la historia, cada palabra de vocabulario con su ejemplo y cada palabra del sonido
+del día se graba con [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), una voz neuronal
+abierta que corre en el Mac (voz `af_heart`, inglés de EE. UU.). Los audios quedan en `public/audio/<clave>.m4a`
+(AAC, unos 40 kbps) y `src/lessons/audio.json` lista las claves. La clave sale del texto (`src/core/audiokey.js`),
+así que la app sabe sin más qué textos tienen grabación: los reproduce, a menor velocidad con *Slow voice*, y para el
+resto (historias de Claude, coaching) usa la voz del sistema. Si un audio no carga o no suena, también usa la voz del sistema.
+Cada audio se descarga la primera vez que se usa y luego funciona sin conexión.
+
+El script se puede repetir: solo graba los textos nuevos. La primera vez descarga el modelo (unos 90 MB).
+Después de añadir una historia en `bundled/`, ejecuta `npm run audio` antes de publicar.
 
 No publiques la versión web con una clave escrita en el código: cada persona pone la suya en Settings.
 
@@ -93,7 +111,7 @@ No publiques la versión web con una clave escrita en el código: cada persona p
 |---|---|---|
 | Datos (lecciones, sesiones, palabras, vocabulario) | `localStorage` | Capacitor Preferences |
 | Micrófono (voz → texto) | Web Speech API de Chrome | Reconocimiento de Apple: `@capgo/capacitor-speech-recognition` |
-| Voz (texto → voz) | `speechSynthesis` | Voces del sistema: `@capacitor-community/text-to-speech` |
+| Voz (texto → voz) | Audios grabados con Kokoro; si no hay, `speechSynthesis` | Audios grabados con Kokoro; si no hay, voces del sistema (`@capacitor-community/text-to-speech`) |
 | Claude | `@anthropic-ai/sdk` | igual |
 | Copia de seguridad | descarga de archivo | menú Compartir |
 
@@ -133,6 +151,10 @@ tests/e2e/                 simulacros en Chrome: un día completo (session.mjs) 
 src/styles.css             estilos (claro/oscuro, márgenes seguros para notch)
 src/platform/              adaptadores: storage, speech, tts, ai, files
 src/lessons/starter.json   historia incluida para usar la app sin clave
+src/lessons/bundled/       historias incluidas en la app, una por fecha
+src/lessons/audio.json     claves de los audios grabados (npm run audio)
+scripts/make-audio.mjs     graba los audios con voz neuronal
+public/audio/              audios grabados de las historias incluidas
 public/                    manifest PWA, service worker, iconos web
 assets/                    imágenes fuente de iconos y splash (npm run icons)
 scripts/make-icons.mjs     dibuja los iconos

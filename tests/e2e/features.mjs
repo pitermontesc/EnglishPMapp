@@ -7,6 +7,7 @@
 // Same stand-ins as session.mjs (fake microphone, voice and Claude); nothing real is opened.
 // Run: npm run test:e2e
 import { readFileSync, writeFileSync, readdirSync, mkdtempSync, rmSync } from "node:fs";
+import { audioKey, spokenTexts, tappedWord } from "../../src/core/audiokey.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startServer, openBrowser, createReport } from "./harness.mjs";
@@ -526,7 +527,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
   const dir = new URL("../../src/lessons/bundled/", import.meta.url);
   const bundled = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir))));
   const key = (L) => L.date + (L.rev ? "@" + L.rev : "");
-  const shown = bundled.find((L) => L.date === TODAY) || bundled.slice().sort((x, y) => (x.date < y.date ? 1 : -1))[0];
+  const shown = bundled.find((L) => L.date === TODAY) || bundled.filter((L) => L.date < TODAY).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
   const R = bundled.find((L) => L.rev > 1); // a story updated after it was first shipped (illustrations added)
   const { page, pageErrors, h, close } = await openBrowser({ ...cfg, bundled: true });
   const { text } = h;
@@ -570,10 +571,42 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     await setStore({ lessons: { [R.date]: { date: R.date, title: "Another Story", sentences: ["A story made later."], vocab: [], drills: [] } }, settings: { bundledApplied: before } });
     await reopen(); s = await stored();
     check("an update never replaces a different story", s.lessons[R.date].title === "Another Story");
+
+    section("E4b. A story for a later day waits for its day");
+    const F = addDays(TODAY, 3);
+    await setStore({ lessons: { [Y1]: { date: Y1, title: "Yesterday's Story", sentences: ["This is from yesterday."], vocab: [], drills: [] }, [F]: { date: F, title: "A Later Story", sentences: ["This is for later."], vocab: [], drills: [] } }, settings: { bundledApplied: bundled.map(key) } });
+    await reopen();
+    check("without a story for today, the latest past one is shown, not a future one", (await text("#lesson-title")) === "Yesterday's Story");
     check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
     check("part E ran to the end", false, e.message);
   } finally { await close(); }
+
+  // E5: the bundled stories' texts play recorded neural-voice clips instead of the system voice.
+  const clips = JSON.parse(readFileSync(new URL("../../src/lessons/audio.json", import.meta.url)));
+  const B = await openBrowser({ ...cfg, bundled: true, clips: true });
+  const asked = [];
+  B.page.on("request", (r) => { const m = r.url().match(/\/audio\/([a-z0-9]+)\.m4a$/); if (m) asked.push(m[1]); });
+  try {
+    section("E5. Recorded voice for the bundled stories");
+    await B.page.goto(base + "#today", { waitUntil: "networkidle0" }); await B.page.waitForSelector(".sent.active");
+    const first = shown.sentences[0];
+    check("every text of the story has a clip", spokenTexts(shown).every((t) => clips.includes(audioKey(t))));
+    check("the clip of the active sentence is loaded ahead of time", asked.includes(audioKey(first)), asked.join(","));
+    await B.page.click("#r-listen"); await B.h.pause(900);
+    check("Listen plays the recorded clip, not the system voice", (await B.page.evaluate(() => window.__spoken.length)) === 0);
+    await B.page.$eval(".sent.active .tok", (t) => t.scrollIntoView({ block: "center" }));
+    const word = tappedWord(await B.page.$eval(".sent.active .tok", (t) => t.textContent));
+    await B.page.click(".sent.active .tok"); await B.h.pause(700);
+    check("a tapped word plays its own clip", asked.includes(audioKey(word)) && (await B.page.evaluate(() => window.__spoken.length)) === 0, word);
+    await B.page.evaluate(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("blocked", "NotAllowedError")); });
+    await B.page.click("#r-next"); await B.page.click("#r-listen"); await B.h.pause(500);
+    const spoken = await B.page.evaluate(() => window.__spoken.map((x) => x.text));
+    check("if a clip cannot play, the system voice says the sentence instead", spoken.join(" ").includes(shown.sentences[1].split(" ")[0]), JSON.stringify(spoken));
+    check("no errors in the page", B.pageErrors.length === 0, B.pageErrors.slice(0, 3).join(" | "));
+  } catch (e) {
+    check("part E5 ran to the end", false, e.message);
+  } finally { await B.close(); }
 }
 
 await server.close();

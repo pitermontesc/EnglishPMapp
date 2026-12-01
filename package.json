@@ -13,7 +13,8 @@
     "deploy:web": "sh scripts/deploy-pages.sh",
     "mac:install": "sh scripts/build-mac.sh",
     "test": "vitest run",
-    "test:e2e": "vite build && node tests/e2e/session.mjs && node tests/e2e/features.mjs"
+    "test:e2e": "vite build && node tests/e2e/session.mjs && node tests/e2e/features.mjs",
+    "audio": "node scripts/make-audio.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -32,6 +33,7 @@
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.2",
     "jsdom": "^31.0.1",
+    "kokoro-js": "^1.2.1",
     "puppeteer-core": "^25.19.0",
     "sharp": "^0.35.5",
     "vite": "^8.3.8",

@@ -16,7 +16,8 @@ import "./icons.css";
 import { Capacitor } from "@capacitor/core";
 import { openStore, store, getSetting, setSettings } from "./platform/storage.js";
 import { createDictation, diag, micLog } from "./platform/speech.js";
-import { speak, stop as stopSpeech, ttsAvailable } from "./platform/tts.js";
+import { speak, stop as stopSpeech, ttsAvailable, preload } from "./platform/tts.js";
+import { tappedWord } from "./core/audiokey.js";
 import { createAI, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
 import { saveTextFile } from "./platform/files.js";
 import STARTER from "./lessons/starter.json";
@@ -315,6 +316,7 @@ function select(idx, opts = {}) {
   const n = count(); if (!n) return;
   active = Math.max(0, Math.min(n - 1, idx));
   Array.from(items()).forEach((li, i) => li.classList.toggle("active", i === active));
+  preload(lesson.sentences[active]); if (active + 1 < n) preload(lesson.sentences[active + 1]);
   const done = Object.keys(session.reads).length, acc = accuracy(session);
   $("reader-pos").textContent = done === n
     ? "Story complete · " + acc + "% understood"
@@ -509,7 +511,7 @@ function wireReader() {
     const idx = +li.dataset.idx;
     if (idx !== active) { go(idx - active); return; }
     const tok = e.target.closest(".tok");
-    if (tok && !rec) say(tok.textContent.replace(/[^\w'’-]+/g, " ").trim(), 0.8);
+    if (tok && !rec) say(tappedWord(tok.textContent), 0.8);
   };
   document.addEventListener("keydown", (e) => {
     if (!$("view-today").classList.contains("on") || !lesson) return;
@@ -918,7 +920,8 @@ function loadFromStore() {
   troub = {}; store.all("words").forEach((t) => { if (t.word) troub[t.word] = t; });
   vocabDocs = {}; store.all("vocab").forEach((v) => { if (v.word) vocabDocs[docId(v.word)] = v; });
   const todays = store.get("lessons", TODAY);
-  const latest = store.all("lessons").sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  // Stories bundled ahead of time (the rest of the week) wait for their day.
+  const latest = store.all("lessons").filter((l) => !(l.date > TODAY)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (todays) { lesson = todays; lessonIsToday = true; }
   else if (latest) { lesson = latest; lessonIsToday = false; }
   else { lesson = JSON.parse(JSON.stringify(STARTER)); lessonIsToday = false; }
