@@ -410,13 +410,13 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     await page.goto(base + "#today"); await page.waitForSelector(".sent");
     check("AI buttons are off again", await page.$eval("#speak-fb", (b) => b.disabled && b.title === "Add your API key in Settings"));
 
-    section("C7. Dark mode and phone width");
+    section("C7. Dark look and phone width");
     const bg = () => page.evaluate(() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; });
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
     const light = await bg();
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
     const dark = await bg();
-    check("the page follows the system's dark mode", light > 0.8 && dark < 0.2, light.toFixed(2) + " / " + dark.toFixed(2));
+    check("the page is dark in both system modes, like ravn.com", light < 0.1 && dark < 0.1, light.toFixed(2) + " / " + dark.toFixed(2));
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     const wide = [];
     for (const tab of ["today", "review", "progress", "settings"]) {

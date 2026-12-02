@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "icons": "node scripts/make-icons.mjs && capacitor-assets generate --ios --iconBackgroundColor '#0c0a09' --iconBackgroundColorDark '#0c0a09' --splashBackgroundColor '#fafaf9' --splashBackgroundColorDark '#0f1928'",
+    "icons": "node scripts/make-icons.mjs && capacitor-assets generate --ios --iconBackgroundColor '#0e0e0e' --iconBackgroundColorDark '#0e0e0e' --splashBackgroundColor '#0e0e0e' --splashBackgroundColorDark '#0e0e0e'",
     "sync": "vite build && cap sync ios",
     "mac": "vite build && cap sync ios && cap open ios",
     "deploy:web": "sh scripts/deploy-pages.sh",
@@ -26,7 +26,8 @@
     "@capacitor/preferences": "^8.0.1",
     "@capacitor/share": "^8.0.3",
     "@capgo/capacitor-speech-recognition": "^8.6.0",
-    "@fontsource/inter": "^5.3.0"
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
