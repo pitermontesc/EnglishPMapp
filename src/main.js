@@ -81,6 +81,20 @@ function setButton(btn, name, label) { btn.innerHTML = icon(name) + (label ? "<s
 // ---------- audio out ----------
 function say(text, rate) { return speak(text, rate || 1); }
 function stopAudio() { stopSpeech(); }
+// A Listen button turns into Stop while its audio plays; pressing it again stops the audio.
+// Any other audio that starts (another Listen, Play story, reading) also puts it back to Listen.
+let listening = null; // the Listen button whose audio is playing
+function listenButton(btn, text, rate, before) {
+  setButton(btn, "speaker", "Listen");
+  btn.onclick = async () => {
+    if (listening === btn) { stopAudio(); return; }
+    if (before) before();
+    listening = btn; btn.classList.add("playing"); setButton(btn, "stop", "Stop");
+    await say(typeof text === "function" ? text() : text, typeof rate === "function" ? rate() : rate);
+    if (listening === btn) listening = null;
+    btn.classList.remove("playing"); setButton(btn, "speaker", "Listen");
+  };
+}
 
 // ---------- microphone ----------
 function micHelp() {
@@ -486,11 +500,10 @@ function wireReader() {
   $("set-es").onchange = () => setShowEs($("set-es").checked);
   applyEs();
   setButton($("r-prev"), "prev"); setButton($("r-next"), "next");
-  setButton($("r-listen"), "speaker", "Listen");
   setReadButton("idle"); setPlayButton(false);
   $("r-prev").onclick = () => go(-1);
   $("r-next").onclick = () => go(1);
-  $("r-listen").onclick = () => { if (rec) stopRec("cancel"); endFlow(); say(lesson.sentences[active], rate()); };
+  listenButton($("r-listen"), () => lesson.sentences[active], rate, () => { if (rec) stopRec("cancel"); endFlow(); });
   $("r-read").onclick = readToggle;
   $("play-story").onclick = playStory;
   // Tap a sentence to make it active; tap a word in the active sentence to hear it.
@@ -574,7 +587,7 @@ function wordRow(t) {
   head.appendChild(el("span", "vword", t.word));
   if (t.coach && t.coach.ipa) head.appendChild(el("span", "ipa", t.coach.ipa));
   if (t.heardAs) head.appendChild(el("span", "chip miss", "heard as “" + t.heardAs + "”"));
-  const b1 = el("button", "pill"); setButton(b1, "speaker", "Listen"); b1.onclick = () => say(t.word, 0.8);
+  const b1 = el("button", "pill"); listenButton(b1, t.word, 0.8);
   const b2 = el("button", "primary pill"); setButton(b2, "mic", "Say it");
   const live = el("div", "live");
   b2.onclick = () => {
@@ -643,7 +656,7 @@ function renderFocus() {
   const f = lesson.focus; $("focus-card").hidden = !f; if (!f) return;
   $("focus-title").textContent = f.title || ""; $("focus-tip").textContent = f.tip || "";
   const g = $("focus-items"); g.textContent = "";
-  (f.items || []).forEach((it) => { const c = el("div", "vcard"); c.appendChild(el("div", "vword", it.text)); if (it.note) c.appendChild(el("div", "ipa", it.note)); const b = el("button", "pill"); setButton(b, "speaker", "Listen"); b.onclick = () => say(it.text, 0.8); c.appendChild(b); g.appendChild(c); });
+  (f.items || []).forEach((it) => { const c = el("div", "vcard"); c.appendChild(el("div", "vword", it.text)); if (it.note) c.appendChild(el("div", "ipa", it.note)); const b = el("button", "pill"); listenButton(b, it.text, 0.8); c.appendChild(b); g.appendChild(c); });
 }
 function vocabCard(v, withGrade) {
   const c = el("div", "vcard");
@@ -658,7 +671,7 @@ function vocabCard(v, withGrade) {
   if (v.example) body.appendChild(el("div", "ex small", v.example));
   if (v.exampleEs) body.appendChild(es("div", "small hint", v.exampleEs));
   const ctl = el("div", "row");
-  const b = el("button", "pill"); setButton(b, "speaker", "Listen"); b.onclick = () => say(v.word + ". " + (v.example || ""), 0.9); ctl.appendChild(b);
+  const b = el("button", "pill"); listenButton(b, v.word + ". " + (v.example || ""), 0.9); ctl.appendChild(b);
   if (withGrade) {
     body.hidden = true;
     const show = el("button", "primary", "Show meaning"); ctl.appendChild(show);

@@ -177,6 +177,8 @@ button.mic { height: 52px; min-width: 150px; padding: 0 22px; border-radius: 999
   background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; }
 button.mic:hover:not(:disabled) { filter: brightness(1.08); }
 button.mic.rec { background: var(--miss); border-color: var(--miss); color: var(--on-miss); animation: none; }
+/* A Listen button while its audio plays: Stop, outlined in gold */
+button.playing, button.playing:hover:not(:disabled) { border-color: rgba(251, 219, 135, .6); color: var(--accent-text); background: var(--accent-soft); }
 button.mic.wait { background: var(--surface); border-color: var(--accent); color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { button.mic.rec { animation: ring 1.4s ease-out infinite; } }
 @keyframes ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--miss) 45%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
