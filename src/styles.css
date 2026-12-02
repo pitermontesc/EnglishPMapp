@@ -6,10 +6,10 @@
   --bg: #0e0e0e;            /* page: ravn.com's near black */
   --surface: #141414;       /* solid surfaces under sticky bars */
   --surface-2: #1d1d1d;     /* muted surfaces, hover */
-  --ink: #f0f0f0;           /* body text */
+  --ink: #ececec;           /* body text: a soft white, easier on the eyes than pure white on black */
   --head: #ffffff;          /* headlines */
-  --muted: #9b9b9b;         /* secondary text (white at 60%) */
-  --label: #858585;         /* mono labels (white at 50%) */
+  --muted: #b4b4b4;         /* secondary text: 8:1 or more on every surface */
+  --label: #a8a8a8;         /* mono labels: 7:1 or more */
   --line: #292929;          /* hairlines (white at 10%) */
   --line-2: #3d3d3d;        /* control borders (white at 20%) */
   --glass: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012));
@@ -23,7 +23,8 @@
   --primary: #ffffff; --primary-ink: #161616;   /* ravn.com's white button */
   --mark: #b9a3ff; --mark-soft: #241f3a;        /* new words: violet, from the site's purple glow */
   --good: #59c7b2; --good-soft: #10302a;        /* understood: ravn teal */
-  --miss: #f87171; --miss-soft: #3a1a1d;        /* not understood: ravn red */
+  --miss: #f87171; --miss-soft: #3a1a1d;        /* not understood: ravn red (fills, rings, underlines) */
+  --miss-text: #fecaca;                         /* red text: light enough to read on --miss-soft */
   --on-miss: #161616;
   --flame: #fb923c; --spark: #fbdb87;
   --radius: 20px; --r-card: 16px; --r-control: 8px;
@@ -278,6 +279,8 @@ details.trouble > :not(summary) + :not(summary) { margin-top: 10px; }
 
 /* Spanish help: translations and explanations, visually secondary to the English. */
 .es { color: var(--muted); }
+/* Whole-card links (plan steps) change their border on hover, never underline their text */
+a.step:hover, a.step:hover * { text-decoration: none; }
 .es::before { content: "ES "; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .04em; color: var(--accent); margin-right: 2px; }
 .sent-es { margin: 4px 0 0; font-size: 15px; line-height: 1.5; max-width: 60ch; display: none; }
 #sentences.show-es .sent.active .sent-es:not([hidden]) { display: block; }
@@ -471,6 +474,22 @@ kbd { font-family: var(--font-mono); background: rgba(255, 255, 255, .06); borde
   .story-done:not([hidden]), .answer { animation: fade .2s ease-out backwards; }
 }
 @keyframes fade { from { opacity: 0; } }
+
+/* ================= Contrast and readability ================= */
+/* Words not understood: the word stays easy to read (light red on a soft red wash), the wavy red underline marks it. */
+.tok.miss, .sw.miss { background: rgba(248, 113, 113, .16); color: var(--miss-text); text-decoration: underline wavy var(--miss); text-decoration-thickness: 1.5px; }
+.chip.miss, .done-score.miss { color: var(--miss-text); }
+button.opt.wrong { color: var(--miss-text); }
+.tok.ok, .sw.ok { color: #9fe3d5; }               /* understood: light teal, 12:1 */
+/* Disabled buttons: clearly off (no fill, dimmer text), but still readable */
+button:disabled, button.primary:disabled, button.mic:disabled { opacity: 1; cursor: not-allowed;
+  background: rgba(255, 255, 255, .03); border-color: var(--line); color: #8f8f8f; }
+.field input::placeholder { color: #8a8a8a; }
+/* Tabs, hints and helper lines a step brighter and a touch larger */
+nav.tabs a { color: #b4b4b4; }
+.sent-live.idle, .reader-keys { font-size: 13.5px; }
+.hint, .small { line-height: 1.55; }
+.es { color: var(--muted); }
 
 /* Jumps from the plan and to a sentence land below the bar (124px on a desktop, 154px on a phone). */
 section.view > .card { scroll-margin-top: 176px; }
