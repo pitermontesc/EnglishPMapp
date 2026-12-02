@@ -138,7 +138,7 @@ a { color: var(--accent); }
 .sent:hover { background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
 .sent.active { background: var(--accent-soft); cursor: default; }
 .sent.active::before { background: var(--accent); }
-.sentences.focusing .sent:not(.active) { opacity: .4; }
+.sentences.focusing .sent:not(.active) { opacity: .6; } /* dimmed but still readable (about 6:1) */
 .sent-text { margin: 0; font-family: var(--font-story); font-size: 22px; line-height: 1.6; max-width: 60ch; }
 .tok { border-radius: 4px; padding: 0 1px; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease; }
 .sent.active .tok { cursor: pointer; }
