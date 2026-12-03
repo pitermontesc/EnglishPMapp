@@ -282,7 +282,7 @@ details.trouble > :not(summary) + :not(summary) { margin-top: 10px; }
 /* Whole-card links (plan steps) change their border on hover, never underline their text */
 a.step:hover, a.step:hover * { text-decoration: none; }
 .es::before { content: "ES "; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .04em; color: var(--accent); margin-right: 2px; }
-.sent-es { margin: 4px 0 0; font-size: 15px; line-height: 1.5; max-width: 60ch; display: none; }
+.sent-es { margin: 4px 0 0; font-size: 15px; line-height: 1.5; max-width: 88ch; text-wrap: pretty; display: none; }
 #sentences.show-es .sent.active .sent-es:not([hidden]) { display: block; }
 .drill .es { margin-top: 4px; }
 .ex-es { display: block; font-family: var(--font-ui); font-style: normal; font-size: 13px; margin-top: 2px; }
@@ -328,7 +328,7 @@ header.top { align-items: center; }
 /* Sticky top bar: translucent with a hairline, like the site's header */
 /* The bar sits in the reading column; border-image paints its background and hairline across the whole window. */
 .topbar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-bottom: 12px;
-  border-image: linear-gradient(rgba(14, 14, 14, .96) calc(100% - 1px), var(--line) 0) fill 0 / 0 / 0 100vmax; }
+  border-image: linear-gradient(var(--bg) calc(100% - 1px), var(--line) 0) fill 0 / 0 / 0 100vmax; }
 
 /* Tabs: the site's segmented pill */
 nav.tabs { gap: 2px; padding: 4px; margin-bottom: 0; width: max-content; max-width: 100%;
@@ -499,3 +499,24 @@ section.view > .card { scroll-margin-top: 176px; }
 body.hide-es .es { display: none !important; }
 /* Scrolling to a focused control (keyboard, find in page) keeps it clear of the sticky top bar. */
 html { scroll-padding-top: 170px; scroll-padding-bottom: 24px; }
+
+/* QA fixes, Dec 2026 */
+/* Words to fix: Listen and Say it stay together and wrap as one group */
+.word-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* A short note under an AI button that needs the API key */
+.ai-need { color: var(--muted); margin: 8px 0 0; }
+.ai-need a { color: var(--accent-text); }
+/* Most missed words: dates on one line; no empty Sound column */
+#miss-table td.date, th { white-space: nowrap; }
+table.no-sound th:nth-child(2), table.no-sound td:nth-child(2) { display: none; }
+/* Touch screens: every control at least 44 px tall (Apple's minimum) */
+@media (pointer: coarse), (max-width: 640px) {
+  nav.tabs a { min-height: 44px; display: inline-flex; align-items: center; }
+  button, button.pill, button.pill.quiet, .drill button.opt { min-height: 44px; }
+  button.note-x { min-width: 44px; min-height: 44px; }
+  .field input, .field select { min-height: 44px; }
+  .check { min-height: 44px; align-items: center; }
+  .check input { margin-top: 0; }
+  .trouble summary { padding: 11px 0; }
+  .hint a, .ai-need a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+}

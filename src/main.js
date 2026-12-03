@@ -331,13 +331,20 @@ function select(idx, opts = {}) {
   if (opts.scroll !== false && li) ensureVisible(li);
 }
 // Keep the active sentence in the free space between the sticky top bar and the reading bar.
-function ensureVisible(li) {
+function ensureVisible(li, instant) {
   const r = li.getBoundingClientRect();
   const top = document.querySelector(".topbar").getBoundingClientRect().bottom;
   const bottom = Math.min(window.innerHeight, $("reader").getBoundingClientRect().top);
   if (r.top >= top + 8 && r.bottom <= bottom - 8) return;
   const y = window.scrollY + r.top + r.height / 2 - (top + bottom) / 2;
-  window.scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  window.scrollTo({ top: Math.max(0, y), behavior: instant || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+// On opening Today, the reading bar would cover the sentence to read (and Play story above it):
+// bring that sentence into the free space once the fonts are in, unless the page was already scrolled.
+function showFirstSentence() {
+  const n = count(); if (!n || Object.keys(session.reads).length === n) return;
+  const go = () => { if (window.scrollY > 0 || !$("view-today").classList.contains("on")) return; const li = items()[active]; if (li) ensureVisible(li, true); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(go));
 }
 function setFocusing(on) { $("sentences").classList.toggle("focusing", on); }
 function setReadButton(state) {
@@ -473,7 +480,7 @@ function gradeSentence(idx, heardText, okIdx) {
   });
   const wasDone = !$("story-done").hidden;
   saveSession(); touched.forEach(saveWord);
-  renderFix(); updateAcc(); renderProgress();
+  renderFix(); renderHard(); updateAcc(); renderProgress();
   // Finishing the story: bring the summary into view above the reading bar.
   if (!wasDone && !$("story-done").hidden) setTimeout(() => ensureVisible($("story-done")), 350);
 }
@@ -598,7 +605,8 @@ function wordRow(t) {
       renderProgress(); renderPlan();
     } });
   };
-  head.append(b1, b2); row.append(head, live);
+  const acts = el("div", "word-actions"); acts.append(b1, b2);
+  head.appendChild(acts); row.append(head, live);
   const c = t.coach;
   if (c) {
     if (c.say) row.appendChild(el("p", "small", "Suena como: " + c.say));
@@ -624,7 +632,7 @@ function renderFix() {
   const need = ws.filter((w) => !troub[w].coach);
   $("coach-btn").disabled = !sample || need.length === 0;
   $("coach-btn").textContent = need.length ? "Coach me on these words" : (ws.length ? "Coaching ready" : "Coach me on these words");
-  $("coach-btn").title = sample ? "" : "Add your API key in Settings";
+  $("coach-need").hidden = !!sample || ws.length === 0;
   renderPlan();
 }
 function coach() {
@@ -754,7 +762,7 @@ function wireSpeak() {
 }
 function updateAIButtons() {
   $("speak-fb").disabled = !sample || !session.speak;
-  $("speak-fb").title = sample ? "" : "Add your API key in Settings";
+  $("speak-need").hidden = !!sample;
   renderFix();
   const needToday = !lessonIsToday;
   $("make-lesson").hidden = !(sample && needToday);
@@ -785,7 +793,14 @@ function renderProgress() {
   const tb = $("miss-table"); tb.textContent = "";
   const rows = Object.values(troub).sort((a, b) => (b.misses || 0) - (a.misses || 0)).slice(0, 25);
   if (!rows.length) { const tr0 = el("tr"); const td0 = el("td", "hint", "No missed words recorded yet."); td0.colSpan = 5; tr0.appendChild(td0); tb.appendChild(tr0); }
-  rows.forEach((t) => { const tr = el("tr"); tr.append(el("td", "", t.word), el("td", "ipa", (t.coach && t.coach.ipa) || ""), el("td", "num", String(t.misses || 0)), el("td", "num", String(t.hits || 0)), el("td", "", t.last || "")); tb.appendChild(tr); });
+  rows.forEach((t) => { const tr = el("tr"); tr.append(el("td", "", t.word), el("td", "ipa", (t.coach && t.coach.ipa) || ""), el("td", "num", String(t.misses || 0)), el("td", "num", String(t.hits || 0)), el("td", "date", shortDate(t.last))); tb.appendChild(tr); });
+  tb.closest("table").classList.toggle("no-sound", !rows.some((t) => t.coach && t.coach.ipa));
+}
+
+function shortDate(key) {
+  if (!key) return "";
+  const d = new Date(key + "T12:00:00");
+  return isNaN(d) ? key : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 // ---------- lesson creation (asks Claude) ----------
@@ -865,7 +880,11 @@ function wireSettings() {
     if (!ai) { $("set-msg").textContent = "Enter an API key first."; return; }
     $("set-msg").textContent = "Testing…";
     try { await ai.ask("Reply with the single word: ready"); $("set-msg").textContent = "Connected. Press Save to keep this key."; }
-    catch (e) { $("set-msg").textContent = aiError(e, "A test answer").replace(" could not be created.", " failed."); }
+    catch (e) {
+      $("set-msg").textContent = e && e.code === "bad_key"
+        ? "The API key was rejected. Copy it again from console.anthropic.com and paste it here."
+        : aiError(e, "The test").replace(" could not be created.", " failed.").replace(" in Settings.", " here.");
+    }
   };
   $("exp-btn").onclick = async () => {
     try { await saveTextFile("daily-english-backup-" + TODAY + ".json", JSON.stringify(store.exportAll(), null, 1)); $("data-msg").textContent = "Backup ready."; }
@@ -890,6 +909,7 @@ function route() {
   document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (h !== "today") { if (rec) stopRec("cancel"); endFlow(); }
   if (h === "settings") renderSettings();
+  if (h === "review") renderHard();
   if (statusKey === "nokey") $("status").hidden = h === "settings";
 }
 
@@ -953,6 +973,7 @@ async function init() {
   applyBundled();
   loadFromStore();
   route();
+  showFirstSentence();
   if (!dict && $("status").hidden) status(micHelp() + " Listening and exercises work here.", { key: "nomic" });
 
   if (PLATFORM === "web" && "serviceWorker" in navigator && import.meta.env.PROD) {
