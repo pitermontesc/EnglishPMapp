@@ -92,3 +92,27 @@ describe("backups", () => {
     await expect(store.importAll(null)).rejects.toEqual({ code: "not_a_backup" });
   });
 });
+
+describe("sync support", () => {
+  it("stamps each write, tells listeners, and keeps the stamps after reopening", async () => {
+    let m = await freshStore();
+    const seen = [];
+    m.store.onChange((c, id) => seen.push(c + "/" + id));
+    const before = Date.now();
+    await m.store.set("words", "why", { word: "why" });
+    await flush();
+    expect(seen).toEqual(["words/why"]);
+    expect(m.store.exportSync().stamps.words.why).toBeGreaterThanOrEqual(before);
+    vi.resetModules(); m = await import("../../src/platform/storage.js"); await m.openStore();
+    expect(m.store.exportSync().stamps.words.why).toBeGreaterThanOrEqual(before);
+  });
+  it("takes records from a sync with their stamps, without telling listeners", async () => {
+    const m = await freshStore();
+    const seen = [];
+    m.store.onChange((c) => seen.push(c));
+    await m.store.applySync({ data: { vocab: { bleak: { word: "bleak" } } }, stamps: { vocab: { bleak: 42 } } }, [["vocab", "bleak"]]);
+    expect(m.store.get("vocab", "bleak")).toEqual({ word: "bleak" });
+    expect(m.store.exportSync().stamps.vocab.bleak).toBe(42);
+    expect(seen).toEqual([]);
+  });
+});

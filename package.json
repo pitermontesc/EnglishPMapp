@@ -13,7 +13,7 @@
     "deploy:web": "sh scripts/deploy-pages.sh",
     "mac:install": "sh scripts/build-mac.sh",
     "test": "vitest run",
-    "test:e2e": "vite build && node tests/e2e/session.mjs && node tests/e2e/features.mjs",
+    "test:e2e": "vite build && node tests/e2e/session.mjs && node tests/e2e/features.mjs && node tests/e2e/sync.mjs",
     "audio": "node scripts/make-audio.mjs",
     "ui-icons": "node scripts/make-ui-icons.mjs"
   },

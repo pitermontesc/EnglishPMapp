@@ -15,7 +15,7 @@ const SECTION = {
   book: "book-open", cards: "layers", chart: "chart-column", sliders: "sliders-horizontal",
   target: "target", wave: "audio-waveform", sparkles: "sparkles", pencil: "pencil", chat: "message-square",
   flame: "flame", calendar: "calendar", check: "circle-check", key: "key-round", database: "database",
-  laptop: "laptop", mic: "mic", leaf: "leaf",
+  laptop: "laptop", mic: "mic", leaf: "leaf", sync: "refresh-cw",
 };
 const BUTTON = {
   mic: "mic", stop: "square", speaker: "volume-2", play: "play", pause: "pause",

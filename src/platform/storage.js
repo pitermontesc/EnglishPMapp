@@ -25,23 +25,48 @@ function clone(v) { return JSON.parse(JSON.stringify(v)); }
 
 const cache = {};
 let settings = {};
+// When each record was last written ({ collection: { id: ms } }), for syncing between devices.
+let stamps = {};
+function saveStamps() { const snapshot = JSON.stringify(stamps); return queue(() => rawSet(PREFIX + "stamps", snapshot)); }
 let chain = Promise.resolve();
 function queue(fn) { const p = chain.then(fn); chain = p.catch(() => {}); return p; }
 
 export async function openStore() {
   for (const c of COLLECTIONS) cache[c] = parse(await rawGet(PREFIX + c), {});
   settings = parse(await rawGet(PREFIX + "settings"), {});
+  stamps = parse(await rawGet(PREFIX + "stamps"), {});
+  for (const c of COLLECTIONS) if (!stamps[c] || typeof stamps[c] !== "object") stamps[c] = {};
   if (!NATIVE && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   return store;
 }
 
+const onChange = [];
 export const store = {
   all(col) { return Object.values(cache[col] || {}).map(clone); },
   get(col, id) { const v = (cache[col] || {})[id]; return v ? clone(v) : null; },
   set(col, id, obj) {
     cache[col][id] = clone(obj);
+    stamps[col][id] = Date.now();
     const snapshot = JSON.stringify(cache[col]);
-    return queue(() => rawSet(PREFIX + col, snapshot));
+    saveStamps().catch(() => {});
+    const done = queue(() => rawSet(PREFIX + col, snapshot));
+    onChange.forEach((f) => f(col, id));
+    return done;
+  },
+  // Listens to every write (the sync uses it to send changes soon after).
+  onChange(f) { onChange.push(f); },
+  // This device's side of a sync: records and when each was written.
+  exportSync() { return { data: clone(cache), stamps: clone(stamps) }; },
+  // Takes the records a sync brought in, with their stamps (no onChange: they came from the gist).
+  async applySync(merged, pull) {
+    const cols = new Set();
+    for (const [c, id] of pull) {
+      if (!merged.data[c] || !(id in merged.data[c])) continue;
+      cache[c][id] = clone(merged.data[c][id]); stamps[c][id] = merged.stamps[c][id] || Date.now(); cols.add(c);
+    }
+    for (const c of cols) { const snapshot = JSON.stringify(cache[c]); await queue(() => rawSet(PREFIX + c, snapshot)); }
+    await saveStamps();
+    return cols.size;
   },
   exportAll() {
     return { app: "daily-english", version: 1, exportedAt: new Date().toISOString(), data: clone(cache) };
@@ -56,11 +81,13 @@ export const store = {
       for (const id of Object.keys(incoming)) {
         const mine = cache[c][id], theirs = incoming[id];
         if (mine && mine.updatedAt && theirs.updatedAt && mine.updatedAt > theirs.updatedAt) continue;
-        cache[c][id] = theirs; n++;
+        cache[c][id] = theirs; stamps[c][id] = Date.now(); n++;
       }
       const snapshot = JSON.stringify(cache[c]);
       await queue(() => rawSet(PREFIX + c, snapshot));
     }
+    await saveStamps();
+    onChange.forEach((f) => f("import", ""));
     return n;
   },
 };

@@ -198,9 +198,17 @@
     </div>
     <div class="card">
       <h3 data-icon="database">Your data</h3>
-      <p class="hint">Lessons and progress are saved on this device. To continue on another device, export a backup here and import it there.</p>
+      <p class="hint">Lessons and progress are saved on this device. To continue on another device, turn on Sync between devices, or export a backup here and import it there.</p>
       <div class="row"><button id="exp-btn">Export backup</button><button id="imp-btn">Import backup</button><input type="file" id="imp-file" accept="application/json,.json" hidden></div>
       <p class="small" id="data-msg" role="status"></p>
+    </div>
+    <div class="card" id="sync-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="sync">Sync between devices</h3><span class="chip" id="sync-chip">Off</span></div>
+      <p class="hint">Keep the same progress on the web and in the Mac app. It is saved in a secret gist on your GitHub account. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Daily%20English%20sync" target="_blank" rel="noopener">Create a token</a> with the gist permission, paste it here, and do the same on your other device.</p>
+      <label class="field"><span>GitHub token</span><input type="password" id="sync-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_..."></label>
+      <div class="row"><button class="primary" id="sync-save">Connect</button><button id="sync-now">Sync now</button><button id="sync-off">Disconnect</button></div>
+      <p class="small" id="sync-msg" role="status"></p>
+      <p class="hint">The token stays only on this device and is not in the backup. A secret gist does not show up in lists or search, but anyone with its link can open it. <a id="sync-link" target="_blank" rel="noopener" hidden>Open your gist</a></p>
     </div>
     <div class="card">
       <h3 data-icon="laptop">This device</h3>

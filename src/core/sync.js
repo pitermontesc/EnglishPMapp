@@ -1,0 +1,58 @@
+// Merging this device's data with the copy kept in the sync gist. Pure functions, no I/O.
+// A side is { data: { collection: { id: doc } }, stamps: { collection: { id: ms } } }, where a
+// stamp is when that record was last written on any device. The newer record wins; a day's
+// session read on two devices keeps the sentences, answers and missed words of both.
+import { accuracy } from "./text.js";
+
+export const SYNC_COLLECTIONS = ["lessons", "sessions", "words", "vocab"];
+
+// Stories bundled with the app are on every device already, so they are not sent.
+export function syncable(col, doc) { return !(col === "lessons" && doc && doc.source === "bundled"); }
+
+export function emptySide() {
+  const s = { data: {}, stamps: {} };
+  SYNC_COLLECTIONS.forEach((c) => { s.data[c] = {}; s.stamps[c] = {}; });
+  return s;
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Two versions of one day's session.
+export function mergeSession(a, ta, b, tb) {
+  const [newer, older] = (ta || 0) >= (tb || 0) ? [a, b] : [b, a];
+  if (newer.lesson !== older.lesson) return newer; // different stories that day: the later one stands
+  const reads = Object.assign({}, older.reads || {}, newer.reads || {});
+  const drills = Object.assign({}, older.drills || {}, newer.drills || {});
+  const missed = Array.from(new Set([...(older.missed || []), ...(newer.missed || [])]));
+  const out = Object.assign({}, older, newer, { reads, drills, missed, speak: newer.speak || older.speak || "" });
+  out.accuracy = accuracy(reads);
+  if (older.updatedAt && (!newer.updatedAt || older.updatedAt > newer.updatedAt)) out.updatedAt = older.updatedAt;
+  return out;
+}
+
+// Returns the merged data, the records this device must take ([col, id] pairs) and whether
+// the gist must be written.
+export function mergeSides(local, remote) {
+  const L = Object.assign(emptySide(), local), R = Object.assign(emptySide(), remote);
+  const out = emptySide(), pull = [];
+  let push = false;
+  for (const c of SYNC_COLLECTIONS) {
+    const ld = L.data[c] || {}, rd = R.data[c] || {}, ls = L.stamps[c] || {}, rs = R.stamps[c] || {};
+    const ids = new Set([...Object.keys(ld), ...Object.keys(rd)]);
+    for (const id of ids) {
+      const a = ld[id], b = rd[id];
+      if (a && !syncable(c, a)) continue;
+      const ta = ls[id] || 0, tb = rs[id] || 0;
+      let doc, t;
+      if (!b) { doc = a; t = ta; }
+      else if (!a) { doc = b; t = tb; }
+      else if (c === "sessions") { doc = mergeSession(a, ta, b, tb); t = Math.max(ta, tb); }
+      else if (tb > ta) { doc = b; t = tb; }
+      else { doc = a; t = ta; }
+      out.data[c][id] = doc; out.stamps[c][id] = t;
+      if (!a || !same(a, doc)) pull.push([c, id]);
+      if (!b || !same(b, doc) || (rs[id] || 0) !== t) push = true;
+    }
+  }
+  return { merged: out, pull, push };
+}
