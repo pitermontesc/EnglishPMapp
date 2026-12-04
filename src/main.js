@@ -13,7 +13,8 @@ import "./icons.css";
 import { Capacitor } from "@capacitor/core";
 import { openStore, store, getSetting, setSettings } from "./platform/storage.js";
 import { createDictation, diag, micLog } from "./platform/speech.js";
-import { speak, stop as stopSpeech, ttsAvailable, preload } from "./platform/tts.js";
+import { speak, stop as stopSpeech, ttsAvailable, preload, speakProgress } from "./platform/tts.js";
+import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState } from "./buddy.js";
 import { tappedWord } from "./core/audiokey.js";
 import { ICONS } from "./ui-icons.js";
 import { createAI, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
@@ -79,7 +80,33 @@ function icon(name) { return '<svg class="i" viewBox="0 0 24 24" fill="none" str
 function setButton(btn, name, label) { btn.innerHTML = icon(name) + (label ? "<span>" + label + "</span>" : ""); }
 
 // ---------- audio out ----------
-function say(text, rate) { return speak(text, rate || 1); }
+// While the voice speaks, Ravncito talks and the words of the sentence light up one by one.
+let saySeq = 0;
+function say(text, rate) {
+  const n = ++saySeq, p = speak(text, rate || 1);
+  setBuddy("talk", { text: String(text), cps: 14 * (rate || 1) });
+  followVoice(text, n);
+  p.then(() => { if (n === saySeq) { setBuddy(rec ? "listen" : "idle"); } });
+  return p;
+}
+// Highlights the word the voice is on, for a sentence of the story.
+function followVoice(text, n) {
+  const idx = lesson ? (lesson.sentences || []).indexOf(text) : -1;
+  const li = idx >= 0 ? items()[idx] : null; if (!li) return;
+  const toks = tokensOf(li);
+  const wts = toks.map((t) => t.textContent.length + 1 + (/[.!?]["”’)]*$/.test(t.textContent) ? 5 : /[,;:]$/.test(t.textContent) ? 3 : 0));
+  const total = wts.reduce((a, b) => a + b, 0);
+  let on = -1;
+  const step = () => {
+    const pr = speakProgress();
+    if (n !== saySeq || !pr || pr.text !== String(text)) { toks.forEach((t) => t.classList.remove("speaking")); return; }
+    let acc = 0, k = 0; const at = pr.at * total;
+    while (k < toks.length - 1 && acc + wts[k] <= at) acc += wts[k++];
+    if (k !== on) { if (on >= 0 && toks[on]) toks[on].classList.remove("speaking"); toks[k].classList.add("speaking"); on = k; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 function stopAudio() { stopSpeech(); }
 // A Listen button turns into Stop while its audio plays; pressing it again stops the audio.
 // Any other audio that starts (another Listen, Play story, reading) also puts it back to Listen.
@@ -118,6 +145,7 @@ function startRec(o) {
     rec.timers.quiet = setTimeout(() => stopWhenQuiet("quiet"), 10000 * pauseFactor()); // nothing said at all
     rec.timers.max = setTimeout(() => stopRec("auto", "max time for this sentence"), (10000 + o.target.length * 1200) * pauseFactor());
   }
+  setBuddy("listen");
   diag("app start take", o.key, o.target ? o.target.join(" ") : "", { pause: getSetting("pause", "long"), expect: getSetting("expectWords", true), handsFree: prefs.handsFree, listenFirst: prefs.listenFirst });
   dict.start({ language: "en", phrases: o.phrases }).catch((e) => finishRec(e && e.code));
   return true;
@@ -128,6 +156,7 @@ function stopRec(how, why) {
   diag("app stop take", how, why || "", "heard so far:", heardSoFar());
   // While Apple sends its final text (up to a few seconds) the button says so instead of "Stop".
   if (how !== "cancel") {
+    setBuddy("think");
     if (rec.onRecState) rec.onRecState("closing");
     else { rec.btn.textContent = "Checking…"; rec.btn.classList.add("closing"); }
   }
@@ -204,6 +233,7 @@ function finishRec(reason) {
   if (r.onRecState) r.onRecState("idle");
   else { r.btn.innerHTML = r.label; r.btn.classList.remove("rec", "closing"); }
   if (r.live) { r.live.textContent = ""; r.live.classList.remove("listening"); }
+  setBuddy("idle");
   if (r.how === "cancel") return;
   const text = (r.buf + " " + r.interim).trim();
   if (!text) {
@@ -212,6 +242,7 @@ function finishRec(reason) {
     else if (reason === "network") status("Speech recognition in Chrome needs an internet connection.");
     else if (reason === "unavailable") status("Speech recognition is not available right now.");
     else if (r.live) r.live.textContent = "Nothing was heard. Try again a little closer to the microphone.";
+    if (r.target && !reason) reactBuddy("tilt", "I didn't hear you. Try again a little closer to the mic.");
     if (r.onEmpty) r.onEmpty();
     return;
   }
@@ -266,7 +297,8 @@ function scenesOf(L) {
 function sceneFigure(s) {
   const f = el("figure", "scene"), img = el("img");
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.svg);
-  img.alt = s.caption; img.decoding = "async"; f.appendChild(img);
+  img.alt = s.caption; img.decoding = "async";
+  const frame = el("div", "frame"); frame.appendChild(img); f.appendChild(frame);
   if (s.caption || s.captionEs) {
     const cap = el("figcaption", "small", s.caption);
     if (s.captionEs) cap.appendChild(es("span", "scene-es", s.captionEs));
@@ -281,17 +313,18 @@ function renderLesson() {
   $("lesson-title").textContent = lesson.title || "Today's story";
   $("lesson-kicker").textContent = (lessonIsToday ? "Today's story" : (lesson.source === "bundled" ? "Starter story" : "Latest story, " + lesson.date)) + (lesson.level ? " · " + lesson.level : "");
   const box = $("sentences"); box.textContent = "";
+  box.classList.remove("enter"); void box.offsetWidth; box.classList.add("enter");
   const vs = vocabSet(), scenes = scenesOf(lesson);
   // The picture of the first sentence is the story's cover; the others sit above their sentence.
   const cover = $("story-cover"); cover.textContent = ""; cover.hidden = !scenes[0];
   if (scenes[0]) cover.appendChild(sceneFigure(scenes[0]));
   (lesson.sentences || []).forEach((text, idx) => {
-    const li = el("li", "sent"); li.dataset.idx = idx;
+    const li = el("li", "sent"); li.dataset.idx = idx; li.style.setProperty("--i", Math.min(idx, 8));
     if (idx && scenes[idx]) li.appendChild(sceneFigure(scenes[idx]));
     const p = el("p", "sent-text");
     String(text).split(/\s+/).forEach((raw, k) => {
       if (k) p.appendChild(document.createTextNode(" "));
-      const sp = el("span", "tok", raw); sp.dataset.n = words(raw).join(" ");
+      const sp = el("span", "tok", raw); sp.dataset.n = words(raw).join(" "); sp.style.setProperty("--k", k);
       if (words(raw).some((w) => vs[w])) sp.classList.add("vocab");
       p.appendChild(sp);
     });
@@ -481,8 +514,10 @@ function gradeSentence(idx, heardText, okIdx) {
   const wasDone = !$("story-done").hidden;
   saveSession(); touched.forEach(saveWord);
   renderFix(); renderHard(); updateAcc(); renderProgress();
-  // Finishing the story: bring the summary into view above the reading bar.
-  if (!wasDone && !$("story-done").hidden) setTimeout(() => ensureVisible($("story-done")), 350);
+  li.classList.remove("just-graded"); void li.offsetWidth; li.classList.add("just-graded");
+  // Finishing the story: bring the summary into view above the reading bar, and celebrate.
+  if (!wasDone && !$("story-done").hidden) { setTimeout(() => ensureVisible($("story-done")), 350); celebrate(); }
+  else cheerSentence(percent(g.hit, g.total), g.missed.length);
 }
 // One switch for every Spanish line in the app: translations, explanations, captions and help.
 // It lives in the reading bar (Español) and in Settings; both show the same state.
@@ -538,6 +573,77 @@ function updateAcc() {
   if (a == null) { c.textContent = "Not read yet"; c.className = "chip"; return; }
   c.textContent = a + "% understood · " + n + "/" + (lesson.sentences || []).length + " sentences";
   c.className = "chip " + (a >= 90 ? "good" : a >= 70 ? "mark" : "miss");
+}
+// Ravncito's reaction to one sentence.
+const PRAISE = ["Great!", "Very clear!", "Nice reading!", "Well said!", "Excellent!"];
+function cheerSentence(pct, missed) {
+  if (pct >= 100) reactBuddy("happy", "Perfect!", 2200);
+  else if (pct >= 90) reactBuddy("happy", PRAISE[Math.floor(Math.random() * PRAISE.length)], 2200);
+  else if (pct >= 70) reactBuddy("nod", missed ? "Good! Tap a red word to hear it." : "Good!", 3000);
+  else reactBuddy("tilt", "Almost. Tap the red words, then Read again.", 3600);
+}
+// The whole story read: Ravncito cheers, the score counts up and confetti falls over the summary.
+function celebrate() {
+  const acc = accuracy(session);
+  setBuddy("cheer");
+  sayBuddy(acc >= 90 ? "You did it! " + acc + "% understood." : "Story complete! " + acc + "% understood.", 4500);
+  setTimeout(() => { if (buddyState() === "cheer") setBuddy("idle"); }, 4200);
+  const box = $("story-done");
+  box.classList.remove("celebrate"); void box.offsetWidth; box.classList.add("celebrate");
+  countUp($("done-score"), acc);
+  confettiOver(box);
+}
+function countUp(elm, to) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const t0 = performance.now(), dur = 900;
+  const tick = (now) => {
+    const k = Math.min(1, (now - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+    elm.textContent = v + "%"; elm.style.setProperty("--p", v);
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function confettiOver(box) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const old = box.querySelector("canvas.confetti"); if (old) old.remove();
+  const cv = el("canvas", "confetti"); cv.setAttribute("aria-hidden", "true"); box.appendChild(cv);
+  const w = box.clientWidth, h = box.clientHeight + 110, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
+  const c = cv.getContext("2d"); if (!c) return; c.scale(dpr, dpr);
+  const colors = ["#f8e3a0", "#fbdb87", "#ffffff", "#7fd6a8"];
+  const bits = Array.from({ length: 70 }, () => ({ x: w * (0.15 + Math.random() * 0.7), y: 110 + (h - 110) * 0.5, vx: (Math.random() - 0.5) * 340, vy: -260 - Math.random() * 320, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 5 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)] }));
+  const t0 = performance.now(); let last = t0;
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000), age = (now - t0) / 1000; last = now;
+    c.clearRect(0, 0, w, h);
+    c.globalAlpha = Math.max(0, 1 - Math.max(0, age - 1.6) / 0.8);
+    bits.forEach((b) => {
+      b.vy += 620 * dt; b.vx *= 0.99; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt;
+      c.save(); c.translate(b.x, b.y); c.rotate(b.r); c.fillStyle = b.c; c.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); c.restore();
+    });
+    if (age < 2.4) requestAnimationFrame(tick); else cv.remove();
+  };
+  requestAnimationFrame(tick);
+}
+// Tapping Ravncito: a hop and a tip about the reader.
+const TIPS = [
+  "Tap any word in the sentence to hear it.",
+  "Listen first plays each sentence before you read it.",
+  "Slow voice plays the model at three-quarter speed.",
+  "Hands-free moves to the next sentence by itself.",
+  "Words in purple are new. You will review them later.",
+  "Read again any sentence to improve its score.",
+];
+let tipAt = 0;
+function buddyTip() {
+  let tip = TIPS[tipAt++ % TIPS.length];
+  if (tipAt === 1 && HAS_KEYS) tip = "Press Space to start and stop reading.";
+  reactBuddy(Math.random() < 0.5 ? "hop" : "eureka", tip, 4200);
+}
+function greet() {
+  const n = count(), read = Object.keys(session.reads).length;
+  if (!n || read >= n || !$("view-today").classList.contains("on")) return;
+  reactBuddy("wave", read ? "Welcome back! Let's keep reading." : "Hi, I'm Ravncito! Press Read and read the first sentence aloud.", 5200);
 }
 // Shown under the story once every sentence has a result.
 function renderDone() {
@@ -716,7 +822,7 @@ function renderDrills() {
     const opts = el("div", "row"), note = el("div", "small hint");
     (d.options || []).forEach((o) => {
       const b = el("button", "opt", o);
-      b.onclick = () => { session.drills[i] = o; saveSession(); paint(); updateDrillChip(); };
+      b.onclick = () => { session.drills[i] = o; saveSession(); paint(); updateDrillChip(); Array.from(opts.children).forEach((x) => { if (x === b || x.classList.contains("right")) x.classList.add("just"); }); };
       opts.appendChild(b);
     });
     function paint() {
@@ -819,7 +925,7 @@ function makeLesson() {
     '"sentences": array of 9 to 11 sentences forming one story (12 to 22 words each);\n' +
     '"sentencesEs": array with a natural Latin American Spanish translation of each sentence, same order;\n' +
     '"vocab": array of 7 objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation),"icon" (one emoji that pictures the word)};\n' +
-    '"scenes": array of 3 illustrations of key moments, each {"at" (index of the sentence it illustrates, starting at 0; use 0 for the first one),"svg" (one complete <svg> element with xmlns and viewBox="0 0 320 180": a simple flat illustration with its own full background, solid colors and basic shapes, no text, no external images, no scripts, under 3000 characters),"caption" (short English caption),"captionEs" (its Spanish translation)};\n' +
+    '"scenes": array of 3 illustrations of key moments, each {"at" (index of the sentence it illustrates, starting at 0; use 0 for the first one),"svg" (one complete <svg> element with xmlns and viewBox="0 0 320 180": a simple flat illustration with its own full background, solid colors and basic shapes, no text, no external images, no scripts, no CSS; bring it to life with one to three gentle looping SMIL animations (<animate> or <animateTransform> with repeatCount="indefinite", 2 to 8 s each), such as a drifting cloud, a blinking light, a turning clock hand or steam rising; under 3500 characters),"caption" (short English caption),"captionEs" (its Spanish translation)};\n' +
     '"focus": {"title" (one pronunciation point present in the story),"tip" (2 sentences in Spanish),"items": array of 5 to 7 {"text" (word or minimal pair from the story),"note" (IPA and a 3 to 6 word cue)}};\n' +
     '"drills": array of 4 {"prompt" (sentence with ____ for one vocab word),"options" (4 strings),"answer" (one of the options),"why" (one short sentence),"whyEs" (one or two sentences IN SPANISH explaining the answer and why the other options do not fit)};\n' +
     '"speak": one open question related to the story;\n' +
@@ -849,6 +955,7 @@ function renderSettings() {
   $("set-auto").checked = getSetting("autoLesson", true);
   $("set-pause").value = getSetting("pause", "long");
   $("set-expect").checked = getSetting("expectWords", true);
+  $("set-buddy").checked = getSetting("buddy", true);
   const chip = $("ai-chip"); chip.textContent = sample ? "Connected" : "No API key"; chip.className = "chip " + (sample ? "good" : "mark");
   const info = $("dev-info"); info.textContent = "";
   const platformName = { web: "Web browser", ios: "Mac app" }[PLATFORM] || PLATFORM;
@@ -862,6 +969,7 @@ function renderSettings() {
 function wireSettings() {
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
+  $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
   $("log-copy").onclick = async () => {
     const box = $("log-text"), msg = $("log-msg");
     const text = micLog();
@@ -967,6 +1075,8 @@ async function init() {
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
   wireStatus(); wireReader(); wireSpeak(); wireSettings();
+  mountBuddy($("buddy")); showBuddy(getSetting("buddy", true));
+  $("buddy-btn").onclick = buddyTip;
   refreshAI();
   try { dict = await createDictation(); } catch (e) { dict = null; }
   if (dict) wireDictation();
@@ -974,6 +1084,7 @@ async function init() {
   loadFromStore();
   route();
   showFirstSentence();
+  setTimeout(greet, 700);
   if (!dict && $("status").hidden) status(micHelp() + " Listening and exercises work here.", { key: "nomic" });
 
   if (PLATFORM === "web" && "serviceWorker" in navigator && import.meta.env.PROD) {

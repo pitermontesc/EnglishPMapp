@@ -520,3 +520,67 @@ table.no-sound th:nth-child(2), table.no-sound td:nth-child(2) { display: none; 
   .trouble summary { padding: 11px 0; }
   .hint a, .ai-need a { display: inline-block; padding: 12px 0; margin: -12px 0; }
 }
+
+/* ================= Ravncito and lesson animations, Dec 2026 ================= */
+/* Ravncito perches on the top edge of the reading bar, at its right end. */
+.buddy { position: absolute; right: 4px; bottom: calc(100% - 13px); width: 136px; height: 156px; pointer-events: none; z-index: 1; }
+.buddy[hidden] { display: none; }
+.buddy canvas { position: absolute; inset: 0; width: 136px; height: 156px; }
+button.buddy-btn { position: absolute; left: 30px; top: 54px; width: 84px; height: 94px; min-height: 0; padding: 0; border: 0; border-radius: 40%;
+  background: transparent; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.buddy-btn:hover:not(:disabled) { background: transparent; }
+button.buddy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.buddy-say { position: absolute; right: 110px; bottom: 84px; width: max-content; max-width: min(250px, calc(100vw - 150px)); margin: 0; padding: 8px 12px;
+  border-radius: 14px; background: #1c1c1c; border: 1px solid rgba(248, 227, 160, .38); color: var(--head); font-size: 14px; line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transform-origin: 100% 100%; }
+.buddy-say::after { content: ""; position: absolute; right: -7px; bottom: 12px; width: 12px; height: 12px; background: #1c1c1c;
+  border-right: 1px solid rgba(248, 227, 160, .38); border-bottom: 1px solid rgba(248, 227, 160, .38); transform: rotate(-45deg); }
+.buddy-say.on { opacity: 1; visibility: visible; }
+@media (max-width: 640px) {
+  .buddy { width: 104px; height: 120px; bottom: calc(100% - 11px); right: 0; }
+  .buddy canvas { width: 104px; height: 120px; }
+  button.buddy-btn, .buddy button.buddy-btn { left: 22px; top: 42px; width: 68px; height: 72px; min-height: 0; }
+  .buddy-say { right: 84px; bottom: 60px; font-size: 13.5px; }
+}
+
+/* The word the voice is on (Listen, Play story, Listen first) */
+.tok.speaking { background: rgba(248, 227, 160, .2); box-shadow: inset 0 -2px 0 var(--gold); color: var(--head); }
+
+/* Illustrations sit in a frame, so they can drift slowly without spilling out */
+.scene .frame { overflow: hidden; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--line); }
+.scene .frame img { border: 0; border-radius: 0; }
+.cover .scene .frame { border: 0; border-radius: var(--radius) var(--radius) 0 0;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.cover .scene .frame img { -webkit-mask-image: none; mask-image: none; border-radius: 0; }
+
+.story-done { position: relative; }
+canvas.confetti { position: absolute; left: 0; top: -110px; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A new story: sentences rise in one after another */
+  #sentences.enter .sent { animation: sent-in .55s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+  @keyframes sent-in { from { opacity: 0; transform: translateY(12px); } }
+  /* A sentence just graded: a gold wave runs over its words, then the score pops in */
+  .sent.just-graded .tok { animation: tok-wave .6s ease-out; animation-delay: calc(var(--k, 0) * 40ms); }
+  @keyframes tok-wave { 35% { background-color: rgba(248, 227, 160, .34); color: var(--head); } }
+  .sent.just-graded .score { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) .25s backwards; }
+  @keyframes pop { from { opacity: 0; transform: scale(.4); } }
+  .tok.speaking { transition: background-color .1s ease, box-shadow .1s ease, color .1s ease; }
+  /* The picture of the sentence you are on drifts slowly, like a camera move */
+  .sent.active .scene img, .cover .scene img { animation: drift 16s ease-in-out infinite alternate; transform-origin: 60% 55%; }
+  @keyframes drift { from { transform: scale(1); } to { transform: scale(1.09) translate(-1.5%, -1%); } }
+  /* Story complete */
+  .story-done.celebrate { animation: done-in .6s cubic-bezier(.2, .9, .3, 1.25); }
+  @keyframes done-in { from { opacity: .3; transform: scale(.95) translateY(8px); } }
+  /* Exercises: a right answer bounces, a wrong one shakes */
+  button.opt.right.just { animation: bounce .5s cubic-bezier(.3, 1.6, .5, 1); }
+  button.opt.wrong.just { animation: shake .42s ease-in-out; }
+  @keyframes bounce { 40% { transform: scale(1.07); } }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  /* Changing tabs */
+  section.view.on { animation: view-in .28s ease-out; }
+  @keyframes view-in { from { opacity: 0; } }
+  /* Ravncito's speech bubble pops from his beak */
+  .buddy-say.on { animation: say-in .32s cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes say-in { from { opacity: 0; transform: scale(.7) translateY(6px); } }
+}

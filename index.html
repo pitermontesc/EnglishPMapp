@@ -69,6 +69,11 @@
       </div>
 
       <div class="reader" id="reader" role="toolbar" aria-label="Reading controls">
+        <div class="buddy" id="buddy">
+          <p class="buddy-say" role="status"></p>
+          <canvas aria-hidden="true"></canvas>
+          <button class="buddy-btn" id="buddy-btn" aria-label="Ravncito, your reading buddy. Tap for a tip."></button>
+        </div>
         <div class="reader-progress">
           <span id="reader-pos">Sentence 1 of 1</span>
           <div class="track" aria-hidden="true"><div class="fill" id="reader-fill"></div></div>
@@ -184,6 +189,8 @@
       <p class="hint">If the microphone still cuts you off, keep Long and press Stop yourself when you finish.</p>
       <label class="check"><input type="checkbox" id="set-expect"> <span>Tell the recognizer which words to expect (Mac app)</span></label>
       <p class="hint">On: words said softly, like the last one in a sentence, are recognized more easily. Off: stricter, so small pronunciation slips show up in red.</p>
+      <label class="check"><input type="checkbox" id="set-buddy"> <span>Show Ravncito, the reading buddy</span></label>
+      <p class="hint">Ravn's raven sits on the reading bar: he listens while you read, reads along with the voice and cheers your results. Tap him for a tip.</p>
       <label class="check"><input type="checkbox" id="set-es"> <span>Show Spanish translations</span></label>
       <p class="hint">Off: the story, vocabulary, exercises and Speak freely are shown in English only; pronunciation tips stay in Spanish. You can also switch it with Español in the reading bar.</p>
     </div>

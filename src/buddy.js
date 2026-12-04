@@ -1,0 +1,148 @@
+// Ravncito, the reading buddy: Ravn's mascot perched on the reading bar.
+// He mirrors what the app is doing (listening, talking, checking) and reacts to results.
+// The puppet and its motions come from ./ravncito (see its README); this file only maps app
+// events to them and draws him in a small canvas.
+import { track, drawRavncito } from "./ravncito/anim.js";
+import { ANIMATIONS } from "./ravncito/anim.js";
+import { headTop, sparks, zzz, thinkDots, featherBurst } from "./ravncito/stage.js";
+import legLUrl from "./ravncito/legL.png";
+import legRUrl from "./ravncito/legR.png";
+
+const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Persistent states and the motion each one plays.
+const BASE = { idle: "idle", listen: "inspect", talk: "talk", think: "think", sleep: "sleep", cheer: "cheer" };
+// One-shot reactions.
+const REACT = { wave: "wave", happy: "jump_happy", nod: "nod", tilt: "tilt", shake: "shake", eureka: "eureka", hop: "hop", surprised: "surprised" };
+const SLEEP_AFTER = 60000; // ms without any input before he dozes off
+
+let root = null, cv = null, ctx = null, bubble = null, legs = null;
+let t0 = 0, beats = [], base = "idle", baseOpts,  reactUntil = 0, fx = [], raf = 0, lastFrame = 0;
+let enabled = true, inView = true, lastInput = Date.now(), sayTimer = 0, sleepTimer = 0;
+let geo = { w: 120, h: 136, x: 64, y: 128, scale: 0.3 };
+
+const now = () => (performance.now() - t0) / 1000;
+const durOf = (anim) => (ANIMATIONS[anim] && ANIMATIONS[anim].dur) || 1;
+
+export function mountBuddy(el) {
+  root = el; cv = el.querySelector("canvas"); bubble = el.querySelector(".buddy-say");
+  if (!cv || !cv.getContext) return;
+  ctx = cv.getContext("2d");
+  t0 = performance.now();
+  legs = { legL: new Image(), legR: new Image() };
+  legs.legL.onload = legs.legR.onload = () => draw();
+  legs.legL.src = legLUrl; legs.legR.src = legRUrl;
+  beats = [{ at: 0, anim: "idle", extra: { flip: -1 } }];
+  size();
+  addEventListener("resize", size);
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; kick(); }).observe(root);
+  document.addEventListener("visibilitychange", kick);
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach((ev) => addEventListener(ev, wake, { passive: true, capture: true }));
+  sleepTimer = setInterval(maybeSleep, 5000);
+  root.dataset.state = "idle";
+  kick();
+}
+
+function size() {
+  if (!cv) return;
+  const small = matchMedia("(max-width: 640px)").matches;
+  geo = small ? { w: 104, h: 120, x: 56, y: 113, scale: 0.25 } : { w: 136, h: 156, x: 72, y: 147, scale: 0.34 };
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(geo.w * dpr); cv.height = Math.round(geo.h * dpr);
+  cv.style.width = geo.w + "px"; cv.style.height = geo.h + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+// Keep at most the beat before the current one (for the crossfade) and drop scheduled ones.
+function push(anim, opts, at = now()) {
+  beats = beats.filter((b) => b.at <= at);
+  if (beats.length > 2) beats = beats.slice(-2);
+  beats.push({ at, anim, opts, extra: { flip: -1 } });
+}
+
+export function setBuddy(state, opts) {
+  if (!root || !BASE[state]) return;
+  if (state === base && state !== "talk") return;
+  base = state; baseOpts = opts; root.dataset.state = state;
+  const t = now();
+  if (t < reactUntil) { // a reaction is playing: change what he returns to afterwards
+    beats = beats.filter((b) => b.at <= t);
+    push(BASE[state], opts, reactUntil);
+  } else push(BASE[state], opts);
+  if (state === "sleep") fx.push({ kind: "zzz", at: t });
+  kick();
+}
+
+export function reactBuddy(kind, text, ms) {
+  if (!root) return;
+  const anim = REACT[kind]; if (!anim) return;
+  const t = now(), d = durOf(anim) + 0.25;
+  push(anim);
+  push(BASE[base] || "idle", baseOpts, t + d);
+  reactUntil = t + d;
+  root.dataset.mood = kind;
+  if (kind === "happy" || kind === "eureka") fx.push({ kind: "sparks", at: t + 0.35 });
+  if (kind === "happy") fx.push({ kind: "feathers", at: t + 0.7 });
+  if (text) sayBuddy(text, ms);
+  kick();
+}
+
+export function sayBuddy(text, ms = 3800) {
+  if (!bubble) return;
+  clearTimeout(sayTimer);
+  bubble.textContent = text;
+  bubble.classList.remove("on"); void bubble.offsetWidth; // restart the pop-in
+  bubble.classList.add("on");
+  sayTimer = setTimeout(() => bubble.classList.remove("on"), ms);
+}
+export function buddyState() { return base; }
+export function hushBuddy() { if (bubble) { clearTimeout(sayTimer); bubble.classList.remove("on"); } }
+
+export function showBuddy(on) {
+  enabled = !!on;
+  if (root) root.hidden = !enabled;
+  kick();
+}
+
+function wake() {
+  lastInput = Date.now();
+  if (base === "sleep") setBuddy("idle");
+}
+function maybeSleep() {
+  if (base !== "idle" || !enabled || document.hidden) return;
+  if (Date.now() - lastInput > SLEEP_AFTER) setBuddy("sleep");
+}
+
+// ---------- drawing ----------
+function running() { return enabled && inView && !document.hidden && !REDUCED; }
+function kick() {
+  if (!ctx) return;
+  if (running()) { if (!raf) raf = requestAnimationFrame(frame); }
+  else draw(REDUCED ? now() + 5 : undefined);
+}
+function frame(ts) {
+  raf = 0;
+  if (!running()) return;
+  if (ts - lastFrame > 30) { lastFrame = ts; draw(); } // about 30 frames a second is plenty
+  raf = requestAnimationFrame(frame);
+}
+
+function draw(at) {
+  if (!ctx || !legs || !beats.length) return;
+  const t = at == null ? now() : at;
+  const { w, h, x, y, scale } = geo;
+  ctx.clearRect(0, 0, w, h);
+  const p = track(beats, t);
+  p.y = (p.y || 0) * 0.45; // small hops: he lives on a narrow ledge
+  p.x = (p.x || 0) * 0.5;
+  drawRavncito(ctx, legs, x, y, scale, p, { rim: { blur: 14, color: "rgba(248, 227, 160, 0.45)" } });
+  const head = headTop(x, y, scale, p);
+  fx = fx.filter((f) => t - f.at < 2.5 || (f.kind === "zzz" && base === "sleep"));
+  for (const f of fx) {
+    const u = t - f.at;
+    if (f.kind === "sparks") sparks(ctx, [head[0], head[1] + 6], u, { scale: scale * 0.9, life: 0.6 });
+    else if (f.kind === "feathers") featherBurst(ctx, [x, y - 10], u, { scale: scale * 0.8, count: 5, life: 1.4 });
+    else if (f.kind === "zzz") zzz(ctx, [head[0] - 16, head[1] + 4], u, { scale: scale * 0.9, font: "Inter, sans-serif" });
+  }
+  if (base === "think") thinkDots(ctx, [head[0] - 28, head[1] + 2], t, { scale: scale * 0.8 });
+}

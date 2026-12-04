@@ -59,6 +59,7 @@ function playClip(k, rate, finish, fallback) {
     a.preservesPitch = true; a.playbackRate = rate;
     player = a;
     a.onended = () => finish("end");
+    a.onplaying = () => { if (current && current.finish === finish) { current.clip = a; current.started = performance.now(); } };
     a.onerror = () => { if (player === a) { player = null; fallback(); } };
     a.play().catch(() => { if (player === a) { player = null; fallback(); } });
   }, () => { if (current && current.finish === finish) fallback(); });
@@ -75,7 +76,7 @@ export function speak(text, rate = 1) {
       resolve(how);
     };
     finish.safety = (t) => { safety = t; };
-    current = { finish };
+    current = { finish, text: String(text), started: 0, est: 400 + (String(text).length * 62) / rate, clip: null, boundary: null };
     const k = clipKey(text);
     if (k) { playClip(k, rate, finish, () => system(text, rate, finish)); return; }
     system(text, rate, finish);
@@ -83,6 +84,7 @@ export function speak(text, rate = 1) {
 }
 
 function system(text, rate, finish) {
+  if (current && current.finish === finish) current.started = performance.now();
   if (NATIVE) {
     TextToSpeech.speak({ text: String(text), lang: "en-US", rate, category: "playback" })
       .then(() => finish("end"), () => finish("error"));
@@ -90,8 +92,11 @@ function system(text, rate, finish) {
   }
   if (!("speechSynthesis" in window)) { finish("unavailable"); return; }
   const parts = chunks(text).map((p) => p.trim()).filter(Boolean);
+  let from = 0;
   parts.forEach((part, i) => {
-    const u = new SpeechSynthesisUtterance(part);
+    const u = new SpeechSynthesisUtterance(part), at = String(text).indexOf(part, from);
+    from = at < 0 ? from : at + part.length;
+    u.onboundary = (e) => { if (e.name === "word" && current && current.finish === finish && at >= 0) current.boundary = (at + e.charIndex) / String(text).length; };
     u.lang = "en-US"; u.rate = rate;
     if (webVoice) u.voice = webVoice;
     if (i === parts.length - 1) u.onend = () => finish("end");
@@ -100,6 +105,16 @@ function system(text, rate, finish) {
   });
   // Chrome sometimes never fires onend; never wait longer than a slow reading would take.
   finish.safety(setTimeout(() => finish("end"), 2500 + (String(text).length * 110) / rate));
+}
+
+// How far the voice is through the text being spoken, 0 to 1 (null when nothing plays), so
+// the app can follow along word by word. Exact for recorded clips; for system voices it uses
+// the word boundaries the browser reports, or an estimate from the time spoken.
+export function speakProgress() {
+  const c = current; if (!c || !c.started) return c ? { text: c.text, at: 0 } : null;
+  if (c.clip) { const d = c.clip.duration; return { text: c.text, at: d && isFinite(d) ? Math.min(1, c.clip.currentTime / d) : 0 }; }
+  if (c.boundary != null) return { text: c.text, at: c.boundary };
+  return { text: c.text, at: Math.min(0.98, (performance.now() - c.started) / c.est) };
 }
 
 export function stop() {
