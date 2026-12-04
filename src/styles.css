@@ -268,7 +268,7 @@ button.mic svg circle { fill: currentColor; }
 
 /* Jumping to a section from the plan lands below the sticky top bar */
 section.view > .card { scroll-margin-top: 130px; }
-section.view > .card:focus { outline: none; }
+section.view > .card:focus, .today-side > .card:focus { outline: none; }
 
 /* Settings: troubleshooting tucked away */
 details.trouble { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -492,7 +492,7 @@ nav.tabs a { color: #b4b4b4; }
 .es { color: var(--muted); }
 
 /* Jumps from the plan and to a sentence land below the bar (124px on a desktop, 154px on a phone). */
-section.view > .card { scroll-margin-top: 176px; }
+section.view > .card, .today-side > .card { scroll-margin-top: 176px; }
 .sent { scroll-margin-top: 176px; }
 
 /* Spanish switched off (Español in the reading bar, or Settings): every Spanish line is hidden. */
@@ -583,4 +583,29 @@ canvas.confetti { position: absolute; left: 0; top: -110px; pointer-events: none
   /* Ravncito's speech bubble pops from his beak */
   .buddy-say.on { animation: say-in .32s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes say-in { from { opacity: 0; transform: scale(.7) translateY(6px); } }
+}
+
+/* ================= Full width on large screens, Dec 2026 ================= */
+/* The page uses the whole window; on wide screens the views lay out in columns. */
+.wrap { max-width: none; padding-left: max(calc(16px + env(safe-area-inset-left)), 3.5vw); padding-right: max(calc(16px + env(safe-area-inset-right)), 3.5vw); }
+.today-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.sent-text { font-size: clamp(20px, 0.55vw + 15px, 27px); max-width: 72ch; }
+/* The cover never pushes the story below the reading bar on a short window */
+.cover .scene img { max-height: clamp(150px, 30vh, 340px); }
+@media (min-width: 1280px) {
+  /* Today: the story on the left, the rest of the day's practice beside it */
+  section.view#view-today.on { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr); align-items: start; gap: 24px; }
+  #view-today > .plan { grid-column: 1 / -1; }
+  #view-today > #story-card { grid-column: 1; }
+  #view-today > .today-side { grid-column: 2; }
+  .sent .scene { max-width: 560px; }
+}
+@media (min-width: 1100px) {
+  /* Review, Progress and Settings: cards side by side */
+  section.view#view-review.on, section.view#view-settings.on { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+  section.view#view-progress.on { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+  #view-progress > .stats { grid-column: 1 / -1; }
+}
+@media (min-width: 1800px) {
+  section.view#view-today.on { grid-template-columns: minmax(0, 1.9fr) minmax(420px, 1fr); }
 }

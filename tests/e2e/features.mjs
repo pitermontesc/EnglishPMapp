@@ -360,10 +360,11 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("tapping him gives a tip", /hop|eureka/.test(tip.mood) && tip.say.length > 10, JSON.stringify(tip));
     await page.goto(base + "#settings"); await page.waitForSelector("#set-buddy");
     check("Settings can hide him (on by default)", await page.$eval("#set-buddy", (c) => c.checked));
-    await page.click("#set-buddy");
+    const centerBuddy = () => page.$eval("#set-buddy", (c) => c.scrollIntoView({ block: "center" })); // not under the sticky top bar
+    await centerBuddy(); await page.click("#set-buddy");
     await page.reload({ waitUntil: "networkidle0" }); await page.goto(base + "#today"); await page.waitForSelector(".sent");
     check("hidden, he stays hidden after reopening", (await bud()).hidden && !(await visible("#buddy-btn")));
-    await page.goto(base + "#settings"); await page.click("#set-buddy"); await page.goto(base + "#today"); await pause(150);
+    await page.goto(base + "#settings"); await page.waitForSelector("#set-buddy"); await centerBuddy(); await page.click("#set-buddy"); await page.goto(base + "#today"); await pause(150);
     check("and comes back when switched on", !(await bud()).hidden);
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent"); await pause(300);
