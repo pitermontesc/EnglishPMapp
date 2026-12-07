@@ -14,7 +14,8 @@ import { Capacitor } from "@capacitor/core";
 import { openStore, store, getSetting, setSettings } from "./platform/storage.js";
 import { createDictation, diag, micLog } from "./platform/speech.js";
 import { speak, stop as stopSpeech, ttsAvailable, preload, speakProgress } from "./platform/tts.js";
-import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState } from "./buddy.js";
+import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy } from "./buddy.js";
+import { xmasOn, applySeason, isXmas, seasonGreeting, XMAS_COLORS } from "./season.js";
 import { tappedWord } from "./core/audiokey.js";
 import { ICONS } from "./ui-icons.js";
 import { createAI, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
@@ -612,7 +613,7 @@ function confettiOver(box) {
   const w = box.clientWidth, h = box.clientHeight + 110, dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
   const c = cv.getContext("2d"); if (!c) return; c.scale(dpr, dpr);
-  const colors = ["#f8e3a0", "#fbdb87", "#ffffff", "#7fd6a8"];
+  const colors = isXmas() ? XMAS_COLORS : ["#f8e3a0", "#fbdb87", "#ffffff", "#7fd6a8"];
   const bits = Array.from({ length: 70 }, () => ({ x: w * (0.15 + Math.random() * 0.7), y: 110 + (h - 110) * 0.5, vx: (Math.random() - 0.5) * 340, vy: -260 - Math.random() * 320, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 5 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)] }));
   const t0 = performance.now(); let last = t0;
   const tick = (now) => {
@@ -645,7 +646,8 @@ function buddyTip() {
 function greet() {
   const n = count(), read = Object.keys(session.reads).length;
   if (!n || read >= n || !$("view-today").classList.contains("on")) return;
-  reactBuddy("wave", read ? "Welcome back! Let's keep reading." : "Hi, I'm Ravncito! Press Read and read the first sentence aloud.", 5200);
+  const hi = isXmas() ? seasonGreeting() + " " : "";
+  reactBuddy("wave", hi + (read ? "Welcome back! Let's keep reading." : (hi ? "I'm Ravncito. " : "Hi, I'm Ravncito! ") + "Press Read and read the first sentence aloud."), 5200);
 }
 // Shown under the story once every sentence has a result.
 function renderDone() {
@@ -921,7 +923,7 @@ function makeLesson() {
   const hard = hardList().slice(0, 8).map((t) => t.word).join(", ") || "none yet";
   const recent = store.all("lessons").sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 7).map((l) => l.title).filter(Boolean).join("; ") || "none";
   const prompt = "Create today's English lesson for a Spanish-speaking senior QA engineer practising reading aloud. Level: natural C1 prose with exactly 7 C2-level words. " +
-    "Topic: alternate between everyday life and software/QA work; avoid these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling.\n" +
+    "Topic: alternate between everyday life and software/QA work" + (isXmas() ? " (it is the holiday season: a winter or end-of-year setting is welcome, such as lights, gifts, a family dinner or a year-end release; no religious content)" : "") + "; avoid these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling.\n" +
     "Reply with only a JSON object with these fields:\n" +
     '"title": string; "level": "C1 + C2 words"; "topic": string;\n' +
     '"sentences": array of 9 to 11 sentences forming one story (12 to 22 words each);\n' +
@@ -958,6 +960,7 @@ function renderSettings() {
   $("set-pause").value = getSetting("pause", "long");
   $("set-expect").checked = getSetting("expectWords", true);
   $("set-buddy").checked = getSetting("buddy", true);
+  $("set-season").value = getSetting("season", "auto");
   const chip = $("ai-chip"); chip.textContent = sample ? "Connected" : "No API key"; chip.className = "chip " + (sample ? "good" : "mark");
   const info = $("dev-info"); info.textContent = "";
   const platformName = { web: "Web browser", ios: "Mac app" }[PLATFORM] || PLATFORM;
@@ -972,6 +975,7 @@ function wireSettings() {
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
   $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
+  $("set-season").onchange = () => { setSettings({ season: $("set-season").value }); applySeason(xmasOn($("set-season").value)); redrawBuddy(); };
   $("log-copy").onclick = async () => {
     const box = $("log-text"), msg = $("log-msg");
     const text = micLog();
@@ -1168,6 +1172,7 @@ async function init() {
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
   wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync();
+  applySeason(xmasOn(getSetting("season", "auto")));
   mountBuddy($("buddy")); showBuddy(getSetting("buddy", true));
   $("buddy-btn").onclick = buddyTip;
   refreshAI();

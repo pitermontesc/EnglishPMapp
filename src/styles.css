@@ -609,3 +609,40 @@ canvas.confetti { position: absolute; left: 0; top: -110px; pointer-events: none
 @media (min-width: 1800px) {
   section.view#view-today.on { grid-template-columns: minmax(0, 1.9fr) minmax(420px, 1fr); }
 }
+
+/* ================= Christmas (html[data-xmas], see season.js) ================= */
+[data-xmas] body {
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1px 1px at 78% 9%, rgba(255, 255, 255, .45), transparent 60%),
+    radial-gradient(1px 1px at 44% 63%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1.2px 1.2px at 91% 47%, rgba(255, 255, 255, .4), transparent 60%),
+    radial-gradient(1px 1px at 27% 86%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1px 1px at 63% 31%, rgba(255, 255, 255, .3), transparent 60%),
+    radial-gradient(55% 42% at 18% -8%, rgba(214, 59, 59, .17), transparent 70%),
+    radial-gradient(50% 40% at 85% -10%, rgba(126, 146, 178, .16), transparent 70%),
+    radial-gradient(45% 40% at 100% 100%, rgba(63, 163, 107, .13), transparent 70%),
+    var(--bg);
+  background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 100% 100%, 100% 100%, 100% 100%, auto;
+  background-attachment: fixed; }
+.xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+[data-xmas] .wrap { position: relative; z-index: 1; }
+
+/* A string of lights hanging under the top bar */
+.xmas-lights { position: absolute; left: 0; right: 0; bottom: -11px; height: 16px; display: flex; gap: 24px; padding: 0 10px; overflow: hidden; pointer-events: none;
+  background: radial-gradient(120% 14px at 50% -4px, transparent 9px, rgba(255, 255, 255, .16) 10px, transparent 11px) 0 0 / 34px 16px repeat-x; }
+.xmas-lights i { --c: #e2504f; flex: none; width: 7px; height: 10px; margin-top: 4px; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+  background: var(--c); box-shadow: 0 0 7px 1px color-mix(in srgb, var(--c) 70%, transparent); position: relative; }
+.xmas-lights i::before { content: ""; position: absolute; left: 1px; top: -3px; width: 5px; height: 4px; border-radius: 1px; background: #4a4a4a; }
+.xmas-lights i:nth-child(4n+2) { --c: #f8d77a; }
+.xmas-lights i:nth-child(4n+3) { --c: #4cc283; }
+.xmas-lights i:nth-child(4n+4) { --c: #7fb2ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-lights i { animation: xmas-twinkle 2.6s ease-in-out var(--d, 0s) infinite; }
+}
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* A Santa hat on the logo */
+[data-xmas] .brand { position: relative; }
+[data-xmas] .brand::before { content: ""; position: absolute; left: -9px; top: -13px; width: 30px; height: 26px; transform: rotate(-22deg); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M4 21C6 10 12 3 21 3c4 0 7 3 7 8-2-3-5-4-7-3-3 2-3 8-3 13z' fill='%23d63b3b' stroke='%231a0d0d' stroke-width='1.2' stroke-linejoin='round'/%3E%3Crect x='2' y='18' width='19' height='6' rx='3' fill='%23f6f2ea' stroke='%231a0d0d' stroke-width='1.2'/%3E%3Ccircle cx='27' cy='12' r='2.8' fill='%23f6f2ea' stroke='%231a0d0d' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat; }

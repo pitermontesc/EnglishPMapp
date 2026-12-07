@@ -5,6 +5,8 @@
 import { track, drawRavncito } from "./ravncito/anim.js";
 import { ANIMATIONS } from "./ravncito/anim.js";
 import { headTop, sparks, zzz, thinkDots, featherBurst } from "./ravncito/stage.js";
+import { spriteToScreen } from "./ravncito/puppet.js";
+import { isXmas, drawSantaHat } from "./season.js";
 import legLUrl from "./ravncito/legL.png";
 import legRUrl from "./ravncito/legR.png";
 
@@ -113,6 +115,8 @@ function maybeSleep() {
   if (Date.now() - lastInput > SLEEP_AFTER) setBuddy("sleep");
 }
 
+export function redrawBuddy() { kick(); if (!running()) draw(); }
+
 // ---------- drawing ----------
 function running() { return enabled && inView && !document.hidden && !REDUCED; }
 function kick() {
@@ -137,6 +141,7 @@ function draw(at) {
   p.x = (p.x || 0) * 0.5;
   drawRavncito(ctx, legs, x, y, scale, p, { rim: { blur: 14, color: "rgba(248, 227, 160, 0.45)" } });
   const head = headTop(x, y, scale, p);
+  if (isXmas()) hat(x, y, scale, p);
   fx = fx.filter((f) => t - f.at < 2.5 || (f.kind === "zzz" && base === "sleep"));
   for (const f of fx) {
     const u = t - f.at;
@@ -145,4 +150,11 @@ function draw(at) {
     else if (f.kind === "zzz") zzz(ctx, [head[0] - 16, head[1] + 4], u, { scale: scale * 0.9, font: "Inter, sans-serif" });
   }
   if (base === "think") thinkDots(ctx, [head[0] - 28, head[1] + 2], t, { scale: scale * 0.8 });
+}
+
+// A Santa hat that follows his head: placed from two points of the head sprite.
+function hat(x, y, scale, p) {
+  const top = spriteToScreen(x, y, scale, p, [134, 10], "head"), low = spriteToScreen(x, y, scale, p, [134, 60], "head");
+  const dx = top[0] - low[0], dy = top[1] - low[1], n = Math.hypot(dx, dy) || 1;
+  drawSantaHat(ctx, top, [dx / n, dy / n], -(p.flip ?? 1), scale * 78);
 }

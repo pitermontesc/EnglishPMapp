@@ -372,6 +372,30 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("with reduced motion he is drawn standing still, and the story does not animate", (await bud()).ink > 800 && still1 === (await frame()) && await page.$eval(".sent", (e) => getComputedStyle(e).animationName === "none"));
     await page.emulateMediaFeatures([]);
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent");
+
+    section("B23. The Christmas theme");
+    const season = async (v) => { await page.goto(base + "#settings"); await page.waitForSelector("#set-season"); await page.select("#set-season", v); await pause(200); };
+    const look = () => page.evaluate(() => ({ on: document.documentElement.hasAttribute("data-xmas"), snow: !!document.querySelector("canvas.xmas-snow"), lights: document.querySelectorAll(".xmas-lights i").length,
+      hat: getComputedStyle(document.querySelector(".brand"), "::before").backgroundImage.includes("svg") }));
+    await season("on");
+    let lk = await look();
+    check("On: snow falls behind the page, lights hang under the top bar and the logo wears a hat", lk.on && lk.snow && lk.lights > 20 && lk.hat, JSON.stringify(lk));
+    check("the snow does not catch clicks", await page.$eval("canvas.xmas-snow", (c) => getComputedStyle(c).pointerEvents === "none"));
+    await page.goto(base + "#today"); await page.waitForSelector(".sent"); await pause(300);
+    const hatInk = await page.$eval("#buddy canvas", (c) => { const x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let red = 0; for (let i = 0; i < x.length; i += 4) if (x[i] > 180 && x[i + 1] < 90 && x[i + 2] < 90 && x[i + 3] > 200) red++; return red; });
+    check("Ravncito wears a Santa hat", hatInk > 60, "red pixels " + hatInk);
+    await season("off");
+    lk = await look();
+    check("Off: no snow, no lights, no hat", !lk.on && !lk.snow && lk.lights === 0 && !lk.hat, JSON.stringify(lk));
+    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#set-season");
+    check("the choice is kept after reopening", (await page.$eval("#set-season", (e) => e.value)) === "off" && !(await look()).on);
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    await season("on"); await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#set-season");
+    lk = await look();
+    check("with reduced motion the lights stay but no snow falls", lk.on && !lk.snow && lk.lights > 20, JSON.stringify(lk));
+    await page.emulateMediaFeatures([]);
+    await season("auto");
+    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent");
     await page.goto(base + "#settings"); await page.waitForSelector("#set-test"); // C1 starts in Settings, where B21 left off
 
     section("C1. Settings: model and automatic story");
