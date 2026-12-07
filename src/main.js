@@ -281,6 +281,16 @@ function rate() { return prefs.slow ? 0.75 : 1; }
 function items() { return $("sentences").children; }
 function count() { return (lesson && lesson.sentences || []).length; }
 
+// How to say the story's hard words: the new words, the other tricky words Claude listed, and
+// words the coach has explained before. Keyed by normalized word; the respelling is for Spanish speakers.
+function sayMap(L = lesson) {
+  const m = {};
+  const add = (form, say, ipa) => { if (!say) return; words(form || "").forEach((w) => { if (w.length > 2 && !m[w]) m[w] = { say: String(say), ipa: String(ipa || "") }; }); };
+  ((L && L.vocab) || []).forEach((v) => add(v.inStory || v.word, v.say, v.ipa));
+  ((L && Array.isArray(L.hard) && L.hard) || []).forEach((h) => h && add(h.word, h.say, h.ipa));
+  Object.values(troub).forEach((t) => t.coach && add(t.word, t.coach.say, t.coach.ipa));
+  return m;
+}
 function vocabSet() {
   const s = {}; (lesson.vocab || []).forEach((v) => { words(v.inStory || v.word).forEach((w) => { if (w.length > 3) s[w] = 1; }); }); return s;
 }
@@ -317,7 +327,7 @@ function renderLesson() {
   $("lesson-kicker").textContent = (lessonIsToday ? "Today's story" : (lesson.source === "bundled" ? "Starter story" : "Latest story, " + lesson.date)) + (lesson.level ? " · " + lesson.level : "");
   const box = $("sentences"); box.textContent = "";
   box.classList.remove("enter"); void box.offsetWidth; box.classList.add("enter");
-  const vs = vocabSet(), scenes = scenesOf(lesson);
+  const vs = vocabSet(), scenes = scenesOf(lesson), says = sayMap();
   // The picture of the first sentence is the story's cover; the others sit above their sentence.
   const cover = $("story-cover"); cover.textContent = ""; cover.hidden = !scenes[0];
   if (scenes[0]) cover.appendChild(sceneFigure(scenes[0]));
@@ -329,6 +339,8 @@ function renderLesson() {
       if (k) p.appendChild(document.createTextNode(" "));
       const sp = el("span", "tok", raw); sp.dataset.n = words(raw).join(" "); sp.style.setProperty("--k", k);
       if (words(raw).some((w) => vs[w])) sp.classList.add("vocab");
+      const said = words(raw).map((w) => says[w]).find(Boolean);
+      if (said) { sp.dataset.say = said.say; sp.classList.add("has-say"); sp.title = said.say + (said.ipa ? "  " + said.ipa : ""); }
       p.appendChild(sp);
     });
     const score = el("span", "chip score"); score.hidden = true; p.appendChild(score);
@@ -520,12 +532,13 @@ function gradeSentence(idx, heardText, okIdx) {
   li.classList.remove("just-graded"); void li.offsetWidth; li.classList.add("just-graded");
   // Finishing the story: bring the summary into view above the reading bar, and celebrate.
   if (!wasDone && !$("story-done").hidden) { setTimeout(() => ensureVisible($("story-done")), 350); celebrate(); }
-  else cheerSentence(percent(g.hit, g.total), g.missed.length);
+  else cheerSentence(percent(g.hit, g.total), g.missed, li);
 }
 // One switch for every Spanish line in the app: translations, explanations, captions and help.
 // It lives in the reading bar (Español) and in Settings; both show the same state.
 function applyEs() {
   $("sentences").classList.toggle("show-es", prefs.showEs);
+  $("sentences").classList.toggle("show-say", prefs.showSay !== false);
   document.body.classList.toggle("hide-es", !prefs.showEs);
   $("opt-es").checked = prefs.showEs; $("set-es").checked = prefs.showEs;
 }
@@ -538,7 +551,8 @@ function wireReader() {
   prefs.listenFirst = getSetting("listenFirst", false);
   prefs.slow = getSetting("slow", false);
   prefs.showEs = getSetting("showEs", true);
-  [["opt-handsfree", "handsFree"], ["opt-listenfirst", "listenFirst"], ["opt-slow", "slow"], ["opt-es", "showEs"]].forEach(([id, key]) => {
+  prefs.showSay = getSetting("showSay", true);
+  [["opt-handsfree", "handsFree"], ["opt-listenfirst", "listenFirst"], ["opt-slow", "slow"], ["opt-es", "showEs"], ["opt-say", "showSay"]].forEach(([id, key]) => {
     const box = $(id); box.checked = prefs[key];
     box.onchange = () => { prefs[key] = box.checked; setSettings({ [key]: box.checked }); applyEs(); };
   });
@@ -579,11 +593,33 @@ function updateAcc() {
 }
 // Ravncito's reaction to one sentence.
 const PRAISE = ["Great!", "Very clear!", "Nice reading!", "Well said!", "Excellent!"];
-function cheerSentence(pct, missed) {
-  if (pct >= 100) reactBuddy("happy", "Perfect!", 2200);
-  else if (pct >= 90) reactBuddy("happy", PRAISE[Math.floor(Math.random() * PRAISE.length)], 2200);
-  else if (pct >= 70) reactBuddy("nod", missed ? "Good! Tap a red word to hear it." : "Good!", 3000);
-  else reactBuddy("tilt", "Almost. Tap the red words, then Read again.", 3600);
+function cheerSentence(pct, missed, li) {
+  missed = Array.isArray(missed) ? missed : [];
+  if (pct >= 100 || !missed.length) { reactBuddy("happy", pct >= 100 ? "Perfect!" : PRAISE[Math.floor(Math.random() * PRAISE.length)], 2200); return; }
+  const note = mistakeNote(missed);
+  if (li) pointAt(li, missed);
+  if (pct >= 90) reactBuddy("nod", "So close! " + note, 5200);
+  else if (pct >= 70) reactBuddy("nod", "Good! " + note, 5600);
+  else reactBuddy("tilt", note + " Tap the red words, then Read again.", 6200);
+}
+// What Ravncito says about the first missed word: what he heard instead, and how to say it.
+function mistakeNote(missed) {
+  const says = sayMap(), seen = new Set(), list = missed.filter((m) => m.word && !seen.has(m.word) && seen.add(m.word));
+  const m = list[0], how = says[m.word];
+  let t = m.heard && m.heard !== m.word ? "I heard \u201c" + m.heard + "\u201d, not \u201c" + m.word + "\u201d." : "I didn't hear \u201c" + m.word + "\u201d.";
+  if (how) t += " Say it " + how.say + ".";
+  if (list.length === 2) t += " Check \u201c" + list[1].word + "\u201d too.";
+  else if (list.length > 2) t += " And " + (list.length - 1) + " more in red.";
+  return t;
+}
+// The words he talks about pulse for a moment, so the eye finds them.
+function pointAt(li, missed) {
+  const first = missed[0] && missed[0].word;
+  const sp = tokensOf(li).find((x) => x.classList.contains("miss") && (x.dataset.n || "").split(" ").includes(first));
+  tokensOf(li).forEach((x) => x.classList.remove("pointed"));
+  if (!sp) return;
+  void sp.offsetWidth; sp.classList.add("pointed");
+  setTimeout(() => sp.classList.remove("pointed"), 3200);
 }
 // The whole story read: Ravncito cheers, the score counts up and confetti falls over the summary.
 function celebrate() {
@@ -929,6 +965,7 @@ function makeLesson() {
     '"sentences": array of 9 to 11 sentences forming one story (12 to 22 words each);\n' +
     '"sentencesEs": array with a natural Latin American Spanish translation of each sentence, same order;\n' +
     '"vocab": array of 7 objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation),"icon" (one emoji that pictures the word)};\n' +
+    '"hard": array of 5 or 6 other words from the story (not in vocab) that Spanish speakers often mispronounce, such as silent letters, -ed endings, th, schwa or stress traps, each {"word" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS)};\n' +
     '"scenes": array of 3 illustrations of key moments, each {"at" (index of the sentence it illustrates, starting at 0; use 0 for the first one),"svg" (one complete <svg> element with xmlns and viewBox="0 0 320 180": a simple flat illustration with its own full background, solid colors and basic shapes, no text, no external images, no scripts, no CSS; bring it to life with one to three gentle looping SMIL animations (<animate> or <animateTransform> with repeatCount="indefinite", 2 to 8 s each), such as a drifting cloud, a blinking light, a turning clock hand or steam rising; under 3500 characters),"caption" (short English caption),"captionEs" (its Spanish translation)};\n' +
     '"focus": {"title" (one pronunciation point present in the story),"tip" (2 sentences in Spanish),"items": array of 5 to 7 {"text" (word or minimal pair from the story),"note" (IPA and a 3 to 6 word cue)}};\n' +
     '"drills": array of 4 {"prompt" (sentence with ____ for one vocab word),"options" (4 strings),"answer" (one of the options),"why" (one short sentence),"whyEs" (one or two sentences IN SPANISH explaining the answer and why the other options do not fit)};\n' +

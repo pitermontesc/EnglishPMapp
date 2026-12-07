@@ -646,3 +646,19 @@ canvas.confetti { position: absolute; left: 0; top: -110px; pointer-events: none
 [data-xmas] .brand { position: relative; }
 [data-xmas] .brand::before { content: ""; position: absolute; left: -9px; top: -13px; width: 30px; height: 26px; transform: rotate(-22deg); pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M4 21C6 10 12 3 21 3c4 0 7 3 7 8-2-3-5-4-7-3-3 2-3 8-3 13z' fill='%23d63b3b' stroke='%231a0d0d' stroke-width='1.2' stroke-linejoin='round'/%3E%3Crect x='2' y='18' width='19' height='6' rx='3' fill='%23f6f2ea' stroke='%231a0d0d' stroke-width='1.2'/%3E%3Ccircle cx='27' cy='12' r='2.8' fill='%23f6f2ea' stroke='%231a0d0d' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* ================= Pronunciation over the hard words (Pronunciation toggle) ================= */
+#sentences.show-say .sent-text { line-height: 2.2; }
+#sentences.show-say .tok.has-say { position: relative; }
+#sentences.show-say .tok.has-say::before { content: attr(data-say); position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 500; line-height: 1; letter-spacing: .02em; white-space: nowrap;
+  color: #c9bbff; pointer-events: none; }
+#sentences.show-say .tok.has-say.miss::before { color: var(--miss-text); }
+#sentences.show-say .tok.has-say.pointed::before { bottom: calc(100% + 8px); }
+@media (max-width: 640px) { #sentences.show-say .tok.has-say::before { font-size: 11px; } }
+/* Ravncito points at the word he talks about */
+.tok.pointed { outline: 2px solid var(--miss); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tok.pointed { animation: tok-point 1s ease-in-out 3; }
+}
+@keyframes tok-point { 0%, 100% { outline-color: var(--miss); outline-offset: 2px; } 50% { outline-color: rgba(248, 113, 113, .25); outline-offset: 6px; } }

@@ -187,6 +187,18 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     const ok3 = await sentClass(3, "ok"), miss3 = await sentClass(3, "miss");
     check("the words said are green and the rest red", ok3.length >= 2 && miss3.length >= 8 && miss3.includes(S[3].split(" ").pop()), ok3.length + " ok / " + miss3.length + " red");
     check("Tap a red word hint is shown", /Tap a red word/.test(await text("#sentences .sent:nth-child(4) .sent-actions")));
+    const firstMiss = miss3[0].replace(/[^\w'-]/g, "").toLowerCase();
+    check("Ravncito says which word was missed", new RegExp("\u201c" + firstMiss + "\u201d", "i").test(await text(".buddy-say")) && /didn't hear|I heard/.test(await text(".buddy-say")), await text(".buddy-say"));
+    check("and that word is marked while he says it", await page.$$eval("#sentences .sent:nth-child(4) .tok.pointed", (ts) => ts.length === 1 && ts[0].classList.contains("miss")));
+
+    section("B7b. Pronunciation over the hard words");
+    const sayInfo = () => page.evaluate(() => { const t = document.querySelector("#sentences .tok.has-say"); return t ? { n: document.querySelectorAll("#sentences .tok.has-say").length, say: t.dataset.say, shown: getComputedStyle(t, "::before").content } : null; });
+    let si = await sayInfo();
+    check("the new words and other tricky words show how to say them above the word", si && si.n >= 7 && si.say && si.shown.includes(si.say), JSON.stringify(si));
+    await page.click("#opt-say"); si = await sayInfo();
+    check("the Pronunciation switch hides them", si.shown === "none" || si.shown === "normal", JSON.stringify(si));
+    await page.click("#opt-say");
+    check("and shows them again", (await sayInfo()).shown.includes(si.say));
 
     section("B8. Read again");
     await say(S[3]);

@@ -1,246 +1,278 @@
 {
- "date": "2026-12-04",
- "source": "app",
- "title": "The Friday Payment Bug",
- "level": "C1 + C2 words",
- "topic": "software QA",
- "sentences": [
-  "On Friday afternoon, our release went out on schedule, and the staging tests had looked impeccable all week long.",
-  "Twenty minutes later, the support team started to see a small but steady stream of failed card payments.",
-  "The spike on the monitoring screen was unprecedented, because our checkout had never failed so often in a single hour.",
-  "Nobody panicked, because we had written a contingency plan for exactly this kind of situation months earlier.",
-  "Our lead decided to stop the rollout and roll back to the previous version instead of trying a risky quick fix.",
-  "While the rollback script ran slowly, our support agents sent a short message to mitigate the impact on worried customers.",
-  "Within half an hour, payments were working again, and we offered a belated apology to everyone whose purchase had failed.",
-  "On Monday, we held a blameless review, where the goal was to understand the system, not to find a culprit.",
-  "We scrutinized every step of the release and discovered that our staging tests never used cards in a foreign currency.",
-  "To rectify the gap, I added new test cases with several currencies and a strict check that runs before every release.",
-  "Nobody was blamed, everybody learned something, and the next Friday release went out smoothly and without any stress."
- ],
- "sentencesEs": [
-  "El viernes por la tarde, nuestro lanzamiento salió según lo previsto, y las pruebas en staging se habían visto impecables toda la semana.",
-  "Veinte minutos después, el equipo de soporte empezó a ver un goteo pequeño pero constante de pagos con tarjeta fallidos.",
-  "El pico en la pantalla de monitoreo no tenía precedentes, porque nuestro proceso de pago nunca había fallado tanto en una sola hora.",
-  "Nadie entró en pánico, porque meses antes habíamos escrito un plan de contingencia justo para este tipo de situación.",
-  "Nuestra líder decidió detener el despliegue y volver a la versión anterior en lugar de intentar un arreglo rápido y arriesgado.",
-  "Mientras el script de reversión avanzaba lentamente, nuestros agentes de soporte enviaron un mensaje breve para mitigar el impacto en los clientes preocupados.",
-  "En menos de media hora, los pagos volvían a funcionar, y ofrecimos una disculpa tardía a todas las personas cuya compra había fallado.",
-  "El lunes hicimos una revisión sin culpables, en la que el objetivo era entender el sistema, no encontrar a un responsable.",
-  "Examinamos a fondo cada paso del lanzamiento y descubrimos que nuestras pruebas en staging nunca usaban tarjetas en moneda extranjera.",
-  "Para corregir esa carencia, agregué nuevos casos de prueba con varias monedas y una verificación estricta que se ejecuta antes de cada lanzamiento.",
-  "Nadie fue culpado, todos aprendimos algo, y el siguiente lanzamiento del viernes salió sin problemas y sin nada de estrés."
- ],
- "vocab": [
-  {
-   "word": "impeccable",
-   "inStory": "impeccable",
-   "ipa": "/ɪmˈpɛkəbəl/",
-   "say": "im-PE-ke-bel",
-   "pos": "adjective",
-   "level": "C2",
-   "icon": "✨",
-   "meaning": "perfect, with no faults or mistakes at all",
-   "es": "impecable",
-   "noteEs": "Igual que en español, pero el acento va en «PE»: «im-PE-ke-bel». Combina muy bien con «impeccable record», «impeccable timing» e «impeccable manners».",
-   "example": "Her bug reports are always impeccable, so the developers trust them completely.",
-   "exampleEs": "Sus reportes de errores siempre son impecables, así que los desarrolladores confían plenamente en ellos."
+  "date": "2026-12-04",
+  "source": "app",
+  "title": "The Friday Payment Bug",
+  "level": "C1 + C2 words",
+  "topic": "software QA",
+  "sentences": [
+    "On Friday afternoon, our release went out on schedule, and the staging tests had looked impeccable all week long.",
+    "Twenty minutes later, the support team started to see a small but steady stream of failed card payments.",
+    "The spike on the monitoring screen was unprecedented, because our checkout had never failed so often in a single hour.",
+    "Nobody panicked, because we had written a contingency plan for exactly this kind of situation months earlier.",
+    "Our lead decided to stop the rollout and roll back to the previous version instead of trying a risky quick fix.",
+    "While the rollback script ran slowly, our support agents sent a short message to mitigate the impact on worried customers.",
+    "Within half an hour, payments were working again, and we offered a belated apology to everyone whose purchase had failed.",
+    "On Monday, we held a blameless review, where the goal was to understand the system, not to find a culprit.",
+    "We scrutinized every step of the release and discovered that our staging tests never used cards in a foreign currency.",
+    "To rectify the gap, I added new test cases with several currencies and a strict check that runs before every release.",
+    "Nobody was blamed, everybody learned something, and the next Friday release went out smoothly and without any stress."
+  ],
+  "sentencesEs": [
+    "El viernes por la tarde, nuestro lanzamiento salió según lo previsto, y las pruebas en staging se habían visto impecables toda la semana.",
+    "Veinte minutos después, el equipo de soporte empezó a ver un goteo pequeño pero constante de pagos con tarjeta fallidos.",
+    "El pico en la pantalla de monitoreo no tenía precedentes, porque nuestro proceso de pago nunca había fallado tanto en una sola hora.",
+    "Nadie entró en pánico, porque meses antes habíamos escrito un plan de contingencia justo para este tipo de situación.",
+    "Nuestra líder decidió detener el despliegue y volver a la versión anterior en lugar de intentar un arreglo rápido y arriesgado.",
+    "Mientras el script de reversión avanzaba lentamente, nuestros agentes de soporte enviaron un mensaje breve para mitigar el impacto en los clientes preocupados.",
+    "En menos de media hora, los pagos volvían a funcionar, y ofrecimos una disculpa tardía a todas las personas cuya compra había fallado.",
+    "El lunes hicimos una revisión sin culpables, en la que el objetivo era entender el sistema, no encontrar a un responsable.",
+    "Examinamos a fondo cada paso del lanzamiento y descubrimos que nuestras pruebas en staging nunca usaban tarjetas en moneda extranjera.",
+    "Para corregir esa carencia, agregué nuevos casos de prueba con varias monedas y una verificación estricta que se ejecuta antes de cada lanzamiento.",
+    "Nadie fue culpado, todos aprendimos algo, y el siguiente lanzamiento del viernes salió sin problemas y sin nada de estrés."
+  ],
+  "vocab": [
+    {
+      "word": "impeccable",
+      "inStory": "impeccable",
+      "ipa": "/ɪmˈpɛkəbəl/",
+      "say": "im-PE-ke-bel",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "✨",
+      "meaning": "perfect, with no faults or mistakes at all",
+      "es": "impecable",
+      "noteEs": "Igual que en español, pero el acento va en «PE»: «im-PE-ke-bel». Combina muy bien con «impeccable record», «impeccable timing» e «impeccable manners».",
+      "example": "Her bug reports are always impeccable, so the developers trust them completely.",
+      "exampleEs": "Sus reportes de errores siempre son impecables, así que los desarrolladores confían plenamente en ellos."
+    },
+    {
+      "word": "unprecedented",
+      "inStory": "unprecedented",
+      "ipa": "/ʌnˈprɛsəˌdɛntɪd/",
+      "say": "an-PRE-se-den-tid",
+      "pos": "adjective",
+      "level": "C1",
+      "icon": "📈",
+      "meaning": "never having happened or existed before",
+      "es": "sin precedentes, inédito",
+      "noteEs": "Se traduce como «sin precedentes», no tiene nada que ver con «improcedente». La «c» suena como «s» y el acento principal va en «PRE».",
+      "example": "The app reached an unprecedented number of downloads on launch day.",
+      "exampleEs": "La app alcanzó una cantidad de descargas sin precedentes el día del lanzamiento."
+    },
+    {
+      "word": "contingency",
+      "inStory": "contingency",
+      "ipa": "/kənˈtɪndʒənsi/",
+      "say": "ken-TIN-yen-si",
+      "pos": "noun",
+      "level": "C2",
+      "icon": "🗂️",
+      "meaning": "a possible future problem that you prepare for in advance",
+      "es": "imprevisto, contingencia",
+      "noteEs": "La combinación más común es «contingency plan», el plan de contingencia o plan B. La «g» suena /dʒ/, parecida a la «y» de «yo» bien marcada, nunca como la «j» española.",
+      "example": "We keep a contingency budget in case the project takes longer than expected.",
+      "exampleEs": "Tenemos un presupuesto para imprevistos por si el proyecto tarda más de lo esperado."
+    },
+    {
+      "word": "mitigate",
+      "inStory": "mitigate",
+      "ipa": "/ˈmɪtəˌɡeɪt/",
+      "say": "MI-ti-gueit",
+      "pos": "verb",
+      "level": "C2",
+      "icon": "🛡️",
+      "meaning": "to make something bad less serious, harmful or painful",
+      "es": "mitigar, atenuar",
+      "noteEs": "Se usa con riesgos, daños o impactos: «mitigate the risk», «mitigate the damage». No elimina el problema, solo lo hace menos grave. Acento en la primera sílaba.",
+      "example": "Feature flags help us mitigate the risk of a bad release.",
+      "exampleEs": "Los feature flags nos ayudan a mitigar el riesgo de un mal lanzamiento."
+    },
+    {
+      "word": "belated",
+      "inStory": "belated",
+      "ipa": "/bɪˈleɪtɪd/",
+      "say": "bi-LEI-tid",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "⏰",
+      "meaning": "coming or happening later than it should have",
+      "es": "tardío, atrasado",
+      "noteEs": "Muy común en «belated birthday wishes» (felicitaciones atrasadas) y «a belated apology». Suena más amable y formal que «late».",
+      "example": "I sent my best friend a belated birthday card with a long apology.",
+      "exampleEs": "Le mandé a mi mejor amigo una tarjeta de cumpleaños atrasada con una larga disculpa."
+    },
+    {
+      "word": "scrutinize",
+      "inStory": "scrutinized",
+      "ipa": "/ˈskrutəˌnaɪz/",
+      "say": "SKRU-te-naiz",
+      "pos": "verb",
+      "level": "C2",
+      "icon": "🔍",
+      "meaning": "to examine something very carefully and in great detail",
+      "es": "examinar a fondo, escudriñar",
+      "noteEs": "Es más intenso que «check» o «review»: es mirar cada detalle con lupa. Empieza con «skr», así que no digas «escrutinize».",
+      "example": "The auditors scrutinized every invoice from the previous year.",
+      "exampleEs": "Los auditores examinaron a fondo cada factura del año anterior."
+    },
+    {
+      "word": "rectify",
+      "inStory": "rectify",
+      "ipa": "/ˈrɛktəˌfaɪ/",
+      "say": "REK-ti-fai",
+      "pos": "verb",
+      "level": "C1",
+      "icon": "🔧",
+      "meaning": "to correct something that is wrong",
+      "es": "corregir, subsanar",
+      "noteEs": "Más formal que «fix»: «rectify the situation», «rectify a mistake». A diferencia de «rectificar», no significa retractarse de lo que uno dijo.",
+      "example": "The bank promised to rectify the mistake on my statement within a week.",
+      "exampleEs": "El banco prometió corregir el error de mi estado de cuenta en una semana."
+    }
+  ],
+  "focus": {
+    "title": "Words starting with s + consonant",
+    "tip": "En español ninguna palabra empieza con «s» + consonante, por eso tendemos a decir «estop» o «espike». Empieza directamente con una «s» larga y silbante, como «sss», y pasa a la consonante sin agregar ninguna vocal antes.",
+    "items": [
+      {
+        "text": "staging",
+        "note": "/ˈsteɪdʒɪŋ/ · hiss first, no «e»"
+      },
+      {
+        "text": "started",
+        "note": "/ˈstɑrtɪd/ · not «estarted», just s-t"
+      },
+      {
+        "text": "small",
+        "note": "/smɔl/ · s glides straight into m"
+      },
+      {
+        "text": "spike",
+        "note": "/spaɪk/ · no vowel before sp"
+      },
+      {
+        "text": "stop",
+        "note": "/stɑp/ · short, crisp, no «e»"
+      },
+      {
+        "text": "script",
+        "note": "/skrɪpt/ · three consonants, no vowel"
+      },
+      {
+        "text": "strict",
+        "note": "/strɪkt/ · s-t-r glued together"
+      }
+    ]
   },
-  {
-   "word": "unprecedented",
-   "inStory": "unprecedented",
-   "ipa": "/ʌnˈprɛsəˌdɛntɪd/",
-   "say": "an-PRE-se-den-tid",
-   "pos": "adjective",
-   "level": "C1",
-   "icon": "📈",
-   "meaning": "never having happened or existed before",
-   "es": "sin precedentes, inédito",
-   "noteEs": "Se traduce como «sin precedentes», no tiene nada que ver con «improcedente». La «c» suena como «s» y el acento principal va en «PRE».",
-   "example": "The app reached an unprecedented number of downloads on launch day.",
-   "exampleEs": "La app alcanzó una cantidad de descargas sin precedentes el día del lanzamiento."
-  },
-  {
-   "word": "contingency",
-   "inStory": "contingency",
-   "ipa": "/kənˈtɪndʒənsi/",
-   "say": "ken-TIN-yen-si",
-   "pos": "noun",
-   "level": "C2",
-   "icon": "🗂️",
-   "meaning": "a possible future problem that you prepare for in advance",
-   "es": "imprevisto, contingencia",
-   "noteEs": "La combinación más común es «contingency plan», el plan de contingencia o plan B. La «g» suena /dʒ/, parecida a la «y» de «yo» bien marcada, nunca como la «j» española.",
-   "example": "We keep a contingency budget in case the project takes longer than expected.",
-   "exampleEs": "Tenemos un presupuesto para imprevistos por si el proyecto tarda más de lo esperado."
-  },
-  {
-   "word": "mitigate",
-   "inStory": "mitigate",
-   "ipa": "/ˈmɪtəˌɡeɪt/",
-   "say": "MI-ti-gueit",
-   "pos": "verb",
-   "level": "C2",
-   "icon": "🛡️",
-   "meaning": "to make something bad less serious, harmful or painful",
-   "es": "mitigar, atenuar",
-   "noteEs": "Se usa con riesgos, daños o impactos: «mitigate the risk», «mitigate the damage». No elimina el problema, solo lo hace menos grave. Acento en la primera sílaba.",
-   "example": "Feature flags help us mitigate the risk of a bad release.",
-   "exampleEs": "Los feature flags nos ayudan a mitigar el riesgo de un mal lanzamiento."
-  },
-  {
-   "word": "belated",
-   "inStory": "belated",
-   "ipa": "/bɪˈleɪtɪd/",
-   "say": "bi-LEI-tid",
-   "pos": "adjective",
-   "level": "C2",
-   "icon": "⏰",
-   "meaning": "coming or happening later than it should have",
-   "es": "tardío, atrasado",
-   "noteEs": "Muy común en «belated birthday wishes» (felicitaciones atrasadas) y «a belated apology». Suena más amable y formal que «late».",
-   "example": "I sent my best friend a belated birthday card with a long apology.",
-   "exampleEs": "Le mandé a mi mejor amigo una tarjeta de cumpleaños atrasada con una larga disculpa."
-  },
-  {
-   "word": "scrutinize",
-   "inStory": "scrutinized",
-   "ipa": "/ˈskrutəˌnaɪz/",
-   "say": "SKRU-te-naiz",
-   "pos": "verb",
-   "level": "C2",
-   "icon": "🔍",
-   "meaning": "to examine something very carefully and in great detail",
-   "es": "examinar a fondo, escudriñar",
-   "noteEs": "Es más intenso que «check» o «review»: es mirar cada detalle con lupa. Empieza con «skr», así que no digas «escrutinize».",
-   "example": "The auditors scrutinized every invoice from the previous year.",
-   "exampleEs": "Los auditores examinaron a fondo cada factura del año anterior."
-  },
-  {
-   "word": "rectify",
-   "inStory": "rectify",
-   "ipa": "/ˈrɛktəˌfaɪ/",
-   "say": "REK-ti-fai",
-   "pos": "verb",
-   "level": "C1",
-   "icon": "🔧",
-   "meaning": "to correct something that is wrong",
-   "es": "corregir, subsanar",
-   "noteEs": "Más formal que «fix»: «rectify the situation», «rectify a mistake». A diferencia de «rectificar», no significa retractarse de lo que uno dijo.",
-   "example": "The bank promised to rectify the mistake on my statement within a week.",
-   "exampleEs": "El banco prometió corregir el error de mi estado de cuenta en una semana."
-  }
- ],
- "focus": {
-  "title": "Words starting with s + consonant",
-  "tip": "En español ninguna palabra empieza con «s» + consonante, por eso tendemos a decir «estop» o «espike». Empieza directamente con una «s» larga y silbante, como «sss», y pasa a la consonante sin agregar ninguna vocal antes.",
-  "items": [
-   {
-    "text": "staging",
-    "note": "/ˈsteɪdʒɪŋ/ · hiss first, no «e»"
-   },
-   {
-    "text": "started",
-    "note": "/ˈstɑrtɪd/ · not «estarted», just s-t"
-   },
-   {
-    "text": "small",
-    "note": "/smɔl/ · s glides straight into m"
-   },
-   {
-    "text": "spike",
-    "note": "/spaɪk/ · no vowel before sp"
-   },
-   {
-    "text": "stop",
-    "note": "/stɑp/ · short, crisp, no «e»"
-   },
-   {
-    "text": "script",
-    "note": "/skrɪpt/ · three consonants, no vowel"
-   },
-   {
-    "text": "strict",
-    "note": "/strɪkt/ · s-t-r glued together"
-   }
+  "drills": [
+    {
+      "prompt": "Before the big launch, the team wrote a ____ plan in case the database went down.",
+      "options": [
+        "contingency",
+        "belated",
+        "impeccable",
+        "unprecedented"
+      ],
+      "answer": "contingency",
+      "why": "A contingency plan prepares you for a possible problem.",
+      "whyEs": "«Contingency plan» es el plan B para un problema posible, como una caída de la base de datos. «Belated» es tardío, «impeccable» es perfecto y «unprecedented» es sin precedentes, y ninguno forma esa expresión con «plan»."
+    },
+    {
+      "prompt": "The security team will ____ every line of the new login code before it goes live.",
+      "options": [
+        "scrutinize",
+        "mitigate",
+        "contingency",
+        "impeccable"
+      ],
+      "answer": "scrutinize",
+      "why": "To scrutinize is to examine something very carefully.",
+      "whyEs": "«Scrutinize» es revisar algo con lupa, justo lo que se hace con código delicado. «Mitigate» reduce un daño, no revisa código, y «contingency» e «impeccable» no son verbos."
+    },
+    {
+      "prompt": "Sorry for this ____ reply, but I only saw your message this morning.",
+      "options": [
+        "belated",
+        "unprecedented",
+        "impeccable",
+        "contingency"
+      ],
+      "answer": "belated",
+      "why": "Belated means later than it should have been.",
+      "whyEs": "«Belated» describe algo que llega tarde, como una respuesta o una felicitación. «Unprecedented» es sin precedentes, «impeccable» es perfecto y «contingency» es un sustantivo."
+    },
+    {
+      "prompt": "Black Friday brought ____ traffic to the store, far more than in any previous year.",
+      "options": [
+        "unprecedented",
+        "belated",
+        "impeccable",
+        "contingency"
+      ],
+      "answer": "unprecedented",
+      "why": "Unprecedented means it had never happened before.",
+      "whyEs": "«Unprecedented» indica que algo nunca había pasado, y la frase lo confirma con «far more than in any previous year». «Belated» es tardío, «impeccable» es perfecto y «contingency» es un sustantivo."
+    }
+  ],
+  "speak": "How does your team react when a serious bug reaches production, and what makes a review after an incident truly blameless?",
+  "speakHelpEs": "Explica primero qué hace tu equipo en el momento del incidente y después cómo es la revisión posterior. Frases útiles: «The first thing we do is…» (Lo primero que hacemos es…), «We focus on the process, not the person» (Nos enfocamos en el proceso, no en la persona), «One lesson we learned was…» (Una lección que aprendimos fue…).",
+  "rev": 3,
+  "scenes": [
+    {
+      "at": 0,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7e67\"/><stop offset=\"1\" stop-color=\"#ffd29d\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"#264653\"/><rect x=\"20\" y=\"16\" width=\"170\" height=\"110\" rx=\"4\" fill=\"url(#s)\"/><circle cx=\"120\" cy=\"98\" r=\"22\" fill=\"#fff3b0\"><animate attributeName=\"r\" values=\"22;24.5;22\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><path d=\"M20 126 V96 H38 V84 H54 V100 H66 V76 H84 V104 H100 V90 H118 V108 H134 V80 H150 V98 H166 V88 H190 V126Z\" fill=\"#7a3e48\"/><path d=\"M105 16 V126 M20 71 H190\" stroke=\"#1b323c\" stroke-width=\"4\"/><rect x=\"20\" y=\"16\" width=\"170\" height=\"110\" rx=\"4\" fill=\"none\" stroke=\"#1b323c\" stroke-width=\"5\"/><rect x=\"222\" y=\"20\" width=\"62\" height=\"52\" rx=\"5\" fill=\"#fff\"/><rect x=\"222\" y=\"20\" width=\"62\" height=\"16\" rx=\"5\" fill=\"#e76f51\"/><rect x=\"222\" y=\"30\" width=\"62\" height=\"6\" fill=\"#e76f51\"/><path d=\"M230 44 h8 M242 44 h8 M254 44 h8 M266 44 h8 M230 54 h8 M242 54 h8 M254 54 h8 M266 54 h8 M230 64 h8 M242 64 h8 M254 64 h8\" stroke=\"#d3d8e0\" stroke-width=\"5\"/><circle cx=\"270\" cy=\"64\" r=\"7\" fill=\"none\" stroke=\"#e76f51\" stroke-width=\"2.5\"/><rect y=\"136\" width=\"320\" height=\"6\" fill=\"#8a5a3b\"/><rect y=\"142\" width=\"320\" height=\"38\" fill=\"#b5835a\"/><rect x=\"196\" y=\"76\" width=\"96\" height=\"62\" rx=\"5\" fill=\"#1d1f2b\"/><rect x=\"201\" y=\"81\" width=\"86\" height=\"52\" rx=\"2\" fill=\"#f4f7fb\"/><path d=\"M184 138 H304 L296 146 H192Z\" fill=\"#c4cbd6\"/><circle cx=\"212\" cy=\"93\" r=\"5\" fill=\"#2a9d8f\"><animate attributeName=\"r\" values=\"5;6;5\" dur=\"2.4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"0s\"/></circle><circle cx=\"212\" cy=\"107\" r=\"5\" fill=\"#2a9d8f\"><animate attributeName=\"r\" values=\"5;6;5\" dur=\"2.4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"-0.8s\"/></circle><circle cx=\"212\" cy=\"121\" r=\"5\" fill=\"#2a9d8f\"><animate attributeName=\"r\" values=\"5;6;5\" dur=\"2.4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"-1.6s\"/></circle><path d=\"M209.5 93 l2 2 l3.5 -4 M209.5 107 l2 2 l3.5 -4 M209.5 121 l2 2 l3.5 -4\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"222\" y=\"91\" width=\"44\" height=\"4\" rx=\"2\" fill=\"#9fb3c8\"/><rect x=\"222\" y=\"105\" width=\"36\" height=\"4\" rx=\"2\" fill=\"#9fb3c8\"/><rect x=\"222\" y=\"119\" width=\"50\" height=\"4\" rx=\"2\" fill=\"#9fb3c8\"/><rect x=\"40\" y=\"118\" width=\"20\" height=\"20\" rx=\"3\" fill=\"#e9c46a\"/><path d=\"M60 123 h4 a5 5 0 0 1 0 10 h-4\" fill=\"none\" stroke=\"#e9c46a\" stroke-width=\"3\"/><g><path d=\"M45 112 q-3 -5 0 -10 M53 112 q-3 -5 0 -10\" stroke=\"#fdf0d5\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;0 -4;0 4;0 0\" dur=\"3s\" repeatCount=\"indefinite\" keyTimes=\"0;.5;.5;1\"/><animate attributeName=\"opacity\" values=\"1;0;0;1\" dur=\"3s\" repeatCount=\"indefinite\" keyTimes=\"0;.45;.55;1\"/></g><rect x=\"88\" y=\"128\" width=\"62\" height=\"10\" rx=\"2\" fill=\"#e6e1d6\"/><rect x=\"92\" y=\"124\" width=\"56\" height=\"6\" rx=\"2\" fill=\"#f6f2ea\"/></svg>",
+      "caption": "The Friday release goes out, and every test looks green.",
+      "captionEs": "El lanzamiento del viernes sale y todas las pruebas se ven en verde."
+    },
+    {
+      "at": 2,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#0d1b2a\"/><circle cx=\"30\" cy=\"160\" r=\"40\" fill=\"#13253a\"/><circle cx=\"300\" cy=\"20\" r=\"34\" fill=\"#13253a\"/><rect x=\"40\" y=\"16\" width=\"240\" height=\"134\" rx=\"8\" fill=\"#1b263b\"/><rect x=\"48\" y=\"24\" width=\"224\" height=\"118\" rx=\"4\" fill=\"#0f1724\"/><rect x=\"148\" y=\"150\" width=\"24\" height=\"12\" fill=\"#415a77\"/><rect x=\"118\" y=\"160\" width=\"84\" height=\"8\" rx=\"4\" fill=\"#415a77\"/><rect x=\"58\" y=\"32\" width=\"50\" height=\"8\" rx=\"4\" fill=\"#ff4d6d\"/><rect x=\"114\" y=\"32\" width=\"30\" height=\"8\" rx=\"4\" fill=\"#415a77\"/><rect x=\"150\" y=\"32\" width=\"22\" height=\"8\" rx=\"4\" fill=\"#415a77\"/><path d=\"M58 56 H262 M58 84 H262 M58 112 H262\" stroke=\"#22324a\" stroke-width=\"1.5\"/><path d=\"M160 114 L176 96 L190 104 L206 58 L220 72 L236 44 L262 50 V134 H160Z\" fill=\"#ff4d6d\" opacity=\".18\"><animate attributeName=\"d\" values=\"M160 114 L176 96 L190 104 L206 58 L220 72 L236 44 L262 50 V134 H160Z;M160 114 L176 99 L190 101 L206 63 L220 69 L236 39 L262 52 V134 H160Z;M160 114 L176 96 L190 104 L206 58 L220 72 L236 44 L262 50 V134 H160Z\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></path><polyline points=\"58,120 80,116 100,122 122,114 144,118 160,114\" fill=\"none\" stroke=\"#4ade80\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polyline points=\"160,114 176,96 190,104 206,58 220,72 236,44 262,50\" fill=\"none\" stroke=\"#ff4d6d\" stroke-width=\"3.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><animate attributeName=\"points\" values=\"160,114 176,96 190,104 206,58 220,72 236,44 262,50;160,114 176,99 190,101 206,63 220,69 236,39 262,52;160,114 176,96 190,104 206,58 220,72 236,44 262,50\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></polyline><circle cx=\"236\" cy=\"44\" r=\"11\" fill=\"#ff4d6d\" opacity=\".3\"><animate attributeName=\"cy\" values=\"44;39;44\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/><animate attributeName=\"r\" values=\"11;16;11\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/><animate attributeName=\"opacity\" values=\".3;.1;.3\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><circle cx=\"236\" cy=\"44\" r=\"5\" fill=\"#ff4d6d\"><animate attributeName=\"cy\" values=\"44;39;44\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><g transform=\"rotate(-10 262 140)\"><rect x=\"226\" y=\"116\" width=\"72\" height=\"46\" rx=\"6\" fill=\"#ffb703\"/><rect x=\"226\" y=\"126\" width=\"72\" height=\"9\" fill=\"#5c4400\"/><rect x=\"234\" y=\"143\" width=\"15\" height=\"11\" rx=\"2\" fill=\"#fff1c1\"/><rect x=\"256\" y=\"147\" width=\"32\" height=\"4\" rx=\"2\" fill=\"#a87a00\"/></g><circle cx=\"292\" cy=\"114\" r=\"13\" fill=\"#e63946\" stroke=\"#0d1b2a\" stroke-width=\"3\"><animate attributeName=\"r\" values=\"13;14.5;13\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><path d=\"M286 108 L298 120 M298 108 L286 120\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>",
+      "caption": "Failed card payments make the chart spike in red.",
+      "captionEs": "Los pagos con tarjeta fallidos hacen que la gráfica se dispare en rojo."
+    },
+    {
+      "at": 4,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7b5cff\"/><stop offset=\"1\" stop-color=\"#c3a6ff\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#b)\"/><rect y=\"150\" width=\"320\" height=\"30\" fill=\"#5a3fc0\"/><rect x=\"128\" y=\"50\" width=\"64\" height=\"104\" rx=\"6\" fill=\"#2b2d42\"/><rect x=\"136\" y=\"60\" width=\"48\" height=\"24\" rx=\"3\" fill=\"#3d405b\"/><rect x=\"136\" y=\"90\" width=\"48\" height=\"24\" rx=\"3\" fill=\"#3d405b\"/><rect x=\"136\" y=\"120\" width=\"48\" height=\"24\" rx=\"3\" fill=\"#3d405b\"/><circle cx=\"144\" cy=\"72\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"153\" cy=\"72\" r=\"3\" fill=\"#ffd166\"><animate attributeName=\"opacity\" values=\"1;.25;1\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><circle cx=\"144\" cy=\"102\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"153\" cy=\"102\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"144\" cy=\"132\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"153\" cy=\"132\" r=\"3\" fill=\"#ffd166\"><animate attributeName=\"opacity\" values=\"1;.25;1\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"-1s\"/></circle><path d=\"M162 72 h16 M162 102 h16 M162 132 h16\" stroke=\"#8d99ae\" stroke-width=\"3\" stroke-linecap=\"round\"/><g><path d=\"M234 70 A80 60 0 0 0 88 70\" fill=\"none\" stroke=\"#ffd166\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M76 62 L100 66 L84 84Z\" fill=\"#ffd166\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-4 0;0 0\" dur=\"2.5s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></g><rect x=\"18\" y=\"86\" width=\"50\" height=\"34\" rx=\"7\" fill=\"#06d6a0\"/><path d=\"M33 103 l7 7 l13 -14\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g><rect x=\"252\" y=\"86\" width=\"50\" height=\"34\" rx=\"7\" fill=\"#ef476f\"/><path d=\"M265 98 L285 98 M264 105 L286 105 M266 112 L284 112\" stroke=\"#2b2d42\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"275\" cy=\"105\" rx=\"7\" ry=\"9\" fill=\"#2b2d42\"/><circle cx=\"275\" cy=\"94\" r=\"4.5\" fill=\"#2b2d42\"/><path d=\"M272 90 l-3 -4 M278 90 l3 -4\" stroke=\"#2b2d42\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"rotate\" values=\"-3 277 103;3 277 103;-3 277 103\" dur=\"4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></g><rect x=\"100\" y=\"161\" width=\"120\" height=\"10\" rx=\"5\" fill=\"#3d2a8f\"/><rect x=\"100\" y=\"161\" width=\"72\" height=\"10\" rx=\"5\" fill=\"#ffd166\"/><circle cx=\"40\" cy=\"30\" r=\"3\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"286\" cy=\"34\" r=\"4\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"252\" cy=\"20\" r=\"2\" fill=\"#fff\" opacity=\".7\"/></svg>",
+      "caption": "The team rolls back to the previous, stable version.",
+      "captionEs": "El equipo vuelve a la versión anterior y estable."
+    },
+    {
+      "at": 7,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#fef6e4\"/><rect y=\"0\" width=\"320\" height=\"10\" fill=\"#f3d2c1\"/><rect x=\"70\" y=\"16\" width=\"180\" height=\"78\" rx=\"4\" fill=\"#fff\" stroke=\"#8d99ae\" stroke-width=\"4\"/><rect x=\"84\" y=\"28\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#ffd166\"/><rect x=\"112\" y=\"30\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#8bd3dd\"/><rect x=\"140\" y=\"28\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#f582ae\"/><rect x=\"168\" y=\"30\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#a0e7a0\"/><path d=\"M86 74 H234\" stroke=\"#8d99ae\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"74\" r=\"5\" fill=\"#2cb67d\"/><circle cx=\"140\" cy=\"74\" r=\"5\" fill=\"#ef4565\"><animate attributeName=\"r\" values=\"5;6.5;5\" dur=\"2.5s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><circle cx=\"180\" cy=\"74\" r=\"5\" fill=\"#ffd166\"/><circle cx=\"220\" cy=\"74\" r=\"5\" fill=\"#2cb67d\"/><g><circle cx=\"218\" cy=\"42\" r=\"11\" fill=\"none\" stroke=\"#3da9fc\" stroke-width=\"4\"/><path d=\"M226 50 L236 60\" stroke=\"#3da9fc\" stroke-width=\"5\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-12 3;0 0\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></g><circle cx=\"60\" cy=\"108\" r=\"11\" fill=\"#f1c27d\"/><path d=\"M42 150 V130 a18 18 0 0 1 36 0 V150Z\" fill=\"#f582ae\"/><circle cx=\"122\" cy=\"104\" r=\"11\" fill=\"#8d5524\"/><path d=\"M104 150 V126 a18 18 0 0 1 36 0 V150Z\" fill=\"#3da9fc\"/><circle cx=\"198\" cy=\"104\" r=\"11\" fill=\"#e0ac69\"><animate attributeName=\"cy\" values=\"104;101.5;104\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><path d=\"M180 150 V126 a18 18 0 0 1 36 0 V150Z\" fill=\"#2cb67d\"/><circle cx=\"260\" cy=\"108\" r=\"11\" fill=\"#c68642\"/><path d=\"M242 150 V130 a18 18 0 0 1 36 0 V150Z\" fill=\"#ff8e3c\"/><path d=\"M50 99 a11 11 0 0 1 21 2 q-10 -6 -21 -2Z M112 95 a11 11 0 0 1 21 2 q-10 -6 -21 -2Z M250 99 a11 11 0 0 1 21 2 q-10 -6 -21 -2Z\" fill=\"#33272a\"/><rect x=\"20\" y=\"142\" width=\"280\" height=\"14\" rx=\"7\" fill=\"#6d4c41\"/><rect x=\"44\" y=\"156\" width=\"10\" height=\"24\" fill=\"#5a3d34\"/><rect x=\"266\" y=\"156\" width=\"10\" height=\"24\" fill=\"#5a3d34\"/><rect x=\"82\" y=\"136\" width=\"30\" height=\"8\" rx=\"2\" fill=\"#fffffe\"/><rect x=\"150\" y=\"132\" width=\"34\" height=\"12\" rx=\"2\" fill=\"#cdd5e0\"/><rect x=\"226\" y=\"137\" width=\"22\" height=\"7\" rx=\"2\" fill=\"#fffffe\"/><rect x=\"128\" y=\"134\" width=\"10\" height=\"9\" rx=\"2\" fill=\"#ffd166\"/></svg>",
+      "caption": "On Monday, the team reviews the incident together, without blame.",
+      "captionEs": "El lunes, el equipo revisa el incidente en conjunto, sin culpar a nadie."
+    }
+  ],
+  "hard": [
+    {
+      "word": "schedule",
+      "ipa": "/ˈskɛdʒul/",
+      "say": "SKE-yul"
+    },
+    {
+      "word": "months",
+      "ipa": "/mʌnθs/",
+      "say": "MANTHS"
+    },
+    {
+      "word": "worried",
+      "ipa": "/ˈwɝid/",
+      "say": "WE-rid"
+    },
+    {
+      "word": "discovered",
+      "ipa": "/dɪˈskʌvɚd/",
+      "say": "dis-KA-verd"
+    },
+    {
+      "word": "currency",
+      "ipa": "/ˈkɝənsi/",
+      "say": "KE-ren-si"
+    },
+    {
+      "word": "smoothly",
+      "ipa": "/ˈsmuðli/",
+      "say": "SMUDH-li"
+    }
   ]
- },
- "drills": [
-  {
-   "prompt": "Before the big launch, the team wrote a ____ plan in case the database went down.",
-   "options": [
-    "contingency",
-    "belated",
-    "impeccable",
-    "unprecedented"
-   ],
-   "answer": "contingency",
-   "why": "A contingency plan prepares you for a possible problem.",
-   "whyEs": "«Contingency plan» es el plan B para un problema posible, como una caída de la base de datos. «Belated» es tardío, «impeccable» es perfecto y «unprecedented» es sin precedentes, y ninguno forma esa expresión con «plan»."
-  },
-  {
-   "prompt": "The security team will ____ every line of the new login code before it goes live.",
-   "options": [
-    "scrutinize",
-    "mitigate",
-    "contingency",
-    "impeccable"
-   ],
-   "answer": "scrutinize",
-   "why": "To scrutinize is to examine something very carefully.",
-   "whyEs": "«Scrutinize» es revisar algo con lupa, justo lo que se hace con código delicado. «Mitigate» reduce un daño, no revisa código, y «contingency» e «impeccable» no son verbos."
-  },
-  {
-   "prompt": "Sorry for this ____ reply, but I only saw your message this morning.",
-   "options": [
-    "belated",
-    "unprecedented",
-    "impeccable",
-    "contingency"
-   ],
-   "answer": "belated",
-   "why": "Belated means later than it should have been.",
-   "whyEs": "«Belated» describe algo que llega tarde, como una respuesta o una felicitación. «Unprecedented» es sin precedentes, «impeccable» es perfecto y «contingency» es un sustantivo."
-  },
-  {
-   "prompt": "Black Friday brought ____ traffic to the store, far more than in any previous year.",
-   "options": [
-    "unprecedented",
-    "belated",
-    "impeccable",
-    "contingency"
-   ],
-   "answer": "unprecedented",
-   "why": "Unprecedented means it had never happened before.",
-   "whyEs": "«Unprecedented» indica que algo nunca había pasado, y la frase lo confirma con «far more than in any previous year». «Belated» es tardío, «impeccable» es perfecto y «contingency» es un sustantivo."
-  }
- ],
- "speak": "How does your team react when a serious bug reaches production, and what makes a review after an incident truly blameless?",
- "speakHelpEs": "Explica primero qué hace tu equipo en el momento del incidente y después cómo es la revisión posterior. Frases útiles: «The first thing we do is…» (Lo primero que hacemos es…), «We focus on the process, not the person» (Nos enfocamos en el proceso, no en la persona), «One lesson we learned was…» (Una lección que aprendimos fue…).",
- "rev": 2,
- "scenes": [
-  {
-   "at": 0,
-   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7e67\"/><stop offset=\"1\" stop-color=\"#ffd29d\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"#264653\"/><rect x=\"20\" y=\"16\" width=\"170\" height=\"110\" rx=\"4\" fill=\"url(#s)\"/><circle cx=\"120\" cy=\"98\" r=\"22\" fill=\"#fff3b0\"><animate attributeName=\"r\" values=\"22;24.5;22\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><path d=\"M20 126 V96 H38 V84 H54 V100 H66 V76 H84 V104 H100 V90 H118 V108 H134 V80 H150 V98 H166 V88 H190 V126Z\" fill=\"#7a3e48\"/><path d=\"M105 16 V126 M20 71 H190\" stroke=\"#1b323c\" stroke-width=\"4\"/><rect x=\"20\" y=\"16\" width=\"170\" height=\"110\" rx=\"4\" fill=\"none\" stroke=\"#1b323c\" stroke-width=\"5\"/><rect x=\"222\" y=\"20\" width=\"62\" height=\"52\" rx=\"5\" fill=\"#fff\"/><rect x=\"222\" y=\"20\" width=\"62\" height=\"16\" rx=\"5\" fill=\"#e76f51\"/><rect x=\"222\" y=\"30\" width=\"62\" height=\"6\" fill=\"#e76f51\"/><path d=\"M230 44 h8 M242 44 h8 M254 44 h8 M266 44 h8 M230 54 h8 M242 54 h8 M254 54 h8 M266 54 h8 M230 64 h8 M242 64 h8 M254 64 h8\" stroke=\"#d3d8e0\" stroke-width=\"5\"/><circle cx=\"270\" cy=\"64\" r=\"7\" fill=\"none\" stroke=\"#e76f51\" stroke-width=\"2.5\"/><rect y=\"136\" width=\"320\" height=\"6\" fill=\"#8a5a3b\"/><rect y=\"142\" width=\"320\" height=\"38\" fill=\"#b5835a\"/><rect x=\"196\" y=\"76\" width=\"96\" height=\"62\" rx=\"5\" fill=\"#1d1f2b\"/><rect x=\"201\" y=\"81\" width=\"86\" height=\"52\" rx=\"2\" fill=\"#f4f7fb\"/><path d=\"M184 138 H304 L296 146 H192Z\" fill=\"#c4cbd6\"/><circle cx=\"212\" cy=\"93\" r=\"5\" fill=\"#2a9d8f\"><animate attributeName=\"r\" values=\"5;6;5\" dur=\"2.4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"0s\"/></circle><circle cx=\"212\" cy=\"107\" r=\"5\" fill=\"#2a9d8f\"><animate attributeName=\"r\" values=\"5;6;5\" dur=\"2.4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"-0.8s\"/></circle><circle cx=\"212\" cy=\"121\" r=\"5\" fill=\"#2a9d8f\"><animate attributeName=\"r\" values=\"5;6;5\" dur=\"2.4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"-1.6s\"/></circle><path d=\"M209.5 93 l2 2 l3.5 -4 M209.5 107 l2 2 l3.5 -4 M209.5 121 l2 2 l3.5 -4\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"222\" y=\"91\" width=\"44\" height=\"4\" rx=\"2\" fill=\"#9fb3c8\"/><rect x=\"222\" y=\"105\" width=\"36\" height=\"4\" rx=\"2\" fill=\"#9fb3c8\"/><rect x=\"222\" y=\"119\" width=\"50\" height=\"4\" rx=\"2\" fill=\"#9fb3c8\"/><rect x=\"40\" y=\"118\" width=\"20\" height=\"20\" rx=\"3\" fill=\"#e9c46a\"/><path d=\"M60 123 h4 a5 5 0 0 1 0 10 h-4\" fill=\"none\" stroke=\"#e9c46a\" stroke-width=\"3\"/><g><path d=\"M45 112 q-3 -5 0 -10 M53 112 q-3 -5 0 -10\" stroke=\"#fdf0d5\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;0 -4;0 4;0 0\" dur=\"3s\" repeatCount=\"indefinite\" keyTimes=\"0;.5;.5;1\"/><animate attributeName=\"opacity\" values=\"1;0;0;1\" dur=\"3s\" repeatCount=\"indefinite\" keyTimes=\"0;.45;.55;1\"/></g><rect x=\"88\" y=\"128\" width=\"62\" height=\"10\" rx=\"2\" fill=\"#e6e1d6\"/><rect x=\"92\" y=\"124\" width=\"56\" height=\"6\" rx=\"2\" fill=\"#f6f2ea\"/></svg>",
-   "caption": "The Friday release goes out, and every test looks green.",
-   "captionEs": "El lanzamiento del viernes sale y todas las pruebas se ven en verde."
-  },
-  {
-   "at": 2,
-   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#0d1b2a\"/><circle cx=\"30\" cy=\"160\" r=\"40\" fill=\"#13253a\"/><circle cx=\"300\" cy=\"20\" r=\"34\" fill=\"#13253a\"/><rect x=\"40\" y=\"16\" width=\"240\" height=\"134\" rx=\"8\" fill=\"#1b263b\"/><rect x=\"48\" y=\"24\" width=\"224\" height=\"118\" rx=\"4\" fill=\"#0f1724\"/><rect x=\"148\" y=\"150\" width=\"24\" height=\"12\" fill=\"#415a77\"/><rect x=\"118\" y=\"160\" width=\"84\" height=\"8\" rx=\"4\" fill=\"#415a77\"/><rect x=\"58\" y=\"32\" width=\"50\" height=\"8\" rx=\"4\" fill=\"#ff4d6d\"/><rect x=\"114\" y=\"32\" width=\"30\" height=\"8\" rx=\"4\" fill=\"#415a77\"/><rect x=\"150\" y=\"32\" width=\"22\" height=\"8\" rx=\"4\" fill=\"#415a77\"/><path d=\"M58 56 H262 M58 84 H262 M58 112 H262\" stroke=\"#22324a\" stroke-width=\"1.5\"/><path d=\"M160 114 L176 96 L190 104 L206 58 L220 72 L236 44 L262 50 V134 H160Z\" fill=\"#ff4d6d\" opacity=\".18\"><animate attributeName=\"d\" values=\"M160 114 L176 96 L190 104 L206 58 L220 72 L236 44 L262 50 V134 H160Z;M160 114 L176 99 L190 101 L206 63 L220 69 L236 39 L262 52 V134 H160Z;M160 114 L176 96 L190 104 L206 58 L220 72 L236 44 L262 50 V134 H160Z\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></path><polyline points=\"58,120 80,116 100,122 122,114 144,118 160,114\" fill=\"none\" stroke=\"#4ade80\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polyline points=\"160,114 176,96 190,104 206,58 220,72 236,44 262,50\" fill=\"none\" stroke=\"#ff4d6d\" stroke-width=\"3.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><animate attributeName=\"points\" values=\"160,114 176,96 190,104 206,58 220,72 236,44 262,50;160,114 176,99 190,101 206,63 220,69 236,39 262,52;160,114 176,96 190,104 206,58 220,72 236,44 262,50\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></polyline><circle cx=\"236\" cy=\"44\" r=\"11\" fill=\"#ff4d6d\" opacity=\".3\"><animate attributeName=\"cy\" values=\"44;39;44\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/><animate attributeName=\"r\" values=\"11;16;11\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/><animate attributeName=\"opacity\" values=\".3;.1;.3\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><circle cx=\"236\" cy=\"44\" r=\"5\" fill=\"#ff4d6d\"><animate attributeName=\"cy\" values=\"44;39;44\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><g transform=\"rotate(-10 262 140)\"><rect x=\"226\" y=\"116\" width=\"72\" height=\"46\" rx=\"6\" fill=\"#ffb703\"/><rect x=\"226\" y=\"126\" width=\"72\" height=\"9\" fill=\"#5c4400\"/><rect x=\"234\" y=\"143\" width=\"15\" height=\"11\" rx=\"2\" fill=\"#fff1c1\"/><rect x=\"256\" y=\"147\" width=\"32\" height=\"4\" rx=\"2\" fill=\"#a87a00\"/></g><circle cx=\"292\" cy=\"114\" r=\"13\" fill=\"#e63946\" stroke=\"#0d1b2a\" stroke-width=\"3\"><animate attributeName=\"r\" values=\"13;14.5;13\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><path d=\"M286 108 L298 120 M298 108 L286 120\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>",
-   "caption": "Failed card payments make the chart spike in red.",
-   "captionEs": "Los pagos con tarjeta fallidos hacen que la gráfica se dispare en rojo."
-  },
-  {
-   "at": 4,
-   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7b5cff\"/><stop offset=\"1\" stop-color=\"#c3a6ff\"/></linearGradient></defs><rect width=\"320\" height=\"180\" fill=\"url(#b)\"/><rect y=\"150\" width=\"320\" height=\"30\" fill=\"#5a3fc0\"/><rect x=\"128\" y=\"50\" width=\"64\" height=\"104\" rx=\"6\" fill=\"#2b2d42\"/><rect x=\"136\" y=\"60\" width=\"48\" height=\"24\" rx=\"3\" fill=\"#3d405b\"/><rect x=\"136\" y=\"90\" width=\"48\" height=\"24\" rx=\"3\" fill=\"#3d405b\"/><rect x=\"136\" y=\"120\" width=\"48\" height=\"24\" rx=\"3\" fill=\"#3d405b\"/><circle cx=\"144\" cy=\"72\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"153\" cy=\"72\" r=\"3\" fill=\"#ffd166\"><animate attributeName=\"opacity\" values=\"1;.25;1\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><circle cx=\"144\" cy=\"102\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"153\" cy=\"102\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"144\" cy=\"132\" r=\"3\" fill=\"#06d6a0\"/><circle cx=\"153\" cy=\"132\" r=\"3\" fill=\"#ffd166\"><animate attributeName=\"opacity\" values=\"1;.25;1\" dur=\"2s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\" begin=\"-1s\"/></circle><path d=\"M162 72 h16 M162 102 h16 M162 132 h16\" stroke=\"#8d99ae\" stroke-width=\"3\" stroke-linecap=\"round\"/><g><path d=\"M234 70 A80 60 0 0 0 88 70\" fill=\"none\" stroke=\"#ffd166\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M76 62 L100 66 L84 84Z\" fill=\"#ffd166\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-4 0;0 0\" dur=\"2.5s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></g><rect x=\"18\" y=\"86\" width=\"50\" height=\"34\" rx=\"7\" fill=\"#06d6a0\"/><path d=\"M33 103 l7 7 l13 -14\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g><rect x=\"252\" y=\"86\" width=\"50\" height=\"34\" rx=\"7\" fill=\"#ef476f\"/><path d=\"M265 98 L285 98 M264 105 L286 105 M266 112 L284 112\" stroke=\"#2b2d42\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"275\" cy=\"105\" rx=\"7\" ry=\"9\" fill=\"#2b2d42\"/><circle cx=\"275\" cy=\"94\" r=\"4.5\" fill=\"#2b2d42\"/><path d=\"M272 90 l-3 -4 M278 90 l3 -4\" stroke=\"#2b2d42\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"rotate\" values=\"-3 277 103;3 277 103;-3 277 103\" dur=\"4s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></g><rect x=\"100\" y=\"161\" width=\"120\" height=\"10\" rx=\"5\" fill=\"#3d2a8f\"/><rect x=\"100\" y=\"161\" width=\"72\" height=\"10\" rx=\"5\" fill=\"#ffd166\"/><circle cx=\"40\" cy=\"30\" r=\"3\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"286\" cy=\"34\" r=\"4\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"252\" cy=\"20\" r=\"2\" fill=\"#fff\" opacity=\".7\"/></svg>",
-   "caption": "The team rolls back to the previous, stable version.",
-   "captionEs": "El equipo vuelve a la versión anterior y estable."
-  },
-  {
-   "at": 7,
-   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#fef6e4\"/><rect y=\"0\" width=\"320\" height=\"10\" fill=\"#f3d2c1\"/><rect x=\"70\" y=\"16\" width=\"180\" height=\"78\" rx=\"4\" fill=\"#fff\" stroke=\"#8d99ae\" stroke-width=\"4\"/><rect x=\"84\" y=\"28\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#ffd166\"/><rect x=\"112\" y=\"30\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#8bd3dd\"/><rect x=\"140\" y=\"28\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#f582ae\"/><rect x=\"168\" y=\"30\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#a0e7a0\"/><path d=\"M86 74 H234\" stroke=\"#8d99ae\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"74\" r=\"5\" fill=\"#2cb67d\"/><circle cx=\"140\" cy=\"74\" r=\"5\" fill=\"#ef4565\"><animate attributeName=\"r\" values=\"5;6.5;5\" dur=\"2.5s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><circle cx=\"180\" cy=\"74\" r=\"5\" fill=\"#ffd166\"/><circle cx=\"220\" cy=\"74\" r=\"5\" fill=\"#2cb67d\"/><g><circle cx=\"218\" cy=\"42\" r=\"11\" fill=\"none\" stroke=\"#3da9fc\" stroke-width=\"4\"/><path d=\"M226 50 L236 60\" stroke=\"#3da9fc\" stroke-width=\"5\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-12 3;0 0\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></g><circle cx=\"60\" cy=\"108\" r=\"11\" fill=\"#f1c27d\"/><path d=\"M42 150 V130 a18 18 0 0 1 36 0 V150Z\" fill=\"#f582ae\"/><circle cx=\"122\" cy=\"104\" r=\"11\" fill=\"#8d5524\"/><path d=\"M104 150 V126 a18 18 0 0 1 36 0 V150Z\" fill=\"#3da9fc\"/><circle cx=\"198\" cy=\"104\" r=\"11\" fill=\"#e0ac69\"><animate attributeName=\"cy\" values=\"104;101.5;104\" dur=\"3s\" repeatCount=\"indefinite\" calcMode=\"spline\" keyTimes=\"0;.5;1\" keySplines=\".45 0 .55 1;.45 0 .55 1\"/></circle><path d=\"M180 150 V126 a18 18 0 0 1 36 0 V150Z\" fill=\"#2cb67d\"/><circle cx=\"260\" cy=\"108\" r=\"11\" fill=\"#c68642\"/><path d=\"M242 150 V130 a18 18 0 0 1 36 0 V150Z\" fill=\"#ff8e3c\"/><path d=\"M50 99 a11 11 0 0 1 21 2 q-10 -6 -21 -2Z M112 95 a11 11 0 0 1 21 2 q-10 -6 -21 -2Z M250 99 a11 11 0 0 1 21 2 q-10 -6 -21 -2Z\" fill=\"#33272a\"/><rect x=\"20\" y=\"142\" width=\"280\" height=\"14\" rx=\"7\" fill=\"#6d4c41\"/><rect x=\"44\" y=\"156\" width=\"10\" height=\"24\" fill=\"#5a3d34\"/><rect x=\"266\" y=\"156\" width=\"10\" height=\"24\" fill=\"#5a3d34\"/><rect x=\"82\" y=\"136\" width=\"30\" height=\"8\" rx=\"2\" fill=\"#fffffe\"/><rect x=\"150\" y=\"132\" width=\"34\" height=\"12\" rx=\"2\" fill=\"#cdd5e0\"/><rect x=\"226\" y=\"137\" width=\"22\" height=\"7\" rx=\"2\" fill=\"#fffffe\"/><rect x=\"128\" y=\"134\" width=\"10\" height=\"9\" rx=\"2\" fill=\"#ffd166\"/></svg>",
-   "caption": "On Monday, the team reviews the incident together, without blame.",
-   "captionEs": "El lunes, el equipo revisa el incidente en conjunto, sin culpar a nadie."
-  }
- ]
 }
