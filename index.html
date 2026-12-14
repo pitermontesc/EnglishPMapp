@@ -19,7 +19,13 @@
   <div class="topbar">
     <header class="top">
       <h1 class="brand"><img class="logo" src="./icons/icon-192.png" alt="" width="32" height="32"><span>Daily <span class="brand-accent">English</span></span></h1>
-      <div class="meta"><span id="today-date"></span><span class="chip" id="streak">Streak 0 days</span></div>
+      <div class="meta"><span id="today-date"></span>
+        <a class="hud" id="hud" href="#progress" aria-label="Your progress">
+          <span class="hud-streak" id="hud-streak" data-icon="flame"><span id="streak">No streak yet</span></span>
+          <span class="hud-goal" id="hud-goal"><span class="ring" aria-hidden="true"></span><span id="hud-xp">0/50 XP</span></span>
+          <span class="hud-level" id="hud-level">Lv 1</span>
+        </a>
+      </div>
     </header>
     <nav class="tabs" aria-label="Sections">
       <a href="#today" data-tab="today" data-icon="book">Today</a>
@@ -35,6 +41,20 @@
   </div>
 
   <section class="view" id="view-today">
+    <div class="goalbar" id="goalbar">
+      <div class="gb-ring ring" id="gb-ring"><span class="gb-n" id="gb-xp">0</span><span class="gb-u">/ <span id="gb-goal">50</span> XP</span></div>
+      <div class="gb-body">
+        <p class="gb-title" id="gb-title">Today's goal</p>
+        <p class="gb-text" id="gb-text"></p>
+        <ol class="week" id="gb-week" aria-label="This week"></ol>
+      </div>
+      <a class="gb-level" href="#progress" aria-label="Your level">
+        <span class="lvl-badge" id="gb-lvl">1</span>
+        <span class="gb-lv-body"><span class="gb-lv-title" id="gb-lvl-title">Newcomer</span>
+          <span class="lvl-track" aria-hidden="true"><span class="lvl-fill" id="gb-lvl-fill"></span></span>
+          <span class="gb-lv-text" id="gb-lvl-text">0 / 100 XP to level 2</span></span>
+      </a>
+    </div>
     <nav class="plan" id="plan" aria-label="Today's plan"></nav>
     <div class="card story" id="story-card">
       <div class="cover" id="story-cover" hidden></div>
@@ -61,6 +81,7 @@
         <div class="done-body">
           <p class="done-title" id="done-title">Story complete</p>
           <p class="hint" id="done-text"></p>
+          <p class="done-xp" id="done-xp"></p>
           <div class="row">
             <button class="primary pill" id="done-fix">Practice the words to fix</button>
             <button class="pill" id="done-again">Read it again</button>
@@ -76,6 +97,7 @@
         </div>
         <div class="reader-progress">
           <span id="reader-pos">Sentence 1 of 1</span>
+          <span class="combo" id="combo" hidden></span>
           <div class="track" aria-hidden="true"><div class="fill" id="reader-fill"></div></div>
         </div>
         <div class="reader-main">
@@ -154,6 +176,35 @@
   </section>
 
   <section class="view" id="view-progress">
+    <div class="rewards">
+      <div class="card level-card">
+        <div class="lv-head">
+          <span class="lvl-badge big" id="pg-lvl">1</span>
+          <div>
+            <h3 data-icon="trophy">Level</h3>
+            <h2 id="pg-lvl-title">Newcomer</h2>
+            <p class="hint" id="pg-lvl-text">0 / 100 XP to level 2</p>
+          </div>
+        </div>
+        <span class="lvl-track" aria-hidden="true"><span class="lvl-fill" id="pg-lvl-fill"></span></span>
+        <p class="small" id="pg-total">0 XP in total</p>
+      </div>
+      <div class="card streak-card">
+        <div class="row" style="justify-content:space-between"><h3 data-icon="flame">Streak</h3><span class="chip" id="pg-best">Best: 0 days</span></div>
+        <p class="streak-big"><span id="pg-streak">0</span> <span class="hint" id="pg-streak-l">days in a row</span></p>
+        <ol class="week big" id="pg-week" aria-label="This week"></ol>
+        <p class="hint" id="pg-streak-text"></p>
+      </div>
+      <div class="card heat-card">
+        <div class="row" style="justify-content:space-between"><h3 data-icon="calendar">Last 12 weeks</h3><span class="heat-key" aria-hidden="true">Less <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i> More</span></div>
+        <div class="heat" id="heat" role="img" aria-label="Practice over the last 12 weeks"></div>
+        <p class="hint">Each square is a day. Orange: twice your goal or more.</p>
+      </div>
+    </div>
+    <div class="card badges-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="award">Badges</h3><span class="chip" id="badge-chip">0 of 15</span></div>
+      <div class="badges" id="badges"></div>
+    </div>
     <div class="stats">
       <div class="stat" data-icon="flame"><div class="n" id="st-streak">0</div><div class="l">day streak</div></div>
       <div class="stat" data-icon="calendar"><div class="n" id="st-days">0</div><div class="l">days practiced</div></div>
@@ -204,6 +255,13 @@
       <p class="hint">Snow, lights on the top bar and a Santa hat for Ravncito. With reduced motion turned on in your system, the snow does not fall.</p>
       <label class="check"><input type="checkbox" id="set-es"> <span>Show Spanish translations</span></label>
       <p class="hint">Off: the story, vocabulary, exercises and Speak freely are shown in English only; pronunciation tips stay in Spanish. You can also switch it with Español in the reading bar.</p>
+    </div>
+    <div class="card">
+      <h3 data-icon="goal">Goal and rewards</h3>
+      <label class="field"><span>Daily goal</span><select id="set-goal"></select></label>
+      <p class="hint">XP comes from every sentence you read (more when it is understood well), the whole story, exercises, words you fix, cards you review and Speak freely. Reaching the goal keeps your streak glowing.</p>
+      <label class="check"><input type="checkbox" id="set-sounds"> <span>Sound effects for XP, goals and badges</span></label>
+      <p class="hint">Short chimes. They never play while the microphone is listening.</p>
     </div>
     <div class="card">
       <h3 data-icon="database">Your data</h3>

@@ -24,6 +24,8 @@ import { findGist, readGist, createGist, writeGist } from "./platform/gist.js";
 import { mergeSides } from "./core/sync.js";
 import STARTER from "./lessons/starter.json";
 import { norm, words, docId, align, alignPrefix, expectedPhrases as phrasesOf, accuracy as accuracyOf, percent, grade, dateKey, addDays, nextReview, streak as streakOf } from "./core/text.js";
+import { readXp, statsOf, badgesOf, weekOf, heatmapOf, levelOf, GOALS, DEFAULT_GOAL, XP } from "./core/game.js";
+import * as G from "./game-ui.js";
 import { pauseFactor as factorOf, takeProgress, silenceWait, createVoiceMeter, bestShown } from "./core/take.js";
 
 const $ = (id) => document.getElementById(id);
@@ -36,7 +38,7 @@ const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the 
 // ---------- state ----------
 let dict = null, sample = null;
 let lesson = null, lessonIsToday = false;
-let session = { date: TODAY, reads: {}, missed: [], drills: {}, speak: "" };
+let session = { date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0 };
 let allSessions = [], troub = {}, vocabDocs = {};
 let rec = null; // active recording, see startRec()
 function save(col, id, body) { store.set(col, id, body).catch((e) => status("Could not save: " + ((e && e.code) || "error") + ". Your results stay on screen.")); }
@@ -518,7 +520,14 @@ function paintSentence(li, text, heardText, okIdx) {
 function gradeSentence(idx, heardText, okIdx) {
   const li = items()[idx], text = lesson.sentences[idx];
   const g = paintSentence(li, text, heardText, okIdx);
-  session.reads[idx] = { heard: heardText, hit: g.hit, total: g.total, ok: okIdx || [] };
+  const prev = session.reads[idx], pct = percent(g.hit, g.total);
+  const xp = Math.max(prev ? (prev.xp || readXp(prev.hit, prev.total)) : 0, readXp(g.hit, g.total));
+  session.reads[idx] = { heard: heardText, hit: g.hit, total: g.total, ok: okIdx || [], xp };
+  // Three or more sentences in a row at 90% or better: a combo, worth a little extra XP.
+  combo = pct >= 90 ? combo + 1 : 0;
+  let comboNote = "";
+  if (combo >= 3) { session.bonus = (session.bonus || 0) + Math.min(combo, 5); comboNote = "Combo ×" + combo; }
+  showCombo();
   const touched = [];
   g.missed.forEach((m) => {
     if (m.word.length < 3) return;
@@ -531,8 +540,15 @@ function gradeSentence(idx, heardText, okIdx) {
   renderFix(); renderHard(); updateAcc(); renderProgress();
   li.classList.remove("just-graded"); void li.offsetWidth; li.classList.add("just-graded");
   // Finishing the story: bring the summary into view above the reading bar, and celebrate.
-  if (!wasDone && !$("story-done").hidden) { setTimeout(() => ensureVisible($("story-done")), 350); celebrate(); }
-  else cheerSentence(percent(g.hit, g.total), g.missed, li);
+  const finished = !wasDone && !$("story-done").hidden;
+  if (finished) { setTimeout(() => ensureVisible($("story-done")), 350); celebrate(); }
+  else cheerSentence(pct, g.missed, li);
+  renderGame({ anchor: li.querySelector(".score:not([hidden])") || li, extra: finished ? "Story complete" : comboNote, tune: finished || pct >= 100 ? "perfect" : comboNote ? "combo" : "ok" });
+}
+let combo = 0;
+function showCombo() {
+  const c = $("combo"); c.hidden = combo < 2;
+  if (combo >= 2) { c.textContent = "×" + combo + " combo"; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
 }
 // One switch for every Spanish line in the app: translations, explanations, captions and help.
 // It lives in the reading bar (Español) and in Settings; both show the same state.
@@ -683,6 +699,10 @@ function greet() {
   const n = count(), read = Object.keys(session.reads).length;
   if (!n || read >= n || !$("view-today").classList.contains("on")) return;
   const hi = isXmas() ? seasonGreeting() + " " : "";
+  const sk = streak();
+  if (!read && sk > 0 && !allSessions.some((s) => s.date === TODAY && s.accuracy != null)) {
+    reactBuddy("wave", hi + "Welcome back! Read one sentence to keep your " + sk + "-day streak.", 5600); return;
+  }
   reactBuddy("wave", hi + (read ? "Welcome back! Let's keep reading." : (hi ? "I'm Ravncito. " : "Hi, I'm Ravncito! ") + "Press Read and read the first sentence aloud."), 5200);
 }
 // Shown under the story once every sentence has a result.
@@ -696,6 +716,8 @@ function renderDone() {
     ? (missed === 1 ? "1 word was not understood. Practice it" : missed + " words were not understood. Practice them") + ", then read the story again."
     : "Every word was understood. Try the exercises or speak freely next.";
   $("done-fix").hidden = !missed;
+  const st = gameStats();
+  $("done-xp").textContent = "+" + st.today + " XP today · Level " + st.level.level + " " + st.level.title;
   box.hidden = false;
 }
 // Today's plan: the four parts of the daily practice, each with its state; a tap jumps there.
@@ -706,16 +728,16 @@ function renderPlan() {
   const toFix = missed.filter((w) => !(troub[w].hits > 0)).length;
   const ds = lesson.drills || [], answered = ds.filter((d, i) => session.drills[i] != null).length;
   const steps = [
-    { label: "Read the story", target: "story-card", done: storyDone, detail: read + "/" + n },
-    { label: "Fix words", target: "fix-card", done: storyDone && toFix === 0, detail: missed.length ? (toFix ? toFix + " left" : "All said well") : (storyDone ? "None to fix" : "After reading") },
-    { label: "Exercises", target: "drill-card", done: ds.length > 0 && answered === ds.length, detail: answered + "/" + ds.length },
-    { label: "Speak freely", target: "speak-card", done: !!session.speak, detail: session.speak ? "Done" : "About a minute" },
+    { label: "Read the story", target: "story-card", done: storyDone, detail: read + "/" + n, xp: (n - read) * (XP.sentence + XP.perfect) + (storyDone ? 0 : XP.story) },
+    { label: "Fix words", target: "fix-card", done: storyDone && toFix === 0, detail: missed.length ? (toFix ? toFix + " left" : "All said well") : (storyDone ? "None to fix" : "After reading"), xp: toFix * XP.fixed },
+    { label: "Exercises", target: "drill-card", done: ds.length > 0 && answered === ds.length, detail: answered + "/" + ds.length, xp: (ds.length - answered) * (XP.drill + XP.drillRight) },
+    { label: "Speak freely", target: "speak-card", done: !!session.speak, detail: session.speak ? "Done" : "About a minute", xp: session.speak ? 0 : XP.speak },
   ];
   const box = $("plan"); box.textContent = "";
   steps.forEach((st, i) => {
     const current = !st.done && steps.findIndex((x) => !x.done) === i;
     const a = el("a", "step" + (st.done ? " done" : "") + (current ? " current" : "")); a.href = "#today";
-    a.append(el("span", "step-n", st.done ? "✓" : String(i + 1)), el("span", "step-l", st.label), el("span", "step-d", st.detail));
+    a.append(el("span", "step-n", st.done ? "✓" : String(i + 1)), el("span", "step-l", st.label), el("span", "step-x", !st.done && st.xp > 0 ? "+" + st.xp + " XP" : ""), el("span", "step-d", st.detail));
     a.setAttribute("aria-label", st.label + ": " + (st.done ? "done" : st.detail));
     a.onclick = (e) => { e.preventDefault(); goToCard(st.target); };
     box.appendChild(a);
@@ -728,7 +750,7 @@ function goToCard(id) {
 }
 function saveSession() {
   if (!lesson) return;
-  const body = { date: TODAY, lesson: lesson.date, title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", accuracy: accuracy(session), updatedAt: new Date().toISOString() };
+  const body = { date: TODAY, lesson: lesson.date, title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
   let found = false; allSessions = allSessions.map((s) => { if (s.date === TODAY) { found = true; return body; } return s; }); if (!found) allSessions.push(body);
   save("sessions", TODAY, body);
 }
@@ -746,9 +768,12 @@ function wordRow(t) {
   b2.onclick = () => {
     toggleRec({ key: "w" + t.word, btn: b2, live, done: (text) => {
       const ok = words(text).indexOf(t.word) >= 0;
+      const first = ok && !(session.fixed || []).includes(t.word);
       if (ok) { t.hits = (t.hits || 0) + 1; saveWord(t.word); }
+      if (first) { session.fixed = (session.fixed || []).concat(t.word); saveSession(); }
       live.textContent = ok ? "Understood: “" + t.word + "”. Well done." : "Heard “" + text + "”. Listen again and retry.";
       renderProgress(); renderPlan();
+      if (first) renderGame({ anchor: b2, tune: "perfect" });
     } });
   };
   const acts = el("div", "word-actions"); acts.append(b1, b2);
@@ -853,7 +878,11 @@ function gradeVocab(v, knew) {
   const id = docId(v.word); let d = vocabDocs[id]; if (!d) return;
   d = vocabDocs[id] = Object.assign({}, d, nextReview(d.step, knew, TODAY), { lastReview: TODAY });
   save("vocab", id, d);
+  const first = !(session.reviews || []).includes(id);
+  if (first) { session.reviews = (session.reviews || []).concat(id); saveSession(); }
+  const anchor = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".vcard") : null;
   renderDue(); renderProgress();
+  if (first) renderGame({ anchor: anchor && anchor.isConnected ? anchor : $("due-chip"), tune: knew ? "ok" : "tap" });
 }
 function renderDrills() {
   const box = $("drills"); box.textContent = "";
@@ -862,7 +891,7 @@ function renderDrills() {
     const opts = el("div", "row"), note = el("div", "small hint");
     (d.options || []).forEach((o) => {
       const b = el("button", "opt", o);
-      b.onclick = () => { session.drills[i] = o; saveSession(); paint(); updateDrillChip(); Array.from(opts.children).forEach((x) => { if (x === b || x.classList.contains("right")) x.classList.add("just"); }); };
+      b.onclick = () => { session.drills[i] = o; saveSession(); paint(); updateDrillChip(); Array.from(opts.children).forEach((x) => { if (x === b || x.classList.contains("right")) x.classList.add("just"); }); renderGame({ anchor: b, tune: o === d.answer ? "perfect" : "tap" }); };
       opts.appendChild(b);
     });
     function paint() {
@@ -889,7 +918,7 @@ function wireSpeak() {
   const btn = $("speak-rec");
   btn.classList.add("pill"); setButton(btn, "mic", "Start speaking");
   $("speak-fb").classList.add("pill");
-  btn.onclick = () => toggleRec({ key: "speak", btn, live: $("speak-live"), done: (t) => { session.speak = ((session.speak || "") + " " + t).trim(); $("speak-text").textContent = session.speak; updateAIButtons(); saveSession(); } });
+  btn.onclick = () => toggleRec({ key: "speak", btn, live: $("speak-live"), done: (t) => { session.speak = ((session.speak || "") + " " + t).trim(); $("speak-text").textContent = session.speak; updateAIButtons(); saveSession(); renderPlan(); renderGame({ anchor: btn, tune: "perfect" }); } });
   $("speak-fb").onclick = () => {
     if (!sample || !session.speak) return;
     const out = $("speak-feedback"), b = $("speak-fb"); out.hidden = false; out.textContent = "Thinking…"; b.disabled = true;
@@ -914,6 +943,111 @@ function updateAIButtons() {
   $("make-lesson").hidden = !(sample && needToday);
 }
 
+// ---------- rewards: XP, the daily goal, levels, streaks and badges ----------
+// Worked out from the saved sessions each time (see core/game.js), so they sync with them.
+const GOAL_HINT = { 30: "a few sentences", 50: "about 4 sentences", 100: "about 8 sentences", 150: "most of a story" };
+function goal() { const g = +getSetting("dailyGoal", DEFAULT_GOAL); return GOALS.some((x) => x.xp === g) ? g : DEFAULT_GOAL; }
+function lessonOf(id) { return (lesson && lesson.date === id) ? lesson : store.get("lessons", id) || undefined; }
+function gameStats() { return statsOf(allSessions, lessonOf, troub, vocabDocs, TODAY, goal()); }
+let lastGame = null;
+// Repaints every reward surface. With an anchor, "+N XP" rises from it; then the daily goal,
+// a new level and new badges are celebrated, one after another, without blocking the page.
+function renderGame(opts = {}) {
+  const st = gameStats(), sk = streak(), badges = badgesOf(st, sk);
+  renderHud(st, sk); renderGoalbar(st, sk); renderRewards(st, sk, badges);
+  let seen = getSetting("seenBadges", null);
+  if (!Array.isArray(seen)) { seen = badges.filter((b) => b.done).map((b) => b.id); setSettings({ seenBadges: seen }); }
+  const prev = lastGame; lastGame = st;
+  if (!prev || opts.silent) return;
+  const gained = st.today - prev.today;
+  if (gained > 0) { G.xpPop(opts.anchor, gained, opts.extra); G.chime(opts.tune || "ok"); }
+  const queue = [];
+  if (prev.today < st.goal && st.today >= st.goal && getSetting("goalShown", "") !== TODAY) {
+    setSettings({ goalShown: TODAY });
+    queue.push(() => {
+      G.toast({ kind: "goal", icon: "flame", kicker: "Daily goal reached", title: st.today + " XP today", text: (sk > 1 ? sk + "-day streak. " : "Your streak has started. ") + "Come back tomorrow to keep it going.", ms: 5200 });
+      G.burst("sides"); G.chime("goal");
+    });
+  }
+  if (st.level.level > prev.level.level) {
+    queue.push(() => {
+      G.toast({ kind: "level", icon: "trophy", kicker: "Level up!", title: "Level " + st.level.level + " · " + st.level.title, text: (st.level.need - st.level.into) + " XP to level " + (st.level.level + 1) + ".", ms: 5200 });
+      G.burst("top", 160); G.chime("level");
+      reactBuddy("eureka", "Level " + st.level.level + "! You're a " + st.level.title + " now.", 4200);
+    });
+  }
+  const fresh = badges.filter((b) => b.done && !seen.includes(b.id));
+  if (fresh.length) setSettings({ seenBadges: seen.concat(fresh.map((b) => b.id)) });
+  fresh.forEach((b) => queue.push(() => { G.toast({ kind: "badge", icon: b.icon, kicker: "Badge unlocked", title: b.title, text: b.desc + ".", ms: 4600 }); G.chime("badge"); }));
+  queue.forEach((fn, i) => setTimeout(fn, 700 + i * 1500));
+}
+function renderHud(st, sk) {
+  const today = st.today > 0, hs = $("hud-streak");
+  hs.classList.toggle("lit", sk > 0 && today); hs.classList.toggle("risk", sk > 0 && !today);
+  hs.title = sk > 0 && !today ? "Practice today to keep your streak" : "";
+  $("hud-xp").textContent = st.today + "/" + st.goal + " XP";
+  const g = $("hud-goal"); G.ring(g, st.today / st.goal); g.classList.toggle("met", st.today >= st.goal);
+  $("hud-level").textContent = "Lv " + st.level.level;
+  $("hud").setAttribute("aria-label", (sk ? sk + "-day streak, " : "") + st.today + " of " + st.goal + " XP today, level " + st.level.level + ". Open Progress.");
+}
+function weekList(box, st) {
+  box.textContent = "";
+  weekOf(st.xpByDay, TODAY, st.goal).forEach((d) => {
+    const li = el("li", "day" + (d.met ? " met" : d.practiced ? " practiced" : "") + (d.today ? " today" : ""));
+    const dot = el("span", "d-dot"); if (d.met) dot.dataset.icon = "flame";
+    li.append(dot, el("span", "d-l", d.label));
+    li.title = shortDate(d.date) + ": " + d.xp + " XP"; li.setAttribute("aria-label", li.title);
+    box.appendChild(li);
+  });
+}
+function renderGoalbar(st, sk) {
+  const met = st.today >= st.goal, left = st.goal - st.today;
+  const prevN = +$("gb-xp").textContent || 0;
+  G.countTo($("gb-xp"), prevN, st.today);
+  $("gb-goal").textContent = st.goal;
+  G.ring($("gb-ring"), st.today / st.goal); $("gb-ring").classList.toggle("met", met);
+  $("goalbar").classList.toggle("met", met);
+  $("gb-title").textContent = met ? "Daily goal reached" : "Today's goal";
+  $("gb-text").textContent = met
+    ? (sk > 1 ? sk + "-day streak. " : "") + "Every extra XP still counts toward your next level."
+    : st.today === 0
+      ? (sk > 0 ? "Read one sentence to keep your " + sk + "-day streak alive." : "Read a few sentences to start a streak.")
+      : left + " XP to go, about " + Math.max(1, Math.ceil(left / 12)) + (left > 12 ? " sentences." : " sentence.");
+  weekList($("gb-week"), st);
+  const L = st.level;
+  $("gb-lvl").textContent = L.level; $("gb-lvl-title").textContent = L.title;
+  $("gb-lvl-fill").style.width = Math.round(100 * L.into / L.need) + "%";
+  $("gb-lvl-text").textContent = L.into + " / " + L.need + " XP to level " + (L.level + 1);
+}
+function renderRewards(st, sk, badges) {
+  const L = st.level;
+  $("pg-lvl").textContent = L.level; $("pg-lvl-title").textContent = L.title;
+  $("pg-lvl-text").textContent = (L.need - L.into) + " XP to level " + (L.level + 1);
+  $("pg-lvl-fill").style.width = Math.round(100 * L.into / L.need) + "%";
+  $("pg-total").textContent = st.total.toLocaleString("en-US") + " XP in total · " + st.today + " today";
+  $("pg-streak").textContent = sk; $("pg-streak-l").textContent = sk === 1 ? "day in a row" : "days in a row";
+  $("pg-best").textContent = "Best: " + Math.max(st.best, sk) + (Math.max(st.best, sk) === 1 ? " day" : " days");
+  weekList($("pg-week"), st);
+  $("pg-streak-text").textContent = st.today > 0 ? "Today counts. Come back tomorrow to make it " + (sk + 1) + "." : sk > 0 ? "Practice today to keep it going." : "Practice today to start one.";
+  const heat = $("heat"); heat.textContent = "";
+  heatmapOf(st.xpByDay, TODAY, st.goal).forEach((c) => {
+    const i = el("i", "s" + c.shade + (c.future ? " future" : "") + (c.date === TODAY ? " today" : ""));
+    if (!c.future) i.title = shortDate(c.date) + ": " + c.xp + " XP";
+    heat.appendChild(i);
+  });
+  const box = $("badges"); box.textContent = "";
+  badges.forEach((b) => {
+    const card = el("div", "badge" + (b.done ? " done" : ""));
+    const ic = el("span", "badge-ic"); ic.dataset.icon = b.done ? b.icon : "lock"; ic.setAttribute("aria-hidden", "true");
+    const body = el("div", "badge-body");
+    body.append(el("p", "badge-t", b.title), el("p", "badge-d", b.desc));
+    if (!b.done) { const tr = el("span", "lvl-track"), f = el("span", "lvl-fill"); f.style.width = Math.round(100 * b.have / b.n) + "%"; tr.appendChild(f); body.append(tr, el("p", "badge-n", b.have.toLocaleString("en-US") + " / " + b.n.toLocaleString("en-US"))); }
+    card.append(ic, body); card.setAttribute("aria-label", b.title + ": " + b.desc + (b.done ? ". Unlocked." : ". " + b.have + " of " + b.n + "."));
+    box.appendChild(card);
+  });
+  $("badge-chip").textContent = badges.filter((b) => b.done).length + " of " + badges.length;
+}
+
 // ---------- review + progress ----------
 function dueList() { return Object.values(vocabDocs).filter((d) => d.due && d.due <= TODAY).sort((a, b) => (a.due < b.due ? -1 : 1)); }
 function renderDue() {
@@ -931,7 +1065,7 @@ function renderProgress() {
   const done = allSessions.filter((s) => s.accuracy != null).sort((a, b) => (a.date < b.date ? 1 : -1));
   const st = streak();
   $("streak").textContent = st ? st + "-day streak" : "No streak yet";
-  $("streak").className = "chip" + (st ? " good" : ""); $("st-streak").textContent = st; $("st-days").textContent = done.length;
+  $("st-streak").textContent = st; $("st-days").textContent = done.length;
   $("st-acc").textContent = done.length ? Math.round(done.reduce((a, s) => a + s.accuracy, 0) / done.length) + "%" : "–";
   $("st-vocab").textContent = Object.keys(vocabDocs).length;
   const bars = $("bars"); bars.textContent = ""; $("bars-empty").hidden = done.length > 0;
@@ -998,6 +1132,10 @@ function renderSettings() {
   $("set-expect").checked = getSetting("expectWords", true);
   $("set-buddy").checked = getSetting("buddy", true);
   $("set-season").value = getSetting("season", "auto");
+  const gs = $("set-goal");
+  if (!gs.options.length) GOALS.forEach((g) => { const o = el("option", "", g.label + ": " + g.xp + " XP a day (" + GOAL_HINT[g.xp] + ")"); o.value = g.xp; gs.appendChild(o); });
+  gs.value = String(goal());
+  $("set-sounds").checked = getSetting("sounds", true);
   const chip = $("ai-chip"); chip.textContent = sample ? "Connected" : "No API key"; chip.className = "chip " + (sample ? "good" : "mark");
   const info = $("dev-info"); info.textContent = "";
   const platformName = { web: "Web browser", ios: "Mac app" }[PLATFORM] || PLATFORM;
@@ -1009,6 +1147,8 @@ function renderSettings() {
   ].forEach((t) => info.appendChild(el("li", "", t)));
 }
 function wireSettings() {
+  $("set-goal").onchange = () => { setSettings({ dailyGoal: +$("set-goal").value }); renderGame({ silent: true }); };
+  $("set-sounds").onchange = () => { setSettings({ sounds: $("set-sounds").checked }); G.setSounds($("set-sounds").checked); G.chime("badge"); };
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
   $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
@@ -1147,7 +1287,10 @@ function wireSync() {
 const TABS = ["today", "review", "progress", "settings"];
 function route() {
   let h = (location.hash || "#today").slice(1); if (TABS.indexOf(h) < 0) h = "today";
+  // A new tab opens at its top, not at the scroll position of the tab left behind.
+  const changed = !$("view-" + h).classList.contains("on");
   TABS.forEach((t) => $("view-" + t).classList.toggle("on", t === h));
+  if (changed && booted) window.scrollTo(0, 0);
   document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (h !== "today") { if (rec) stopRec("cancel"); endFlow(); }
   if (h === "settings") { renderSettings(); renderSync(); }
@@ -1190,9 +1333,10 @@ function loadFromStore() {
   else { lesson = JSON.parse(JSON.stringify(STARTER)); lessonIsToday = false; }
   const mine = allSessions.find((s) => s.date === TODAY);
   session = (mine && mine.lesson === lesson.date)
-    ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "" }
-    : { date: TODAY, reads: {}, missed: [], drills: {}, speak: "" };
+    ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0 }
+    : { date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0 };
   renderLesson(); seedVocab(); renderDue(); renderHard(); renderProgress();
+  renderGame({ silent: true });
   if (!lessonIsToday) {
     if (sample && getSetting("autoLesson", true)) makeLesson();
     else if (sample) status("Today's story is not ready yet. This is the latest one. You can create today's story now.", { key: "notready-" + TODAY });
@@ -1211,6 +1355,7 @@ async function init() {
   wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync();
   applySeason(xmasOn(getSetting("season", "auto")));
   mountBuddy($("buddy")); showBuddy(getSetting("buddy", true));
+  G.unlockAudio(); G.setSounds(getSetting("sounds", true)); G.setQuiet(() => !!rec);
   $("buddy-btn").onclick = buddyTip;
   refreshAI();
   try { dict = await createDictation(); } catch (e) { dict = null; }

@@ -24,7 +24,9 @@ export function mergeSession(a, ta, b, tb) {
   const reads = Object.assign({}, older.reads || {}, newer.reads || {});
   const drills = Object.assign({}, older.drills || {}, newer.drills || {});
   const missed = Array.from(new Set([...(older.missed || []), ...(newer.missed || [])]));
-  const out = Object.assign({}, older, newer, { reads, drills, missed, speak: newer.speak || older.speak || "" });
+  const union = (k) => Array.from(new Set([...(older[k] || []), ...(newer[k] || [])]));
+  const out = Object.assign({}, older, newer, { reads, drills, missed, speak: newer.speak || older.speak || "",
+    fixed: union("fixed"), reviews: union("reviews"), bonus: Math.max(Number(older.bonus) || 0, Number(newer.bonus) || 0) });
   out.accuracy = accuracy(reads);
   if (older.updatedAt && (!newer.updatedAt || older.updatedAt > newer.updatedAt)) out.updatedAt = older.updatedAt;
   return out;

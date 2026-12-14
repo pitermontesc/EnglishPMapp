@@ -713,6 +713,65 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
   } finally { await B.close(); }
 }
 
+// ---------- F. Rewards: XP, the daily goal, levels, streak and badges ----------
+{
+  const F = await openBrowser(cfg);
+  const { page, h } = F;
+  const sentence = (i) => page.$$eval(".sent", (ls, i) => [...ls[i].querySelectorAll(".tok")].map((t) => t.textContent).join(" "), i);
+  const read = async (i, cut) => {
+    await page.$eval("#sentences .sent:nth-child(" + (i + 1) + ")", (e) => e.click());
+    let line = await sentence(i); if (cut) line = line.split(" ").slice(0, -cut).join(" ");
+    await h.say(line); await page.click("#r-read");
+    await page.waitForFunction((k) => !document.querySelectorAll(".sent .score")[k].hidden, { timeout: 20000 }, i); await h.readIdle();
+  };
+  const xpNow = async () => +(await h.text("#hud-xp")).split("/")[0];
+  try {
+    section("F1. The top bar and Today show the day's XP");
+    await page.goto(base + "#settings", { waitUntil: "networkidle0" }); await page.waitForSelector("#set-goal");
+    check("the daily goal offers four sizes, Regular (50 XP) by default", (await page.$$eval("#set-goal option", (o) => o.map((x) => x.value).join())) === "30,50,100,150" && (await page.$eval("#set-goal", (e) => e.value)) === "50");
+    await page.select("#set-goal", "30");
+    await page.goto(base + "#today"); await page.waitForSelector(".sent");
+    await page.evaluate(() => { const c = document.getElementById("opt-handsfree"); if (c.checked) c.click(); });
+    check("before reading: 0 XP of the goal, level 1, no streak", (await h.text("#hud-xp")) === "0/30 XP" && (await h.text("#hud-level")) === "Lv 1" && (await h.text("#streak")) === "No streak yet");
+    check("Today opens on the goal with the week and the level", (await h.text("#gb-xp")) === "0" && (await page.$$("#gb-week .day")).length === 7 && /0 \/ 100 XP to level 2/.test(await h.text("#gb-lvl-text")));
+    check("the plan shows the XP each step can still earn", /\+\d+ XP/.test(await page.$eval(".step", (e) => e.textContent)));
+    await read(0);
+    check("a sentence read at 100% earns 15 XP, shown rising from its score", (await xpNow()) === 15 && (await page.$$(".xp-pop")).length === 1);
+    check("the streak starts and the flame lights up", (await h.text("#streak")) === "1-day streak" && await page.$eval("#hud-streak", (e) => e.classList.contains("lit")));
+    await h.pause(2500);
+    check("the first sentence and the first perfect one unlock two badges", (await page.$$eval(".toast.badge .toast-t", (t) => t.map((x) => x.textContent).join())) === "First words,Spot on", await page.$$eval(".toast .toast-t", (t) => t.map((x) => x.textContent).join()));
+    await read(1, 5);
+    const afterMiss = await xpNow();
+    check("a sentence with missed words earns less", afterMiss > 15 && afterMiss < 30, String(afterMiss));
+    await read(1);
+    check("reading it again better adds the difference; worse never takes XP away", (await xpNow()) === 30, String(await xpNow()));
+    await h.pause(900);
+    check("crossing the goal: a goal toast, confetti, and the ring turns green", (await page.$$(".toast.goal")).length === 1 && (await page.$$("canvas.burst")).length === 1 && await page.$eval("#hud-goal", (e) => e.classList.contains("met")) && (await h.text("#gb-title")) === "Daily goal reached");
+    await read(2);
+    check("sentences in a row at 90% or better build a combo", (await h.text("#combo")) === "×2 combo", await h.text("#combo"));
+
+    section("F2. Progress: level, streak, activity map and badges");
+    await page.goto(base + "#progress"); await page.waitForSelector("#heat");
+    check("the level card shows the XP toward level 2", (await h.text("#pg-lvl")) === "1" && /XP to level 2/.test(await h.text("#pg-lvl-text")) && /XP in total/.test(await h.text("#pg-total")));
+    check("the streak card shows today with a flame", (await h.text("#pg-streak")) === "1" && await page.$eval("#pg-week .day.today", (d) => d.classList.contains("met")));
+    check("the activity map has 12 weeks and today is shaded", (await page.$$("#heat i")).length === 84 && await page.$eval("#heat i.today", (e) => !e.classList.contains("s0")));
+    check("15 badges, the unlocked ones lit", (await page.$$("#badges .badge")).length === 15 && (await page.$$("#badges .badge.done")).length >= 2 && (await h.text("#badge-chip")).endsWith("of 15"));
+    const total = await xpNow();
+    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#heat"); await h.pause(500);
+    check("reopening the app keeps the XP and shows no toast again", (await xpNow()) === total && (await page.$$(".toast")).length === 0);
+
+    section("F3. Sound effects");
+    await page.goto(base + "#settings"); await page.waitForSelector("#set-sounds");
+    check("sound effects are on by default", await page.$eval("#set-sounds", (c) => c.checked));
+    await page.$eval("#set-sounds", (b) => b.scrollIntoView({ block: "center" })); await page.click("#set-sounds");
+    await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#set-sounds");
+    check("turning them off is kept", !(await page.$eval("#set-sounds", (c) => c.checked)));
+    check("no errors in the page", F.pageErrors.length === 0, F.pageErrors.slice(0, 3).join(" | "));
+  } catch (e) {
+    check("part F ran to the end", false, String(e.stack || e));
+  } finally { await F.close(); }
+}
+
 await server.close();
 rmSync(files, { recursive: true, force: true });
 process.exit(finish());

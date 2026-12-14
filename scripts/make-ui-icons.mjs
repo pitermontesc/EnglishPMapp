@@ -16,6 +16,8 @@ const SECTION = {
   target: "target", wave: "audio-waveform", sparkles: "sparkles", pencil: "pencil", chat: "message-square",
   flame: "flame", calendar: "calendar", check: "circle-check", key: "key-round", database: "database",
   laptop: "laptop", mic: "mic", leaf: "leaf", sync: "refresh-cw",
+  trophy: "trophy", star: "star", zap: "zap", award: "award", crown: "crown", medal: "medal",
+  brain: "brain", gem: "gem", rocket: "rocket", bookcheck: "book-check", lock: "lock", goal: "goal", volume: "volume-2",
 };
 const BUTTON = {
   mic: "mic", stop: "square", speaker: "volume-2", play: "play", pause: "pause",
