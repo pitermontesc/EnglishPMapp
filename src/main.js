@@ -973,7 +973,7 @@ function renderGame(opts = {}) {
     queue.push(() => {
       G.toast({ kind: "level", icon: "trophy", kicker: "Level up!", title: "Level " + st.level.level + " · " + st.level.title, text: (st.level.need - st.level.into) + " XP to level " + (st.level.level + 1) + ".", ms: 5200 });
       G.burst("top", 160); G.chime("level");
-      reactBuddy("eureka", "Level " + st.level.level + "! You're a " + st.level.title + " now.", 4200);
+      reactBuddy("eureka", "Level " + st.level.level + "! New title: " + st.level.title + ".", 4200);
     });
   }
   const fresh = badges.filter((b) => b.done && !seen.includes(b.id));
