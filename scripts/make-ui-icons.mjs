@@ -23,7 +23,7 @@ const SECTION = {
 const BUTTON = {
   mic: "mic", stop: "square", speaker: "volume-2", play: "play", pause: "pause",
   prev: "chevron-left", next: "chevron-right", dots: "ellipsis",
-  arrow: "arrow-right", gift: "gift", check: "check", gamepad: "gamepad-2", turtle: "turtle", skip: "skip-forward",
+  arrow: "arrow-right", gift: "gift", check: "check", gamepad: "gamepad-2", turtle: "turtle", skip: "skip-forward", close: "x",
 };
 
 const inner = (name) => {

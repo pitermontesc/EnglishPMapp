@@ -796,6 +796,12 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     await h.pause(900);
     check("the end of the round: score, words right, XP and the missed word to practice", (await h.text("#sp-right")) === "1/" + roundLen && (await h.text("#sp-gain")) === "+3" && /New best score/.test(await h.text("#sp-end-title")) && (await page.$$("#sp-review .sp-rev")).length >= 1);
     await page.click("#sp-back");
+    await page.click("#sp-start"); await page.waitForSelector("#sp-game:not([hidden])");
+    await page.click("#sp-quit");
+    check("Exit leaves the round for the lobby without counting it", await h.visible("#sp-lobby") && !(await h.visible("#sp-game")) && (await h.text("#sp-plays")) === "1");
+    await page.click("#sp-start"); await page.waitForSelector("#sp-game:not([hidden])");
+    await page.keyboard.press("Escape");
+    check("Esc leaves the round too", await h.visible("#sp-lobby") && (await h.text("#sp-plays")) === "1");
     check("back in the lobby: the best score and a round played today", (await h.text("#sp-plays")) === "1" && +(await h.text("#sp-best")).replace(/,/g, "") > 0 && /Play again/.test(await h.text("#sp-start")));
     check("no errors in the page", F.pageErrors.length === 0, F.pageErrors.slice(0, 3).join(" | "));
   } catch (e) {

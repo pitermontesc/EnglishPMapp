@@ -1331,6 +1331,16 @@ function sprintSkip() {
   sp.results.push({ e: spWord(), ok: false, skip: true }); sp.streak = 0;
   nextWord();
 }
+// Leaving a round early: the microphone and the voice stop, the XP already earned stays, and the
+// round does not count toward the best score or the rounds played.
+function quitSprint() {
+  if (!sp) return;
+  if (rec && rec.key === "sprint") stopRec("cancel");
+  stopAudio();
+  sp = null;
+  showLobby();
+  setTimeout(() => $("sp-start").focus({ preventScroll: true }), 30);
+}
 function endSprint() {
   if (!sp) return;
   if (rec && rec.key === "sprint") stopRec("cancel");
@@ -1372,8 +1382,11 @@ function wireSprint() {
   $("sp-mic").onclick = sprintSay;
   $("sp-slow").onclick = () => { const e = spWord(); if (e && !rec) say(e.word, 0.6); };
   $("sp-skip").onclick = sprintSkip;
+  setButton($("sp-quit"), "close", "Exit");
+  $("sp-quit").onclick = quitSprint;
   document.addEventListener("keydown", (e) => {
     if (!$("view-play").classList.contains("on") || $("sp-game").hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); quitSprint(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, button, a")) return;
     if (e.code === "Space") { e.preventDefault(); sprintSay(); }
     else if (e.key === "l" || e.key === "L") { e.preventDefault(); $("sp-listen").click(); }

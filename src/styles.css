@@ -1333,3 +1333,13 @@ a.sprint-promo:hover { text-decoration: none; border-color: rgba(196, 181, 253, 
   .sp-hearts i { width: 21px; height: 21px; }
   .sp-score b { font-size: 22px; }
 }
+
+/* Leaving a round: a small Exit button at the start of the game's top bar */
+button.sp-quit { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 9px; border-radius: 9999px; font-size: 13px; color: var(--muted); }
+button.sp-quit svg.i { width: 16px; height: 16px; }
+button.sp-quit:hover:not(:disabled) { color: var(--head); }
+.sp-top { gap: 12px; }
+@media (max-width: 640px) {
+  button.sp-quit { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  button.sp-quit span { display: none; }
+}
