@@ -101,6 +101,10 @@ try {
   check("only the slipped word is red", missed.length === 1 && missed[0] === "celebrated", missed.join(","));
   check("'Heard' shows what was understood", /celebrate quietly/.test(await page.$eval(".sent:nth-child(2) .sent-live", (e) => e.textContent)));
   check("the summary reports one word to practice", /1 word was not understood/.test(await text("#done-text")));
+  await page.waitForFunction(() => !document.getElementById("results").hidden, { timeout: 5000 });
+  check("the results screen opens with the stars and the next step", /Story complete|Great reading/.test(await text("#res-title")) && /Fix 1 word/.test(await text("#res-next")));
+  await page.click("#res-x"); await new Promise((r) => setTimeout(r, 200));
+  check("closing the results screen goes back to the story", await page.$eval("#results", (e) => e.hidden));
   let p = await plan();
   check("plan: story read, 1 word to fix", p[0].done && /1 left/.test(p[1].text));
   check("the header shows a 1-day streak", (await text("#streak")) === "1-day streak");

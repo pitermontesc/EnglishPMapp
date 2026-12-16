@@ -27,6 +27,10 @@ export function mergeSession(a, ta, b, tb) {
   const union = (k) => Array.from(new Set([...(older[k] || []), ...(newer[k] || [])]));
   const out = Object.assign({}, older, newer, { reads, drills, missed, speak: newer.speak || older.speak || "",
     fixed: union("fixed"), reviews: union("reviews"), bonus: Math.max(Number(older.bonus) || 0, Number(newer.bonus) || 0) });
+  // Quests claimed, the chest and the best combo (only on sessions that have them).
+  if (older.claimed || newer.claimed) out.claimed = union("claimed");
+  if (older.chest || newer.chest) out.chest = true;
+  if (older.combo || newer.combo) out.combo = Math.max(Number(older.combo) || 0, Number(newer.combo) || 0);
   out.accuracy = accuracy(reads);
   if (older.updatedAt && (!newer.updatedAt || older.updatedAt > newer.updatedAt)) out.updatedAt = older.updatedAt;
   return out;

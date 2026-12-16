@@ -18,10 +18,12 @@ const SECTION = {
   laptop: "laptop", mic: "mic", leaf: "leaf", sync: "refresh-cw",
   trophy: "trophy", star: "star", zap: "zap", award: "award", crown: "crown", medal: "medal",
   brain: "brain", gem: "gem", rocket: "rocket", bookcheck: "book-check", lock: "lock", goal: "goal", volume: "volume-2",
+  gift: "gift", clock: "clock", quest: "list-checks", library: "library", party: "party-popper",
 };
 const BUTTON = {
   mic: "mic", stop: "square", speaker: "volume-2", play: "play", pause: "pause",
   prev: "chevron-left", next: "chevron-right", dots: "ellipsis",
+  arrow: "arrow-right", gift: "gift", check: "check",
 };
 
 const inner = (name) => {

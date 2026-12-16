@@ -41,12 +41,21 @@
   </div>
 
   <section class="view" id="view-today">
-    <div class="goalbar" id="goalbar">
-      <div class="gb-ring ring" id="gb-ring"><span class="gb-n" id="gb-xp">0</span><span class="gb-u">/ <span id="gb-goal">50</span> XP</span></div>
+    <div class="goalbar hero" id="goalbar">
+      <a class="hero-flame" id="hero-flame" href="#progress" aria-label="Your streak">
+        <span class="flame-art" aria-hidden="true"><svg viewBox="0 0 64 80"><defs><linearGradient id="fl-o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ea580c"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#fcd34d"/></linearGradient><linearGradient id="fl-i" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fffbeb"/></linearGradient></defs><path class="fl-o" d="M32 2c4 14 18 22 22 38 4 16-6 36-22 38C16 76 6 62 8 46c1-10 7-16 10-20 0 8 4 12 8 12-4-12 0-26 6-36z" fill="url(#fl-o)"/><path class="fl-i" d="M33 34c3 8 11 14 11 24 0 10-6 16-12 16-7 0-12-6-12-14 0-6 4-10 6-12 1 5 3 7 5 7-2-7-1-15 2-21z" fill="url(#fl-i)"/></svg></span>
+        <span class="hf-n" id="hf-n">0</span>
+        <span class="hf-l" id="hf-l">day streak</span>
+      </a>
       <div class="gb-body">
         <p class="gb-title" id="gb-title">Today's goal</p>
         <p class="gb-text" id="gb-text"></p>
-        <ol class="week" id="gb-week" aria-label="This week"></ol>
+        <div class="gb-meter" aria-hidden="true"><span class="gb-fill" id="gb-fill"></span></div>
+        <div class="gb-row"><span class="gb-count"><b id="gb-xp">0</b> / <span id="gb-goal">50</span> XP</span><ol class="week" id="gb-week" aria-label="This week"></ol></div>
+        <div class="gb-actions">
+          <button class="primary cta" id="hero-cta"></button>
+          <a class="quest-pill" id="hero-quests" href="#today"><span class="qp-ic" data-icon="gift" aria-hidden="true"></span><span id="hero-q-text">Quests 0/3</span><span class="qp-n" id="hero-q-n">0/3</span></a>
+        </div>
       </div>
       <a class="gb-level" href="#progress" aria-label="Your level">
         <span class="lvl-badge" id="gb-lvl">1</span>
@@ -80,6 +89,7 @@
         <div class="done-score" id="done-score"></div>
         <div class="done-body">
           <p class="done-title" id="done-title">Story complete</p>
+          <p class="stars done-stars" id="done-stars" aria-hidden="true"><i></i><i></i><i></i></p>
           <p class="hint" id="done-text"></p>
           <p class="done-xp" id="done-xp"></p>
           <div class="row">
@@ -118,6 +128,15 @@
     </div>
 
     <div class="today-side">
+    <div class="card quest-card" id="quest-card" tabindex="-1">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="quest">Daily quests</h3><span class="chip q-reset" id="quest-reset"></span></div>
+      <ol class="quests" id="quests"></ol>
+      <div class="chest" id="chest">
+        <span class="chest-art" id="chest-art" aria-hidden="true"><svg viewBox="0 0 72 64"><defs><linearGradient id="ch-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient><linearGradient id="ch-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><g class="ch-glow"><circle cx="36" cy="30" r="22" fill="#fde68a" opacity=".55"/></g><rect x="8" y="30" width="56" height="30" rx="5" fill="url(#ch-b)"/><rect x="8" y="30" width="56" height="7" fill="url(#ch-g)"/><rect x="20" y="30" width="6" height="30" fill="url(#ch-g)" opacity=".9"/><rect x="46" y="30" width="6" height="30" fill="url(#ch-g)" opacity=".9"/><g class="ch-lid"><path d="M8 30v-6c0-9 8-16 28-16s28 7 28 16v6z" fill="url(#ch-b)"/><path d="M20 30V13.5M52 30V13.5" stroke="url(#ch-g)" stroke-width="6"/><rect x="8" y="26" width="56" height="5" rx="2" fill="url(#ch-g)"/><rect x="31" y="24" width="10" height="12" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/></g></svg></span>
+        <div class="chest-body"><p class="chest-t" id="chest-t">Daily chest</p><p class="chest-x" id="chest-x">Claim all 3 quests to open it.</p></div>
+        <button class="primary" id="chest-open" hidden>Open</button>
+      </div>
+    </div>
     <div class="card" id="fix-card" tabindex="-1">
       <div class="row" style="justify-content:space-between">
         <h3 data-icon="target">Words to fix</h3>
@@ -205,6 +224,11 @@
       <div class="row" style="justify-content:space-between"><h3 data-icon="award">Badges</h3><span class="chip" id="badge-chip">0 of 15</span></div>
       <div class="badges" id="badges"></div>
     </div>
+    <div class="card stories-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="library">Your stories</h3><span class="chip" id="stories-chip">0 stars</span></div>
+      <p class="hint" id="stories-hint">Every story you finish earns up to 3 stars: 1 for finishing, 2 at 90% understood, 3 when every sentence is read at 100%.</p>
+      <div class="shelf" id="shelf"></div>
+    </div>
     <div class="stats">
       <div class="stat" data-icon="flame"><div class="n" id="st-streak">0</div><div class="l">day streak</div></div>
       <div class="stat" data-icon="calendar"><div class="n" id="st-days">0</div><div class="l">days practiced</div></div>
@@ -290,6 +314,23 @@
     </div>
   </section>
 
+</div>
+<div class="results" id="results" hidden>
+  <div class="res-card" role="dialog" aria-modal="true" aria-labelledby="res-title">
+    <button class="res-x" id="res-x" aria-label="Close">×</button>
+    <p class="stars res-stars" id="res-stars" aria-hidden="true"><i></i><i></i><i></i></p>
+    <p class="res-k" id="res-k">Story complete</p>
+    <h2 id="res-title">Great reading!</h2>
+    <p class="hint" id="res-text"></p>
+    <div class="res-stats">
+      <div class="res-stat xp"><b id="res-xp">0</b><span>XP today</span></div>
+      <div class="res-stat acc"><b id="res-acc">0%</b><span>understood</span></div>
+      <div class="res-stat perf"><b id="res-perfect">0</b><span>at 100%</span></div>
+      <div class="res-stat combo"><b id="res-combo">×0</b><span>best combo</span></div>
+    </div>
+    <p class="res-streak" id="res-streak"><span class="rs-ic" data-icon="flame" aria-hidden="true"></span><span id="res-streak-t"></span></p>
+    <div class="res-actions"><button class="primary cta" id="res-next">Continue</button><button id="res-again">Read it again</button></div>
+  </div>
 </div>
 <script type="module" src="./src/main.js"></script>
 </body>

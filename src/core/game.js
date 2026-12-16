@@ -1,7 +1,7 @@
 // Rewards for daily practice: XP, levels, the daily goal, streaks and badges.
 // Everything here is worked out from the records the app already keeps (sessions, words, vocab),
 // so it syncs between devices with them and nothing new has to be stored.
-import { addDays } from "./text.js";
+import { addDays, accuracy } from "./text.js";
 
 // ---------- XP ----------
 export const XP = {
@@ -13,6 +13,7 @@ export const XP = {
   speak: 20,        // Speak freely
   fixed: 5,         // a word to fix said well
   review: 3,        // a vocabulary card reviewed
+  quest: 10,        // a daily quest claimed
 };
 
 // XP for one reading of a sentence.
@@ -45,7 +46,67 @@ export function sessionXp(s, lesson) {
   xp += (s.fixed || []).length * XP.fixed;
   xp += (s.reviews || []).length * XP.review;
   xp += Number(s.bonus) || 0;
+  xp += questXp(s);
   return xp;
+}
+// XP from the day's quests the learner claimed, and the chest once it is opened.
+function questXp(s) {
+  return (Array.isArray(s.claimed) ? s.claimed.length : 0) * XP.quest + (s.chest ? chestXp(s.date || "") : 0);
+}
+
+// ---------- daily quests and the chest ----------
+// Three small goals a day, the same on every device: one about reading, one about reading well,
+// and one more. Each pays XP when claimed; all three claimed open a chest worth 15–40 XP.
+function hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+export function chestXp(date) { return 15 + (hash(date + "#chest") % 26); }
+const QUESTS = [
+  [ { id: "read5", icon: "mic", title: "Read 5 sentences aloud", stat: "sentences", n: 5 },
+    { id: "read8", icon: "mic", title: "Read 8 sentences aloud", stat: "sentences", n: 8 } ],
+  [ { id: "perfect3", icon: "star", title: "Read 3 sentences at 100%", stat: "perfect", n: 3 },
+    { id: "combo3", icon: "zap", title: "Get a \u00d73 combo", stat: "combo", n: 3 },
+    { id: "great5", icon: "target", title: "Read 5 sentences at 90% or better", stat: "great", n: 5 } ],
+  [ { id: "story", icon: "bookcheck", title: "Finish the story", stat: "story", n: 1 },
+    { id: "drills3", icon: "brain", title: "Answer 3 exercises right", stat: "drillsRight", n: 3, needs: "drills" },
+    { id: "speak", icon: "chat", title: "Speak freely once", stat: "speak", n: 1 },
+    { id: "xp60", icon: "zap", title: "Earn 60 XP today", stat: "xp", n: 60 } ],
+];
+// What one day's session counts toward the quests.
+function questStats(s, lesson) {
+  const reads = Object.values((s && s.reads) || {});
+  const size = (lesson && lesson.sentences && lesson.sentences.length) || (s && s.size) || 0;
+  const ds = (lesson && lesson.drills) || [];
+  let drillsRight = 0; for (const k in (s && s.drills) || {}) if (ds[k] && ds[k].answer === s.drills[k]) drillsRight++;
+  const base = s ? sessionXp(Object.assign({}, s, { claimed: [], chest: false }), lesson) : 0;
+  return {
+    sentences: reads.length,
+    perfect: reads.filter((r) => r.total && r.hit >= r.total).length,
+    great: reads.filter((r) => r.total && r.hit / r.total >= 0.9).length,
+    combo: Number(s && s.combo) || 0,
+    story: size && reads.length >= size ? 1 : 0,
+    drillsRight, speak: s && s.speak && String(s.speak).trim() ? 1 : 0, xp: base,
+  };
+}
+// The day's three quests with progress. s may be null (nothing done yet today).
+// opts.canSpeak false (no microphone dictation on this device) leaves out the speaking quest.
+export function questsOf(s, lesson, date, opts = {}) {
+  const st = questStats(s, lesson), claimed = (s && Array.isArray(s.claimed)) ? s.claimed : [];
+  const drills = ((lesson && lesson.drills) || []).length;
+  return QUESTS.map((pool, slot) => {
+    const fit = pool.filter((q) => (q.needs !== "drills" || drills >= 3) && (q.stat !== "speak" || opts.canSpeak !== false));
+    const q = fit[hash(date + "#" + slot) % fit.length];
+    const have = Math.min(st[q.stat] || 0, q.n);
+    return Object.assign({}, q, { have, done: have >= q.n, claimed: claimed.includes(q.id), xp: XP.quest });
+  });
+}
+
+// ---------- stars for a story ----------
+// 0 until every sentence is read; then 1, 2 at 90% understood or better, 3 when every sentence was read at 100%.
+export function starsOf(s, lesson) {
+  const reads = Object.values((s && s.reads) || {});
+  const size = (lesson && lesson.sentences && lesson.sentences.length) || (s && s.size) || 0;
+  if (!size || reads.length < size) return 0;
+  if (reads.every((r) => r.total && r.hit >= r.total)) return 3;
+  return (accuracy(s.reads) || 0) >= 90 ? 2 : 1;
 }
 
 // ---------- levels ----------

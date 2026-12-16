@@ -8,4 +8,7 @@ export const ICONS = {
   prev: "<path d=\"m15 18-6-6 6-6\"/>",
   next: "<path d=\"m9 18 6-6-6-6\"/>",
   dots: "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+  arrow: "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+  gift: "<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>",
+  check: "<path d=\"M20 6 9 17l-5-5\"/>",
 };

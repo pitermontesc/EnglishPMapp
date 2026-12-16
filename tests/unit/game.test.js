@@ -1,6 +1,6 @@
 // Rewards worked out from the saved practice: XP, levels, streaks, the calendar and badges.
 import { describe, it, expect } from "vitest";
-import { readXp, sessionXp, levelOf, needFor, bestStreak, weekOf, heatmapOf, statsOf, badgesOf, XP } from "../../src/core/game.js";
+import { readXp, sessionXp, levelOf, needFor, bestStreak, weekOf, heatmapOf, statsOf, badgesOf, questsOf, chestXp, starsOf, XP } from "../../src/core/game.js";
 import { mergeSession } from "../../src/core/sync.js";
 
 const lesson = { sentences: ["a", "b"], drills: [{ answer: "x" }, { answer: "y" }] };
@@ -85,5 +85,62 @@ describe("sync keeps the rewards of both devices", () => {
     expect(m.fixed.sort()).toEqual(["how", "why"]);
     expect(m.reviews.sort()).toEqual(["a", "b"]);
     expect(m.bonus).toBe(6);
+  });
+});
+
+describe("daily quests and the chest", () => {
+  const L5 = { sentences: ["a", "b", "c", "d", "e"], drills: [{ answer: "x" }, { answer: "y" }, { answer: "z" }] };
+  it("gives three quests a day, the same for the same day, one from each kind", () => {
+    const a = questsOf(null, L5, "2026-12-16"), b = questsOf(null, L5, "2026-12-16");
+    expect(a).toHaveLength(3);
+    expect(a.map((q) => q.id)).toEqual(b.map((q) => q.id));
+    expect(["read5", "read8"]).toContain(a[0].id);
+    expect(["perfect3", "combo3", "great5"]).toContain(a[1].id);
+    expect(a.every((q) => q.have === 0 && !q.done && !q.claimed && q.xp === XP.quest)).toBe(true);
+  });
+  it("changes the quests from one day to the next over a week", () => {
+    const ids = new Set();
+    for (let d = 10; d < 24; d++) ids.add(questsOf(null, L5, "2026-12-" + d).map((q) => q.id).join());
+    expect(ids.size).toBeGreaterThan(2);
+  });
+  it("counts progress from the day's session and knows what was claimed", () => {
+    const reads = {}; for (let i = 0; i < 5; i++) reads[i] = { hit: 4, total: 4 };
+    const s = { date: "2026-12-16", reads, combo: 5, drills: { 0: "x", 1: "y", 2: "z" }, speak: "hi", claimed: [] };
+    const qs = questsOf(s, L5, "2026-12-16");
+    const read = qs[0];
+    expect(read.have).toBe(Math.min(5, read.n));
+    expect(qs[1].done).toBe(true); // 5 perfect, combo 5, 5 at 90%+: every skill quest is done
+    expect(qs[2].done).toBe(true); // story read, 3 right, spoke, 60+ XP
+    s.claimed = [qs[1].id];
+    expect(questsOf(s, L5, "2026-12-16")[1].claimed).toBe(true);
+  });
+  it("leaves out the exercise quest when the story has fewer than 3 exercises", () => {
+    for (let d = 1; d <= 28; d++) expect(questsOf(null, { sentences: ["a"], drills: [] }, "2026-11-" + String(d).padStart(2, "0"))[2].id).not.toBe("drills3");
+  });
+  it("leaves out the speaking quest on a device without dictation", () => {
+    for (let d = 1; d <= 28; d++) expect(questsOf(null, L5, "2026-11-" + String(d).padStart(2, "0"), { canSpeak: false })[2].id).not.toBe("speak");
+  });
+  it("pays claimed quests and the opened chest, 15 to 40 XP fixed by the day", () => {
+    const c = chestXp("2026-12-16");
+    expect(c).toBeGreaterThanOrEqual(15); expect(c).toBeLessThanOrEqual(40);
+    expect(chestXp("2026-12-16")).toBe(c);
+    expect(sessionXp({ date: "2026-12-16", reads: {}, claimed: ["a", "b", "c"], chest: true })).toBe(3 * XP.quest + c);
+  });
+  it("keeps claimed quests, the chest and the best combo from both devices", () => {
+    const m = mergeSession({ lesson: "L", reads: {}, claimed: ["read5"], combo: 4 }, 1, { lesson: "L", reads: {}, claimed: ["story"], chest: true, combo: 2 }, 2);
+    expect(m.claimed.sort()).toEqual(["read5", "story"]);
+    expect(m.chest).toBe(true); expect(m.combo).toBe(4);
+  });
+});
+
+describe("stars for a story", () => {
+  const L3 = { sentences: ["a", "b", "c"] };
+  it("has none until the story is read", () => {
+    expect(starsOf({ reads: { 0: { hit: 3, total: 3 } } }, L3)).toBe(0);
+  });
+  it("gives 1, 2 at 90% or better, and 3 when every sentence is at 100%", () => {
+    expect(starsOf({ reads: { 0: { hit: 3, total: 4 }, 1: { hit: 2, total: 4 }, 2: { hit: 4, total: 4 } } }, L3)).toBe(1);
+    expect(starsOf({ reads: { 0: { hit: 10, total: 10 }, 1: { hit: 9, total: 10 }, 2: { hit: 10, total: 10 } } }, L3)).toBe(2);
+    expect(starsOf({ reads: { 0: { hit: 4, total: 4 }, 1: { hit: 4, total: 4 }, 2: { hit: 4, total: 4 } } }, L3)).toBe(3);
   });
 });
