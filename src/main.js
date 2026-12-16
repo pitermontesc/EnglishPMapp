@@ -26,6 +26,7 @@ import STARTER from "./lessons/starter.json";
 import { norm, words, docId, align, alignPrefix, expectedPhrases as phrasesOf, accuracy as accuracyOf, percent, grade, dateKey, addDays, nextReview, streak as streakOf } from "./core/text.js";
 import { readXp, statsOf, badgesOf, weekOf, heatmapOf, levelOf, questsOf, starsOf, chestXp, GOALS, DEFAULT_GOAL, XP } from "./core/game.js";
 import * as G from "./game-ui.js";
+import { pickRound, syllables, saidIt, points, multiplier, wordXp, HEARTS, FAST_MS } from "./core/sprint.js";
 import { pauseFactor as factorOf, takeProgress, silenceWait, createVoiceMeter, bestShown } from "./core/take.js";
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +39,7 @@ const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the 
 // ---------- state ----------
 let dict = null, sample = null;
 let lesson = null, lessonIsToday = false;
-const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0 });
+const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 } });
 let session = newSession();
 let allSessions = [], troub = {}, vocabDocs = {};
 let rec = null; // active recording, see startRec()
@@ -774,7 +775,7 @@ function goToCard(id) {
 }
 function saveSession() {
   if (!lesson) return;
-  const body = { date: TODAY, lesson: lesson.date, title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
+  const body = { date: TODAY, lesson: lesson.date, title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
   let found = false; allSessions = allSessions.map((s) => { if (s.date === TODAY) { found = true; return body; } return s; }); if (!found) allSessions.push(body);
   save("sessions", TODAY, body);
 }
@@ -979,7 +980,7 @@ let lastGame = null, lastQuests = null;
 function renderGame(opts = {}) {
   const st = gameStats(), sk = streak(), badges = badgesOf(st, sk);
   const qs = lesson ? questsOf(session, lesson, TODAY, { canSpeak: !!dict }) : [];
-  renderHud(st, sk); renderGoalbar(st, sk, qs); renderQuests(qs); renderRewards(st, sk, badges);
+  renderHud(st, sk); renderGoalbar(st, sk, qs); renderQuests(qs); renderRewards(st, sk, badges); renderSprintInfo(st);
   let seen = getSetting("seenBadges", null);
   if (!Array.isArray(seen)) { seen = badges.filter((b) => b.done).map((b) => b.id); setSettings({ seenBadges: seen }); }
   const prev = lastGame, prevQs = lastQuests; lastGame = st; lastQuests = qs;
@@ -1080,6 +1081,7 @@ function nextAction(qs) {
   if (fix.left) return { icon: "arrow", label: "Fix " + fix.left + (fix.left === 1 ? " word" : " words"), xp: fix.xp, go: () => goToCard("fix-card") };
   if (!drill.done && drill.left) return { icon: "arrow", label: "Do the exercises", xp: drill.xp, go: () => goToCard("drill-card") };
   if (!speak.done && dict) return { icon: "arrow", label: "Speak freely", xp: speak.xp, go: () => goToCard("speak-card") };
+  if (dict && !(session.sprint && session.sprint.plays)) return { icon: "gamepad", label: "Play Sound Sprint", go: () => { location.hash = "#play"; } };
   const ready = qs.filter((q) => q.done && !q.claimed);
   if (ready.length) return { icon: "gift", label: "Claim your rewards", xp: ready.length * XP.quest, go: () => goToCard("quest-card") };
   if (qs.length && qs.every((q) => q.claimed) && !session.chest) return { icon: "gift", label: "Open the chest", go: () => goToCard("quest-card") };
@@ -1183,6 +1185,201 @@ function wireResults() {
   $("results").onclick = (e) => { if (e.target === $("results")) closeResults(); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("results").hidden) { e.preventDefault(); closeResults(); } }, true);
   $("chest-open").onclick = openChest;
+}
+
+// ---------- Sound Sprint: say words the way they sound ----------
+// Ten words a round, each with its syllables (the stressed one in capitals) and IPA. The model
+// voice says the word; the learner presses Say it (the microphone opens only then) and says it.
+let sp = null; // the round being played
+const SP_FROM = { hard: "One of your difficult words", story: "From today's story", review: "A word to review", more: "From an earlier story" };
+// Every word the app knows how to say: the learner's difficult words first, then today's story,
+// the cards due for review, and the words of earlier stories.
+function sprintPool() {
+  const out = [], phon = {};
+  const lessons = store.all("lessons").filter((L) => L && L.date !== (lesson && lesson.date));
+  const index = (L, from) => {
+    (L.vocab || []).forEach((v) => { const k = words(v.word).join(" "); if (!phon[k]) phon[k] = v; out.push({ word: v.word, say: v.say, ipa: v.ipa, es: v.es, meaning: v.meaning, from }); });
+    (Array.isArray(L.hard) ? L.hard : []).forEach((x) => { if (!x) return; const k = words(x.word).join(" "); if (!phon[k]) phon[k] = x; out.push({ word: x.word, say: x.say, ipa: x.ipa, from }); });
+  };
+  const story = []; const keep = out.length;
+  if (lesson) index(lesson, "story");
+  story.push(...out.splice(keep));
+  lessons.forEach((L) => index(L, "more"));
+  const more = out.splice(0);
+  const hard = hardList().map((t) => { const ph = t.coach || phon[t.word] || {}; return { word: t.word, say: ph.say, ipa: ph.ipa, from: "hard" }; });
+  const review = dueList().map((v) => ({ word: v.word, say: v.say, ipa: v.ipa, es: v.es, meaning: v.meaning, from: "review" }));
+  return [...hard, ...story, ...review, ...more];
+}
+function sprintCounts(list) { const c = {}; list.forEach((e) => { c[e.from] = (c[e.from] || 0) + 1; }); return c; }
+function renderSprintInfo(st) {
+  const best = st.sprintBest || 0, me = session.sprint || {};
+  $("spp-x").textContent = best ? "Best score: " + best.toLocaleString("en-US") + (me.plays ? " · " + me.plays + (me.plays === 1 ? " round" : " rounds") + " today" : "") : "Play your first round: about 2 minutes.";
+  $("sprint-promo").hidden = !dict;
+  if (!sp) renderLobby(st);
+}
+function renderLobby(st = gameStats()) {
+  const me = session.sprint || {};
+  $("sp-best").textContent = (st.sprintBest || 0).toLocaleString("en-US");
+  $("sp-plays").textContent = me.plays || 0;
+  $("sp-xp").textContent = Math.min(XP.sprintCap, me.xp || 0) + "/" + XP.sprintCap;
+  const round = pickRound(sprintPool(), 1), c = sprintCounts(round), parts = [];
+  if (c.hard) parts.push(c.hard + " of your difficult " + (c.hard === 1 ? "word" : "words"));
+  if (c.story) parts.push(c.story + " from today's story");
+  if (c.review) parts.push(c.review + " to review");
+  if (c.more) parts.push(c.more + " from earlier stories");
+  $("sp-sources").textContent = round.length ? "Each round mixes " + parts.join(", ") + "." : "";
+  setButton($("sp-start"), "gamepad", me.plays ? "Play again" : "Play");
+  $("sp-start").disabled = !dict || round.length < 3;
+  $("sp-need").hidden = !!dict; $("sp-need").textContent = dict ? "" : micHelp();
+}
+function showLobby() { renderLobby(); $("sp-lobby").hidden = false; $("sp-game").hidden = true; $("sp-end").hidden = true; }
+function startSprint() {
+  if (!dict) { status(micHelp(), { key: "nomic" }); return; }
+  const list = pickRound(sprintPool());
+  if (list.length < 3) return;
+  sp = { list, i: -1, attempt: 1, streak: 0, best: 0, score: 0, hearts: HEARTS, right: 0, xp: 0, results: [], readyAt: 0, busy: false };
+  $("sp-lobby").hidden = true; $("sp-end").hidden = true; $("sp-game").hidden = false;
+  const dots = $("sp-dots"); dots.textContent = ""; list.forEach(() => dots.appendChild(el("li")));
+  $("sp-score").textContent = "0";
+  nextWord();
+}
+function spWord() { return sp && sp.list[sp.i]; }
+function nextWord() {
+  if (!sp) return;
+  sp.i++; sp.attempt = 1; sp.busy = false; sp.readyAt = 0;
+  if (sp.i >= sp.list.length) { endSprint(); return; }
+  const e = spWord(), card = $("sp-card");
+  card.className = "sp-card"; void card.offsetWidth; card.classList.add("enter");
+  $("sp-from").textContent = SP_FROM[e.from] || "";
+  $("sp-word").textContent = e.word;
+  const sy = $("sp-say"); sy.textContent = "";
+  syllables(e.say).forEach((x, k) => { if (k) sy.appendChild(el("span", "sp-dash", "·")); sy.appendChild(el("span", "syl" + (x.stress ? " stress" : ""), x.t)); });
+  sy.hidden = !e.say;
+  $("sp-ipa").textContent = e.ipa || ""; $("sp-ipa").hidden = !e.ipa;
+  $("sp-es").textContent = e.es || ""; $("sp-es").hidden = !e.es;
+  $("sp-heard").textContent = "Listen, then press Say it.";
+  $("sp-heard").className = "sp-heard";
+  spTop();
+  const i = sp.i;
+  setTimeout(() => { if (sp && sp.i === i && !rec) say(e.word, 0.9).then(() => { if (sp && sp.i === i) sp.readyAt = Date.now(); }); }, 250);
+}
+function spTop() {
+  Array.from($("sp-hearts").children).forEach((h, k) => h.classList.toggle("on", k < sp.hearts));
+  Array.from($("sp-dots").children).forEach((d, k) => {
+    const r = sp.results[k];
+    d.className = r ? (r.ok ? (r.attempt === 1 ? "ok" : "ok2") : r.skip ? "skip" : "miss") : k === sp.i ? "now" : "";
+  });
+  $("sp-mult").textContent = "×" + multiplier(sp.streak).toFixed(1).replace(".0", "");
+  $("sp-mult").classList.toggle("hot", sp.streak >= 2);
+}
+function sprintSay() {
+  if (!sp || sp.busy || $("sp-game").hidden) return;
+  if (rec) { if (rec.key === "sprint") stopRec("manual"); return; }
+  const e = spWord(), pressed = Date.now();
+  sp.fast = sp.attempt === 1 && sp.readyAt > 0 && pressed - sp.readyAt <= FAST_MS;
+  startRec({ key: "sprint", btn: $("sp-mic"), live: $("sp-heard"), target: words(e.word), phrases: expectedPhrases(e.word), done: sprintTake });
+}
+function spFloat(text, cls) {
+  const f = el("span", "sp-pts " + (cls || ""), text); $("sp-card").appendChild(f);
+  setTimeout(() => f.remove(), 1300);
+}
+function sprintTake(text, how, okIdx) {
+  if (!sp) return;
+  const e = spWord(), card = $("sp-card"), heard = $("sp-heard");
+  card.classList.remove("enter", "wrong", "right", "miss"); void card.offsetWidth;
+  if (saidIt(e.word, text, okIdx)) {
+    const pts = points(sp.attempt, sp.streak, sp.fast);
+    sp.score += pts; sp.right++;
+    sp.streak = sp.attempt === 1 ? sp.streak + 1 : 0; sp.best = Math.max(sp.best, sp.streak);
+    const gx = wordXp(sp.attempt); sp.xp += gx;
+    sp.results.push({ e, ok: true, attempt: sp.attempt });
+    card.classList.add("right");
+    heard.className = "sp-heard ok";
+    heard.textContent = sp.attempt === 1 ? (sp.fast ? "Fast and clear!" : sp.streak >= 3 ? sp.streak + " in a row!" : "Clear!") : "Got it on the second try.";
+    spFloat("+" + pts, sp.fast ? "fast" : "");
+    G.countTo($("sp-score"), sp.score - pts, sp.score, (v) => v.toLocaleString("en-US"));
+    G.chime("ok", Math.min(sp.streak, 8) * 2);
+    session.sprint.xp = (session.sprint.xp || 0) + gx; saveSession();
+    renderGame({ anchor: $("sp-word"), tune: "none" });
+    sp.busy = true; spTop();
+    setTimeout(nextWord, 1050);
+    return;
+  }
+  sp.streak = 0;
+  heard.className = "sp-heard bad";
+  if (sp.attempt === 1) {
+    sp.attempt = 2;
+    card.classList.add("wrong");
+    heard.textContent = "Heard “" + text + "”. Listen to the sounds and try again.";
+    G.chime("tap");
+    const i = sp.i;
+    setTimeout(() => { if (sp && sp.i === i && !rec) say(e.word, 0.75).then(() => { if (sp && sp.i === i) sp.readyAt = Date.now(); }); }, 450);
+    spTop();
+    return;
+  }
+  sp.hearts--; sp.results.push({ e, ok: false });
+  card.classList.add("miss");
+  heard.textContent = "Heard “" + text + "”. It sounds like " + (e.say || e.ipa) + ". It comes back in your review.";
+  G.chime("miss");
+  if (troub[norm(e.word)] == null && words(e.word).length === 1) { const w = norm(e.word); troub[w] = { word: w, misses: 1, hits: 0, last: TODAY, heardAs: text }; saveWord(w); renderHard(); }
+  sp.busy = true; spTop();
+  setTimeout(sp.hearts <= 0 ? endSprint : nextWord, 1800);
+}
+function sprintSkip() {
+  if (!sp || sp.busy || $("sp-game").hidden) return;
+  if (rec && rec.key === "sprint") stopRec("cancel");
+  sp.results.push({ e: spWord(), ok: false, skip: true }); sp.streak = 0;
+  nextWord();
+}
+function endSprint() {
+  if (!sp) return;
+  if (rec && rec.key === "sprint") stopRec("cancel");
+  const prevBest = gameStats().sprintBest || 0, g = sp;
+  session.sprint.plays = (session.sprint.plays || 0) + 1;
+  session.sprint.best = Math.max(session.sprint.best || 0, g.score);
+  session.sprint.right = (session.sprint.right || 0) + g.right;
+  saveSession();
+  sp = null;
+  renderGame({ tune: "none" });
+  const n = g.list.length, newBest = g.score > prevBest && g.score > 0, perfect = g.right === n;
+  $("sp-end-title").textContent = newBest ? "New best score!" : perfect ? "Perfect round!" : g.hearts <= 0 ? "Out of hearts" : "Round complete";
+  $("sp-end-text").textContent = perfect ? "Every word said right. Try for a longer streak next time." : g.hearts <= 0 ? "The words you missed are below. Listen to them, then play again." : newBest ? "Beat it next time: say each word on the first try to keep the multiplier growing." : "Your best is " + prevBest.toLocaleString("en-US") + ". Words in a row multiply your points.";
+  G.countTo($("sp-final"), 0, g.score, (v) => v.toLocaleString("en-US"));
+  $("sp-right").textContent = g.right + "/" + n; $("sp-combo").textContent = g.best;
+  $("sp-gain").textContent = "+" + g.xp; $("sp-left").textContent = g.hearts;
+  const box = $("sp-review"); box.textContent = "";
+  const missed = g.results.filter((r) => !r.ok);
+  if (missed.length) box.appendChild(el("p", "sp-rev-h", "Practice these"));
+  missed.forEach((r) => {
+    const row = el("div", "sp-rev");
+    const b = el("button", "pill quiet"); listenButton(b, r.e.word, 0.8);
+    row.append(el("span", "vword", r.e.word), el("span", "sp-rev-say", r.e.say || ""), el("span", "ipa", r.e.ipa || ""), b);
+    box.appendChild(row);
+  });
+  setButton($("sp-again"), "gamepad", "Play again");
+  $("sp-game").hidden = true; $("sp-end").hidden = false; $("sp-lobby").hidden = true;
+  $("sp-end").classList.remove("in"); void $("sp-end").offsetWidth; $("sp-end").classList.add("in");
+  if (newBest || perfect) { G.burst("top", 130); G.chime("level"); } else G.chime("goal");
+  setTimeout(() => $("sp-again").focus({ preventScroll: true }), 60);
+}
+function wireSprint() {
+  $("sp-start").onclick = startSprint;
+  $("sp-again").onclick = startSprint;
+  $("sp-back").onclick = showLobby;
+  setButton($("sp-mic"), "mic", "Say it");
+  setButton($("sp-slow"), "turtle"); setButton($("sp-skip"), "skip");
+  listenButton($("sp-listen"), () => (spWord() || {}).word || "", 0.9, () => { if (rec && rec.key === "sprint") stopRec("cancel"); });
+  $("sp-mic").onclick = sprintSay;
+  $("sp-slow").onclick = () => { const e = spWord(); if (e && !rec) say(e.word, 0.6); };
+  $("sp-skip").onclick = sprintSkip;
+  document.addEventListener("keydown", (e) => {
+    if (!$("view-play").classList.contains("on") || $("sp-game").hidden) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, button, a")) return;
+    if (e.code === "Space") { e.preventDefault(); sprintSay(); }
+    else if (e.key === "l" || e.key === "L") { e.preventDefault(); $("sp-listen").click(); }
+    else if (e.key === "s" || e.key === "S") { e.preventDefault(); $("sp-slow").click(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); sprintSkip(); }
+  });
 }
 
 // ---------- Progress: the stories read, with their stars ----------
@@ -1471,12 +1668,13 @@ function wireSync() {
 }
 
 // ---------- routing ----------
-const TABS = ["today", "review", "progress", "settings"];
+const TABS = ["today", "play", "review", "progress", "settings"];
 function route() {
   let h = (location.hash || "#today").slice(1); if (TABS.indexOf(h) < 0) h = "today";
   // A new tab opens at its top, not at the scroll position of the tab left behind.
   const changed = !$("view-" + h).classList.contains("on");
-  if (changed) { clearTimeout(resultsTimer); closeResults(); }
+  if (changed) { clearTimeout(resultsTimer); closeResults(); if (rec && rec.key === "sprint") stopRec("cancel"); }
+  if (h === "play" && !sp && $("sp-end").hidden) showLobby();
   TABS.forEach((t) => $("view-" + t).classList.toggle("on", t === h));
   if (changed && booted) window.scrollTo(0, 0);
   document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -1521,7 +1719,7 @@ function loadFromStore() {
   else { lesson = JSON.parse(JSON.stringify(STARTER)); lessonIsToday = false; }
   const mine = allSessions.find((s) => s.date === TODAY);
   session = (mine && mine.lesson === lesson.date)
-    ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0 }
+    ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint) }
     : newSession();
   renderLesson(); seedVocab(); renderDue(); renderHard(); renderProgress();
   renderGame({ silent: true });
@@ -1540,7 +1738,7 @@ async function init() {
   $("done-fix").onclick = () => goToCard("fix-card");
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
-  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults();
+  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint();
   applySeason(xmasOn(getSetting("season", "auto")));
   mountBuddy($("buddy")); showBuddy(getSetting("buddy", true));
   G.unlockAudio(); G.setSounds(getSetting("sounds", true)); G.setQuiet(() => !!rec);

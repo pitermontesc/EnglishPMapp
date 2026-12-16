@@ -14,6 +14,7 @@ export const XP = {
   fixed: 5,         // a word to fix said well
   review: 3,        // a vocabulary card reviewed
   quest: 10,        // a daily quest claimed
+  sprintCap: 50,    // most XP a day from Sound Sprint (3 per word right first time, 1 on the second try)
 };
 
 // XP for one reading of a sentence.
@@ -46,6 +47,7 @@ export function sessionXp(s, lesson) {
   xp += (s.fixed || []).length * XP.fixed;
   xp += (s.reviews || []).length * XP.review;
   xp += Number(s.bonus) || 0;
+  xp += Math.min(XP.sprintCap, Number(s.sprint && s.sprint.xp) || 0);
   xp += questXp(s);
   return xp;
 }
@@ -68,7 +70,8 @@ const QUESTS = [
   [ { id: "story", icon: "bookcheck", title: "Finish the story", stat: "story", n: 1 },
     { id: "drills3", icon: "brain", title: "Answer 3 exercises right", stat: "drillsRight", n: 3, needs: "drills" },
     { id: "speak", icon: "chat", title: "Speak freely once", stat: "speak", n: 1 },
-    { id: "xp60", icon: "zap", title: "Earn 60 XP today", stat: "xp", n: 60 } ],
+    { id: "xp60", icon: "zap", title: "Earn 60 XP today", stat: "xp", n: 60 },
+    { id: "sprint", icon: "gamepad", title: "Play a round of Sound Sprint", stat: "sprints", n: 1, needs: "speak" } ],
 ];
 // What one day's session counts toward the quests.
 function questStats(s, lesson) {
@@ -84,6 +87,7 @@ function questStats(s, lesson) {
     combo: Number(s && s.combo) || 0,
     story: size && reads.length >= size ? 1 : 0,
     drillsRight, speak: s && s.speak && String(s.speak).trim() ? 1 : 0, xp: base,
+    sprints: Number(s && s.sprint && s.sprint.plays) || 0,
   };
 }
 // The day's three quests with progress. s may be null (nothing done yet today).
@@ -92,7 +96,7 @@ export function questsOf(s, lesson, date, opts = {}) {
   const st = questStats(s, lesson), claimed = (s && Array.isArray(s.claimed)) ? s.claimed : [];
   const drills = ((lesson && lesson.drills) || []).length;
   return QUESTS.map((pool, slot) => {
-    const fit = pool.filter((q) => (q.needs !== "drills" || drills >= 3) && (q.stat !== "speak" || opts.canSpeak !== false));
+    const fit = pool.filter((q) => (q.needs !== "drills" || drills >= 3) && (q.stat !== "speak" && q.needs !== "speak" || opts.canSpeak !== false));
     const q = fit[hash(date + "#" + slot) % fit.length];
     const have = Math.min(st[q.stat] || 0, q.n);
     return Object.assign({}, q, { have, done: have >= q.n, claimed: claimed.includes(q.id), xp: XP.quest });
@@ -164,7 +168,7 @@ export function heatmapOf(xpByDay, today, goal, weeks = 12) {
 // sessions: the saved days; lessonOf(id): the story a session was read from (or undefined).
 export function statsOf(sessions, lessonOf, words, vocab, today, goal) {
   const xpByDay = {};
-  let total = 0, sentences = 0, perfect = 0, stories = 0, flawless = 0, drillsRight = 0, speaks = 0, fixed = 0, reviews = 0;
+  let total = 0, sentences = 0, perfect = 0, stories = 0, flawless = 0, drillsRight = 0, speaks = 0, fixed = 0, reviews = 0, sprintBest = 0, sprintPlays = 0;
   for (const s of sessions) {
     const L = lessonOf ? lessonOf(s.lesson) : undefined, xp = sessionXp(s, L);
     xpByDay[s.date] = (xpByDay[s.date] || 0) + xp; total += xp;
@@ -177,12 +181,13 @@ export function statsOf(sessions, lessonOf, words, vocab, today, goal) {
     for (const k in s.drills || {}) if (ds[k] && ds[k].answer === s.drills[k]) drillsRight++;
     if (s.speak && String(s.speak).trim()) speaks++;
     fixed += (s.fixed || []).length; reviews += (s.reviews || []).length;
+    if (s.sprint) { sprintBest = Math.max(sprintBest, Number(s.sprint.best) || 0); sprintPlays += Number(s.sprint.plays) || 0; }
   }
   const practiced = Object.keys(xpByDay).filter((d) => xpByDay[d] > 0);
   const goalDays = practiced.filter((d) => xpByDay[d] >= goal).length;
   return {
     xpByDay, total, today: xpByDay[today] || 0, goal, level: levelOf(total),
-    sentences, perfect, stories, flawless, drillsRight, speaks, fixed, reviews, goalDays,
+    sentences, perfect, stories, flawless, drillsRight, speaks, fixed, reviews, goalDays, sprintBest, sprintPlays,
     best: bestStreak(practiced), days: practiced.length,
     hardWords: Object.keys(words || {}).length, vocab: Object.keys(vocab || {}).length,
   };
@@ -207,6 +212,7 @@ export function badgesOf(st, streakNow) {
     { id: "quiz", icon: "brain", title: "Quiz whiz", desc: "Answer 20 exercises right", have: st.drillsRight, n: 20 },
     { id: "speak", icon: "chat", title: "Open mic", desc: "Speak freely for the first time", have: st.speaks, n: 1 },
     { id: "memory", icon: "cards", title: "Memory keeper", desc: "Review 25 vocabulary cards", have: st.reviews, n: 25 },
+    { id: "sprint1000", icon: "gamepad", title: "Echo master", desc: "Score 1,000 in one round of Sound Sprint", have: st.sprintBest, n: 1000 },
     { id: "xp1000", icon: "rocket", title: "Liftoff", desc: "Earn 1,000 XP", have: st.total, n: 1000 },
   ];
   return list.map((b) => Object.assign(b, { have: Math.min(b.have || 0, b.n), done: (b.have || 0) >= b.n }));

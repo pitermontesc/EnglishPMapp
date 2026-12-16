@@ -105,12 +105,12 @@ describe("daily quests and the chest", () => {
   });
   it("counts progress from the day's session and knows what was claimed", () => {
     const reads = {}; for (let i = 0; i < 5; i++) reads[i] = { hit: 4, total: 4 };
-    const s = { date: "2026-12-16", reads, combo: 5, drills: { 0: "x", 1: "y", 2: "z" }, speak: "hi", claimed: [] };
+    const s = { date: "2026-12-16", reads, combo: 5, drills: { 0: "x", 1: "y", 2: "z" }, speak: "hi", sprint: { plays: 1 }, claimed: [] };
     const qs = questsOf(s, L5, "2026-12-16");
     const read = qs[0];
     expect(read.have).toBe(Math.min(5, read.n));
     expect(qs[1].done).toBe(true); // 5 perfect, combo 5, 5 at 90%+: every skill quest is done
-    expect(qs[2].done).toBe(true); // story read, 3 right, spoke, 60+ XP
+    expect(qs[2].done).toBe(true); // story read, 3 right, spoke, 60+ XP, played a round
     s.claimed = [qs[1].id];
     expect(questsOf(s, L5, "2026-12-16")[1].claimed).toBe(true);
   });

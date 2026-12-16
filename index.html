@@ -29,6 +29,7 @@
     </header>
     <nav class="tabs" aria-label="Sections">
       <a href="#today" data-tab="today" data-icon="book">Today</a>
+      <a href="#play" data-tab="play" data-icon="gamepad">Play</a>
       <a href="#review" data-tab="review" data-icon="cards">Review</a>
       <a href="#progress" data-tab="progress" data-icon="chart">Progress</a>
       <a href="#settings" data-tab="settings" data-icon="sliders">Settings</a>
@@ -137,6 +138,11 @@
         <button class="primary" id="chest-open" hidden>Open</button>
       </div>
     </div>
+    <a class="card sprint-promo" id="sprint-promo" href="#play">
+      <span class="spp-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="spp-body"><span class="spp-k">Sound Sprint</span><span class="spp-t">Say 10 words the way they sound</span><span class="spp-x" id="spp-x">Best score: none yet</span></span>
+      <span class="spp-go">Play</span>
+    </a>
     <div class="card" id="fix-card" tabindex="-1">
       <div class="row" style="justify-content:space-between">
         <h3 data-icon="target">Words to fix</h3>
@@ -178,6 +184,67 @@
       <div class="transcript" id="speak-text"></div>
       <div class="feedback" id="speak-feedback" hidden></div>
     </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-play">
+    <div class="card sprint" id="sprint">
+      <div class="sp-lobby" id="sp-lobby">
+        <div class="sp-hero">
+          <span class="sp-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <div class="sp-intro">
+            <h3 data-icon="gamepad">Sound Sprint</h3>
+            <h2>Say each word the way it sounds</h2>
+            <p class="hint">Ten words from your stories, each with its sounds: the syllables (the loud one in capitals) and the IPA. Listen, press Say it, and say the word. Right on the first try scores the most, and words in a row multiply your points up to ×3. Three hearts: a word missed twice costs one.</p>
+          </div>
+        </div>
+        <div class="sp-stats">
+          <div class="res-stat xp"><b id="sp-best">0</b><span>best score</span></div>
+          <div class="res-stat acc"><b id="sp-plays">0</b><span>rounds today</span></div>
+          <div class="res-stat perf"><b id="sp-xp">0/50</b><span>XP today</span></div>
+        </div>
+        <p class="sp-sources" id="sp-sources"></p>
+        <button class="primary cta sp-start" id="sp-start"></button>
+        <p class="small ai-need" id="sp-need" hidden></p>
+      </div>
+
+      <div class="sp-game" id="sp-game" hidden>
+        <div class="sp-top">
+          <span class="sp-hearts" id="sp-hearts" aria-label="Hearts"><i></i><i></i><i></i></span>
+          <ol class="sp-dots" id="sp-dots" aria-label="Words"></ol>
+          <span class="sp-score" aria-live="polite"><b id="sp-score">0</b><em id="sp-mult">×1</em></span>
+        </div>
+        <div class="sp-card" id="sp-card">
+          <p class="sp-from" id="sp-from"></p>
+          <p class="sp-word" id="sp-word"></p>
+          <p class="sp-say" id="sp-say" aria-label="How to say it"></p>
+          <p class="sp-ipa" id="sp-ipa"></p>
+          <p class="sp-es es" id="sp-es" lang="es"></p>
+          <p class="sp-heard" id="sp-heard" aria-live="polite"></p>
+        </div>
+        <div class="sp-controls">
+          <button class="pill" id="sp-listen"></button>
+          <button class="icon" id="sp-slow" aria-label="Listen slowly" title="Listen slowly"></button>
+          <button class="mic" id="sp-mic"></button>
+          <button class="icon" id="sp-skip" aria-label="Skip this word" title="Skip this word"></button>
+        </div>
+        <p class="reader-keys"><kbd>Space</kbd> say it or stop · <kbd>L</kbd> listen · <kbd>S</kbd> slowly · <kbd>→</kbd> skip</p>
+      </div>
+
+      <div class="sp-end" id="sp-end" hidden>
+        <p class="res-k">Sound Sprint</p>
+        <h2 id="sp-end-title">Round complete</h2>
+        <p class="sp-final" id="sp-final">0</p>
+        <p class="hint" id="sp-end-text"></p>
+        <div class="res-stats">
+          <div class="res-stat acc"><b id="sp-right">0/10</b><span>said right</span></div>
+          <div class="res-stat combo"><b id="sp-combo">0</b><span>in a row</span></div>
+          <div class="res-stat xp"><b id="sp-gain">+0</b><span>XP</span></div>
+          <div class="res-stat perf"><b id="sp-left">0</b><span>hearts left</span></div>
+        </div>
+        <div class="sp-review" id="sp-review"></div>
+        <div class="res-actions"><button class="primary cta" id="sp-again"></button><button id="sp-back">Back</button></div>
+      </div>
     </div>
   </section>
 

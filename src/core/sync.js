@@ -31,6 +31,10 @@ export function mergeSession(a, ta, b, tb) {
   if (older.claimed || newer.claimed) out.claimed = union("claimed");
   if (older.chest || newer.chest) out.chest = true;
   if (older.combo || newer.combo) out.combo = Math.max(Number(older.combo) || 0, Number(newer.combo) || 0);
+  if (older.sprint || newer.sprint) {
+    const a = older.sprint || {}, b = newer.sprint || {}, max = (k) => Math.max(Number(a[k]) || 0, Number(b[k]) || 0);
+    out.sprint = { xp: max("xp"), best: max("best"), plays: max("plays"), right: max("right") };
+  }
   out.accuracy = accuracy(reads);
   if (older.updatedAt && (!newer.updatedAt || older.updatedAt > newer.updatedAt)) out.updatedAt = older.updatedAt;
   return out;

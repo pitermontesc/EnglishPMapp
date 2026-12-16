@@ -36,18 +36,20 @@ const TUNES = {
   streak: [[440, 0], [587, 0.08], [880, 0.16], [1175, 0.26]],
   claim: [[1047, 0], [1319, 0.06], [1568, 0.12], [2093, 0.2]],
   chest: [[392, 0], [494, 0.09], [587, 0.18], [784, 0.27], [988, 0.36], [1175, 0.45], [1568, 0.56]],
+  miss: [[330, 0], [262, 0.12]],
   star0: [[784, 0], [1175, 0.05]],
   star1: [[880, 0], [1319, 0.05]],
   star2: [[988, 0], [1480, 0.05], [1976, 0.12]],
 };
-export function chime(kind) {
-  if (!soundsOn || quiet()) return;
+// shift: semitones up (a streak climbs the scale). kind "none": no sound.
+export function chime(kind, shift = 0) {
+  if (kind === "none" || !soundsOn || quiet()) return;
   const c = audio(); if (!c || c.state !== "running") return;
   const notes = TUNES[kind] || TUNES.ok, t0 = c.currentTime + 0.01;
   const out = c.createGain(); out.gain.value = 0.11; out.connect(c.destination);
   notes.forEach(([f, at]) => {
     const o = c.createOscillator(), g = c.createGain();
-    o.type = "sine"; o.frequency.value = f;
+    o.type = "sine"; o.frequency.value = f * Math.pow(2, shift / 12);
     g.gain.setValueAtTime(0, t0 + at);
     g.gain.linearRampToValueAtTime(1, t0 + at + 0.012);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + at + 0.32);
