@@ -1,6 +1,6 @@
 // Which holiday's look is on, when, and what the app says about it.
 import { describe, it, expect } from "vitest";
-import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, LOGO_HATS } from "../../src/season.js";
+import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, EVENTS, LOGO_HATS } from "../../src/season.js";
 
 const day = (y, m, d) => new Date(y, m - 1, d, 12);
 const on = (y, m, d) => (holidayOn("auto", day(y, m, d)) || { id: null }).id;
@@ -16,6 +16,18 @@ describe("the holiday dates", () => {
     expect(thanksgiving(2027)).toEqual(new Date(2027, 10, 25));
     expect(thanksgiving(2029)).toEqual(new Date(2029, 10, 22));
   });
+});
+
+describe("special events", () => {
+  it("the superhero premiere takes over Christmas for its one day only", () => {
+    expect(on(2026, 12, 15)).toBe("christmas");
+    expect(on(2026, 12, 16)).toBe("premiere");
+    expect(on(2026, 12, 17)).toBe("christmas");
+    const h = holidayOn("auto", day(2026, 12, 16));
+    expect(holidayGreeting(h)).toMatch(/Premiere day/);
+    expect(countdown(h)).toBe("today");
+  });
+  it("can be previewed on any day", () => expect(holidayOn("premiere", day(2027, 5, 1)).id).toBe("premiere"));
 });
 
 describe("holidayOn in automatic mode", () => {
@@ -51,9 +63,9 @@ describe("holidayOn in automatic mode", () => {
     expect(on(2029, 11, 1)).toBe("thanksgiving");
   });
   it("counts the days to the holiday", () => {
-    const h = holidayOn("auto", day(2026, 12, 16));
-    expect(h.days).toBe(9);
-    expect(countdown(h)).toBe("in 9 days");
+    const h = holidayOn("auto", day(2026, 12, 14));
+    expect(h.days).toBe(11);
+    expect(countdown(h)).toBe("in 11 days");
     expect(countdown(holidayOn("auto", day(2026, 12, 24)))).toBe("tomorrow");
     expect(countdown(holidayOn("auto", day(2026, 12, 25)))).toBe("today");
     expect(countdown(holidayOn("auto", day(2026, 12, 26)))).toBe("");
@@ -98,7 +110,7 @@ describe("what the app says", () => {
 
 describe("every holiday is complete", () => {
   it("has colors, lights, glow, a hat drawn on the logo, words and a story hint", () => {
-    for (const h of HOLIDAYS) {
+    for (const h of [...HOLIDAYS, ...EVENTS]) {
       expect(h.colors.length, h.id).toBeGreaterThan(2);
       expect(h.lights.length, h.id).toBe(4);
       expect(h.glow.length, h.id).toBe(3);

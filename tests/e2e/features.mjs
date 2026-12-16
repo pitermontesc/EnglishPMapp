@@ -404,7 +404,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     await page.goto(base + "#today"); await page.waitForSelector(".sent"); await pause(300);
     check("Ravncito wears a witch hat (orange band, no Santa red)", (await inkOf("r > 230 && g > 110 && g < 160 && b < 60")) > 8 && (await inkOf("r > 180 && g < 90 && b < 90")) < 20);
     check("the banner names Halloween", /Halloween/.test(await h.text("#hol-name")));
-    for (const v of ["newyear", "valentine", "stpatrick", "easter", "july4", "thanksgiving"]) {
+    for (const v of ["newyear", "valentine", "stpatrick", "easter", "july4", "thanksgiving", "premiere"]) {
       await season(v); lk = await look();
       check(v + ": its own look, with something falling and a hat on the logo", lk.id === v && !!lk.fall && lk.lights > 20 && lk.hat, JSON.stringify(lk));
     }

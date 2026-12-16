@@ -91,7 +91,19 @@ export const HOLIDAYS = [
       ["chimney", "chimenea"], ["cozy", "acogedor"], ["reindeer", "reno"], ["ornament", "adorno"]],
     story: "it is the holiday season: a winter or end-of-year setting is welcome, such as lights, gifts, a family dinner or a year-end release; no religious content" },
 ];
-export const byId = (id) => HOLIDAYS.find((h) => h.id === id) || null;
+// One-off events: a look for exact days (start to end, inclusive), ahead of any holiday in automatic mode.
+// Original art only: no studio's logos, names or characters.
+export const EVENTS = [
+  { id: "premiere", name: "Superhero premiere", start: ymd(2026, 12, 16), end: ymd(2026, 12, 16),
+    greet: "Premiere day!", soon: "A big superhero movie opens soon!", fall: "embers", hat: "hood",
+    colors: ["#3ddc84", "#c9d3dc", "#ffffff", "#7cf5b0", "#8a99a8"], lights: ["#3ddc84", "#c9d3dc", "#7cf5b0", "#ffffff"],
+    glow: ["rgba(61, 220, 132, .2)", "rgba(138, 153, 168, .18)", "rgba(61, 220, 132, .1)"],
+    accent: { c: "#4ee28f", text: "#7cf5b0", soft: "#10261a", gold: "linear-gradient(#f2f6f9, #8a99a8)" },
+    words: [["premiere", "estreno"], ["villain", "villano"], ["superhero", "superhéroe"], ["armor", "armadura"], ["sequel", "secuela"],
+      ["spoiler", "spoiler, revelación del final"], ["doomsday", "día del juicio final"], ["team up", "unir fuerzas"], ["multiverse", "multiverso"], ["box office", "taquilla"]],
+    story: "today a big superhero movie opens: buying tickets, a premiere night with friends, avoiding spoilers or a team movie outing are welcome; invent original characters, never real movie characters" },
+].map((e) => Object.assign(e, { day: () => e.start, from: 0, to: 0 }));
+export const byId = (id) => HOLIDAYS.find((h) => h.id === id) || EVENTS.find((h) => h.id === id) || null;
 
 // Where a holiday stands on a day: its nearest date and the days left until it (negative once it passed).
 function placed(h, date) {
@@ -106,6 +118,8 @@ export function holidayOn(setting, date = new Date()) {
   if (setting === "off") return null;
   const forced = byId(setting);
   if (forced) return placed(forced, date);
+  const t = midnight(date), ev = EVENTS.find((e) => t >= e.start && t <= e.end);
+  if (ev) return Object.assign({}, ev, { at: t, days: 0 });
   const live = HOLIDAYS.map((h) => placed(h, date)).filter((h) => h.days <= h.from && -h.days <= h.to);
   if (!live.length) return null;
   const rank = (h) => (h.days >= 0 ? h.days : 1000 - h.days);
@@ -197,6 +211,9 @@ const SHAPES = {
   leaves: { n: [12, 32, 42000], color: (i) => ["#e8762b", "#f5b041", "#c0392b", "#a0612b"][i % 4], size: [6, 11], speed: [16, 34], alpha: [0.3, 0.6], spin: 1.4,
     draw(c, r) { c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(r * 0.9, -r * 0.4, r * 0.55, r * 0.35); c.quadraticCurveTo(r * 0.2, r * 0.5, 0, r * 0.75);
       c.quadraticCurveTo(-r * 0.2, r * 0.5, -r * 0.55, r * 0.35); c.quadraticCurveTo(-r * 0.9, -r * 0.4, 0, -r); c.fill(); c.fillRect(-r * 0.05, r * 0.6, r * 0.1, r * 0.5); } },
+  // Glowing sparks of energy that rise instead of falling.
+  embers: { n: [22, 64, 26000], color: (i) => ["#3ddc84", "#7cf5b0", "#c9d3dc", "#ffffff"][i % 4], size: [1.2, 3.4], speed: [18, 46], alpha: [0.35, 0.85], twinkle: true, rise: true,
+    draw(c, r) { c.shadowColor = "#3ddc84"; c.shadowBlur = r * 4; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); } },
   // Bats fly across instead of falling, flapping their wings.
   bats: { n: [5, 12, 110000], color: (i) => ["#5a3f86", "#6b4a9e", "#4a3570"][i % 3], size: [7, 13], speed: [26, 52], alpha: [0.55, 0.85], fly: true,
     draw(c, r, ph) { const f = Math.sin(ph * 9) * 0.55; c.beginPath(); c.moveTo(0, 0);
@@ -218,7 +235,7 @@ function startFalling(kind) {
     const b = { i: made++, r: rnd(S.size[0], S.size[1]), v: rnd(S.speed[0], S.speed[1]), ph: Math.random() * TAU, a: rnd(S.alpha[0], S.alpha[1]),
       rot: Math.random() * TAU, vr: (Math.random() - 0.5) * (S.spin || 0) * 2, dir: Math.random() < 0.5 ? -1 : 1 };
     if (S.fly) { b.x = fresh ? (b.dir > 0 ? -30 : w + 30) : Math.random() * w; b.y = rnd(h * 0.05, h * 0.75); }
-    else { b.x = Math.random() * w; b.y = fresh ? -12 : Math.random() * h; }
+    else { b.x = Math.random() * w; b.y = fresh ? (S.rise ? h + 12 : -12) : Math.random() * h; }
     b.c = S.color(b.i);
     return b;
   };
@@ -242,6 +259,7 @@ function startFalling(kind) {
       b.ph += dt * 0.8; b.rot += b.vr * dt;
       let x;
       if (S.fly) { b.x += b.dir * b.v * dt; x = b.x; b.y += Math.sin(b.ph * 2) * 10 * dt; if (b.x < -40 || b.x > w + 40) b = bits[k] = make(true); }
+      else if (S.rise) { b.y -= b.v * dt; x = b.x + Math.sin(b.ph) * 16; if (b.y < -14) b = bits[k] = make(true); }
       else { b.y += b.v * dt; x = b.x + Math.sin(b.ph) * 12; if (b.y > h + 14) b = bits[k] = make(true); }
       c.save(); c.translate(x, b.y); c.rotate(S.fly ? Math.sin(b.ph * 2) * 0.15 : b.rot);
       c.globalAlpha = S.twinkle ? b.a * (0.55 + 0.45 * Math.sin(b.ph * 4)) : b.a; c.fillStyle = b.c;
@@ -350,6 +368,20 @@ const HATS = {
     ctx.beginPath(); ctx.rect(-0.42 * s, -0.85 * s, 0.84 * s, 0.9 * s); ctx.stroke();
     ctx.fillStyle = "#ffffff"; star(ctx, 0, -0.18 * s, 0.1 * s); ctx.fill();
   },
+  // A hero's green hood with a steel clasp.
+  hood(ctx, back, s) {
+    ctx.fillStyle = "#1f7a47";
+    ctx.beginPath();
+    ctx.moveTo(-0.85 * s, 0.6 * s);
+    ctx.quadraticCurveTo(-0.95 * s, -0.7 * s, back * 0.15 * s, -0.9 * s);
+    ctx.quadraticCurveTo(0.95 * s, -0.7 * s, 0.85 * s, 0.6 * s);
+    ctx.quadraticCurveTo(0.55 * s, 0.08 * s, 0, 0.02 * s);
+    ctx.quadraticCurveTo(-0.55 * s, 0.08 * s, -0.85 * s, 0.6 * s);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.beginPath(); ctx.moveTo(back * 0.1 * s, -0.7 * s); ctx.quadraticCurveTo(back * 0.75 * s, -0.5 * s, back * 0.72 * s, 0.3 * s); ctx.quadraticCurveTo(back * 0.45 * s, 0.05 * s, back * 0.2 * s, 0.03 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#c9d3dc"; ctx.beginPath(); ctx.arc(0, 0.02 * s, 0.11 * s, 0, TAU); ctx.fill(); ctx.stroke();
+  },
   pilgrim(ctx, back, s) {
     ctx.fillStyle = "#2b2420";
     ctx.beginPath(); ctx.ellipse(0, 0.04 * s, 0.85 * s, 0.17 * s, 0, 0, TAU); ctx.fill(); ctx.stroke();
@@ -369,6 +401,7 @@ export const LOGO_HATS = {
   tophat: `<ellipse cx='15' cy='22' rx='13' ry='3' fill='#1f8a4c' ${K}/><rect x='7' y='4' width='16' height='18' rx='1.5' fill='#1f8a4c' ${K}/><rect x='7.6' y='15' width='14.8' height='3.6' fill='#14301f'/><rect x='12.6' y='14.4' width='4.8' height='4.8' rx='.6' fill='#fbdb87' ${K}/><g fill='#8ee6a8'><circle cx='19' cy='7.4' r='1.6'/><circle cx='20.8' cy='9.6' r='1.6'/><circle cx='17.4' cy='9.8' r='1.6'/></g>`,
   bunny: `<ellipse cx='10' cy='11' rx='3.6' ry='10' transform='rotate(-12 10 11)' fill='#f6f2ea' ${K}/><ellipse cx='10' cy='11' rx='1.6' ry='7' transform='rotate(-12 10 11)' fill='#ffb3cf'/><ellipse cx='20' cy='11' rx='3.6' ry='10' transform='rotate(12 20 11)' fill='#f6f2ea' ${K}/><ellipse cx='20' cy='11' rx='1.6' ry='7' transform='rotate(12 20 11)' fill='#ffb3cf'/><rect x='4' y='20' width='22' height='4.4' rx='2.2' fill='#c9b3ff' ${K}/>`,
   stars: `<ellipse cx='15' cy='22' rx='13' ry='3' fill='#f6f2ea' ${K}/><path d='M8 4h14v18H8z' fill='#f6f2ea'/><path d='M8 4h3.4v18H8zM14.3 4h3.4v18h-3.4z' fill='#e2504f'/><path d='M8 14.4h14v4.4H8z' fill='#3b5bdb'/><path d='M8 4h14v18H8z' fill='none' ${K}/><path d='M15 15.2l.8 1.5 1.6.2-1.2 1.1.3 1.6-1.5-.8-1.5.8.3-1.6-1.2-1.1 1.6-.2z' fill='#fff'/>`,
+  hood: `<path d='M3 25C2 13 7 4 15 3c8 1 13 10 12 22-3-4-7-6-12-6S6 21 3 25z' fill='#1f7a47' ${K}/><path d='M15 3c5 1 11 7 12 22-2-3-4-5-7-5 1-7-1-13-5-17z' fill='rgba(0,0,0,.25)'/><path d='M9 20l6-3 6 3' fill='none' stroke='#c9d3dc' stroke-width='1.6'/><circle cx='15' cy='18' r='1.8' fill='#c9d3dc' ${K}/>`,
   pilgrim: `<ellipse cx='15' cy='22' rx='13' ry='3' fill='#2b2420' ${K}/><path d='M8 22L9.6 5h10.8L22 22z' fill='#2b2420' ${K}/><path d='M8.6 16h12.8v3.6H8.4z' fill='#4a3426'/><rect x='12.4' y='15.2' width='5.2' height='5.2' fill='none' stroke='#f5b041' stroke-width='1.4'/>`,
 };
 export function hatSvg(kind) {
