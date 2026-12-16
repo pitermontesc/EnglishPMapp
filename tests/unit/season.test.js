@@ -1,6 +1,6 @@
 // Which holiday's look is on, when, and what the app says about it.
 import { describe, it, expect } from "vitest";
-import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, EVENTS, LOGO_HATS } from "../../src/season.js";
+import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, EVENTS, LOGO_HATS, BULBS } from "../../src/season.js";
 
 const day = (y, m, d) => new Date(y, m - 1, d, 12);
 const on = (y, m, d) => (holidayOn("auto", day(y, m, d)) || { id: null }).id;
@@ -117,6 +117,7 @@ describe("every holiday is complete", () => {
       expect(LOGO_HATS[h.hat], h.id).toBeTruthy();
       expect(h.words.length, h.id).toBeGreaterThanOrEqual(6);
       expect(h.story, h.id).toBeTruthy();
+      for (const b of h.bulbs || []) expect(BULBS[b], h.id + " " + b).toBeTruthy();
     }
   });
 });

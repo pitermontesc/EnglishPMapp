@@ -388,7 +388,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     section("B23. Holiday looks");
     const season = async (v) => { await page.goto(base + "#settings"); await page.waitForSelector("#set-season"); await page.select("#set-season", v); await pause(200); };
     const look = () => page.evaluate(() => ({ id: document.documentElement.getAttribute("data-holiday"), fall: (document.querySelector("canvas.hol-fall") || {}).dataset?.kind || null,
-      lights: document.querySelectorAll(".hol-lights i").length, bulb: (document.querySelector(".hol-lights i:nth-child(1)") && getComputedStyle(document.querySelector(".hol-lights i:nth-child(1)")).backgroundColor) || "",
+      lights: document.querySelectorAll(".hol-lights i").length, shapes: [...new Set([...document.querySelectorAll(".hol-lights i.shape")].map((i) => i.dataset.shape))].join(","), bulb: (document.querySelector(".hol-lights i:nth-child(1)") && getComputedStyle(document.querySelector(".hol-lights i:nth-child(1)")).backgroundColor) || "",
       hat: getComputedStyle(document.querySelector(".brand"), "::before").backgroundImage.includes("svg"), accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() }));
     const inkOf = (test) => page.$eval("#buddy canvas", (c, t) => { const f = new Function("r", "g", "b", "return " + t); const x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i + 3] > 200 && f(x[i], x[i + 1], x[i + 2])) n++; return n; }, test);
     await season("christmas");
@@ -400,13 +400,13 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("Today shows the holiday banner with a holiday word and its Spanish", await h.visible("#hol-banner") && (await h.text("#hol-en")).length > 1 && (await h.text("#hol-es")).length > 1);
     await season("halloween");
     lk = await look();
-    check("Halloween: bats fly, the lights and the accent turn orange", lk.id === "halloween" && lk.fall === "bats" && lk.lights > 20 && lk.bulb === "rgb(255, 138, 31)" && lk.accent === "#ff9a3d", JSON.stringify(lk));
+    check("Halloween: bats fly, the accent turns orange and the lights become pumpkins and bats", lk.id === "halloween" && lk.fall === "bats" && lk.lights > 20 && lk.shapes === "pumpkin,bat" && lk.accent === "#ff9a3d", JSON.stringify(lk));
     await page.goto(base + "#today"); await page.waitForSelector(".sent"); await pause(300);
     check("Ravncito wears a witch hat (orange band, no Santa red)", (await inkOf("r > 230 && g > 110 && g < 160 && b < 60")) > 8 && (await inkOf("r > 180 && g < 90 && b < 90")) < 20);
     check("the banner names Halloween", /Halloween/.test(await h.text("#hol-name")));
     for (const v of ["newyear", "valentine", "stpatrick", "easter", "july4", "thanksgiving", "premiere"]) {
       await season(v); lk = await look();
-      check(v + ": its own look, with something falling and a hat on the logo", lk.id === v && !!lk.fall && lk.lights > 20 && lk.hat, JSON.stringify(lk));
+      check(v + ": its own look, with something falling, its own shapes on the lights and a hat on the logo", lk.id === v && !!lk.fall && lk.lights > 20 && !!lk.shapes && lk.hat, JSON.stringify(lk));
     }
     await season("off");
     lk = await look();

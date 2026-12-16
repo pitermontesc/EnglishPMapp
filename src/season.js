@@ -27,7 +27,7 @@ export function thanksgiving(y) {
 // accent: the holiday's color for buttons and marks (none keeps the gold).
 export const HOLIDAYS = [
   { id: "newyear", name: "New Year's Day", day: (y) => ymd(y, 1, 1), from: 5, to: 5,
-    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "party",
+    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "party", bulbs: ["star", "sparkle"],
     colors: ["#fbdb87", "#ffffff", "#f8e3a0", "#c9b3ff", "#7fd6ff"], lights: ["#fbdb87", "#ffffff", "#c9b3ff", "#7fd6ff"],
     glow: ["rgba(251, 219, 135, .16)", "rgba(185, 163, 255, .14)", "rgba(127, 214, 255, .1)"],
     accent: { c: "#f2d48a", text: "#f6dc9c", soft: "#2a2416", gold: "linear-gradient(#fff4cc, #d9b45a)" },
@@ -35,7 +35,7 @@ export const HOLIDAYS = [
       ["toast", "brindis"], ["fresh start", "nuevo comienzo"], ["goal", "meta"], ["celebrate", "celebrar"]],
     story: "it is New Year: a countdown, fireworks, resolutions or planning the new year at work are welcome" },
   { id: "valentine", name: "Valentine's Day", day: (y) => ymd(y, 2, 14), from: 13, to: 1,
-    greet: "Happy Valentine's Day!", soon: "Love is in the air!", fall: "hearts", hat: "hearts",
+    greet: "Happy Valentine's Day!", soon: "Love is in the air!", fall: "hearts", hat: "hearts", bulbs: ["heart"],
     colors: ["#ff6f9c", "#ffc2d6", "#ffffff", "#e2504f", "#ff9ec0"], lights: ["#ff6f9c", "#ffffff", "#e2504f", "#ffc2d6"],
     glow: ["rgba(255, 111, 156, .18)", "rgba(226, 80, 79, .12)", "rgba(255, 194, 214, .1)"],
     accent: { c: "#ff8fb3", text: "#ffa8c5", soft: "#331a24", gold: "linear-gradient(#ffd0e0, #ff6f9c)" },
@@ -43,7 +43,7 @@ export const HOLIDAYS = [
       ["bouquet", "ramo de flores"], ["friendship", "amistad"], ["chocolate", "chocolate"], ["thoughtful", "atento, considerado"]],
     story: "it is Valentine's Day: friendship, a card, flowers, a dinner or kindness between coworkers are welcome" },
   { id: "stpatrick", name: "St. Patrick's Day", day: (y) => ymd(y, 3, 17), from: 16, to: 1,
-    greet: "Happy St. Patrick's Day!", soon: "Wear something green!", fall: "shamrocks", hat: "tophat",
+    greet: "Happy St. Patrick's Day!", soon: "Wear something green!", fall: "shamrocks", hat: "tophat", bulbs: ["shamrock", "coin"],
     colors: ["#3fbf6a", "#8ee6a8", "#ffffff", "#fbdb87", "#1f8a4c"], lights: ["#3fbf6a", "#fbdb87", "#8ee6a8", "#ffffff"],
     glow: ["rgba(63, 191, 106, .18)", "rgba(251, 219, 135, .1)", "rgba(142, 230, 168, .1)"],
     accent: { c: "#6ddc8f", text: "#8ee6a8", soft: "#15291c", gold: "linear-gradient(#c8f7d4, #3fbf6a)" },
@@ -51,7 +51,7 @@ export const HOLIDAYS = [
       ["pot of gold", "olla de oro"], ["Irish", "irlandés"], ["green", "verde"], ["lucky charm", "amuleto de la suerte"]],
     story: "it is St. Patrick's Day: green clothes, a parade, luck or a rainbow are welcome; no alcohol" },
   { id: "easter", name: "Easter", day: easter, from: 14, to: 1,
-    greet: "Happy Easter!", soon: "Spring is here!", fall: "petals", hat: "bunny",
+    greet: "Happy Easter!", soon: "Spring is here!", fall: "petals", hat: "bunny", bulbs: ["egg", "flower"],
     colors: ["#ffd6e5", "#fff1a8", "#c9f2d9", "#d9ccff", "#ffffff"], lights: ["#ffb3cf", "#fff1a8", "#a8ecc6", "#d3c4ff"],
     glow: ["rgba(255, 179, 207, .14)", "rgba(211, 196, 255, .14)", "rgba(168, 236, 198, .1)"],
     accent: { c: "#c4b0ff", text: "#d3c4ff", soft: "#221d36", gold: "linear-gradient(#fff1a8, #c9b3ff)" },
@@ -59,7 +59,7 @@ export const HOLIDAYS = [
       ["blossom", "flor, florecer"], ["pastel", "color pastel"], ["hide", "esconder"], ["chick", "pollito"]],
     story: "it is Easter: spring, an egg hunt in a park, flowers or a family brunch are welcome; no religious content" },
   { id: "july4", name: "Independence Day", day: (y) => ymd(y, 7, 4), from: 14, to: 1,
-    greet: "Happy Fourth of July!", soon: "Fireworks are coming!", fall: "stars", hat: "stars",
+    greet: "Happy Fourth of July!", soon: "Fireworks are coming!", fall: "stars", hat: "stars", bulbs: ["star"],
     colors: ["#e2504f", "#ffffff", "#5b8cff", "#ffd6d6", "#a9c9ff"], lights: ["#e2504f", "#ffffff", "#5b8cff", "#ffffff"],
     glow: ["rgba(226, 80, 79, .15)", "rgba(91, 140, 255, .16)", "rgba(255, 255, 255, .06)"],
     accent: { c: "#8db8ff", text: "#a9c9ff", soft: "#172238", gold: "linear-gradient(90deg, #ff8080, #ffffff 50%, #8db8ff)" },
@@ -67,15 +67,15 @@ export const HOLIDAYS = [
       ["freedom", "libertad"], ["picnic", "pícnic"], ["holiday", "día festivo"], ["sparkler", "bengala"]],
     story: "it is the Fourth of July: a barbecue, a picnic, fireworks or a long weekend are welcome" },
   { id: "halloween", name: "Halloween", day: (y) => ymd(y, 10, 31), from: 30, to: 1,
-    greet: "Happy Halloween!", soon: "Spooky season is here!", fall: "bats", hat: "witch",
-    colors: ["#ff8a1f", "#a970ff", "#ffffff", "#7ee081", "#ffb067"], lights: ["#ff8a1f", "#a970ff", "#7ee081", "#ffb067"],
+    greet: "Happy Halloween!", soon: "Spooky season is here!", fall: "bats", hat: "witch", bulbs: ["pumpkin", "bat"],
+    colors: ["#ff8a1f", "#a970ff", "#ffffff", "#7ee081", "#ffb067"], lights: ["#ff8a1f", "#a970ff", "#ffb067", "#c49bff"],
     glow: ["rgba(255, 138, 31, .17)", "rgba(169, 112, 255, .17)", "rgba(126, 224, 129, .07)"],
     accent: { c: "#ff9a3d", text: "#ffb067", soft: "#2d1c0d", gold: "linear-gradient(#ffd08a, #ff7a1a)" },
     words: [["trick or treat", "dulce o truco"], ["costume", "disfraz"], ["pumpkin", "calabaza"], ["haunted", "embrujado"],
       ["spooky", "espeluznante"], ["witch", "bruja"], ["candy", "dulces"], ["scary", "que da miedo"]],
     story: "it is Halloween: costumes, pumpkins, candy or a friendly spooky mystery are welcome; nothing gory" },
   { id: "thanksgiving", name: "Thanksgiving", day: thanksgiving, from: 21, to: 1,
-    greet: "Happy Thanksgiving!", soon: "Time to give thanks!", fall: "leaves", hat: "pilgrim",
+    greet: "Happy Thanksgiving!", soon: "Time to give thanks!", fall: "leaves", hat: "pilgrim", bulbs: ["leaf", "acorn"],
     colors: ["#e8762b", "#f5b041", "#c0392b", "#8d5524", "#fbdb87"], lights: ["#f5b041", "#e8762b", "#c0392b", "#fbdb87"],
     glow: ["rgba(232, 118, 43, .17)", "rgba(192, 57, 43, .12)", "rgba(245, 176, 65, .1)"],
     accent: { c: "#f0a65a", text: "#f5b977", soft: "#2b1f12", gold: "linear-gradient(#ffd89a, #d9772b)" },
@@ -95,8 +95,8 @@ export const HOLIDAYS = [
 // Original art only: no studio's logos, names or characters.
 export const EVENTS = [
   { id: "premiere", name: "Superhero premiere", start: ymd(2026, 12, 16), end: ymd(2026, 12, 16),
-    greet: "Premiere day!", soon: "A big superhero movie opens soon!", fall: "embers", hat: "hood", costume: "villain",
-    colors: ["#3ddc84", "#c9d3dc", "#ffffff", "#7cf5b0", "#8a99a8"], lights: ["#3ddc84", "#c9d3dc", "#7cf5b0", "#ffffff"],
+    greet: "Premiere day!", soon: "A big superhero movie opens soon!", fall: "embers", hat: "hood", costume: "villain", bulbs: ["bolt", "core"],
+    colors: ["#3ddc84", "#c9d3dc", "#ffffff", "#7cf5b0", "#8a99a8"], lights: ["#3ddc84", "#c9d3dc", "#7cf5b0", "#c9d3dc"],
     glow: ["rgba(61, 220, 132, .2)", "rgba(138, 153, 168, .18)", "rgba(61, 220, 132, .1)"],
     accent: { c: "#4ee28f", text: "#7cf5b0", soft: "#10261a", gold: "linear-gradient(#f2f6f9, #8a99a8)" },
     words: [["premiere", "estreno"], ["villain", "villano"], ["superhero", "superhéroe"], ["armor", "armadura"], ["sequel", "secuela"],
@@ -173,13 +173,30 @@ export function applyHoliday(h) {
   set("--accent", a && a.c); set("--accent-text", a && a.text); set("--accent-soft", a && a.soft); set("--gold", a && a.gold);
   cur.glow.forEach((g, i) => root.style.setProperty("--hg" + (i + 1), g));
   root.style.setProperty("--hol-hat", hatUrl(cur.hat));
-  addLights(cur.lights);
+  addLights(cur.lights, cur.bulbs);
   if (!REDUCED) startFalling(cur.fall);
 }
 const ACCENT_VARS = ["--accent", "--accent-text", "--accent-soft", "--gold", "--hg1", "--hg2", "--hg3", "--hol-hat"];
 
 // ---------- lights under the top bar ----------
-function addLights(colors) {
+// Christmas keeps classic bulbs; the other holidays hang their own shapes (24 x 24 SVG paths,
+// filled with the light's color; holes are cut with the even-odd rule).
+export const BULBS = {
+  star: "M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z",
+  sparkle: "M12 1c.7 5.4 2.6 8.3 10 11-7.4 2.7-9.3 5.6-10 11-.7-5.4-2.6-8.3-10-11 7.4-2.7 9.3-5.6 10-11z",
+  heart: "M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.4 3c1.9 0 3.5 1 4.6 2.6C13.1 4 14.7 3 16.6 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z",
+  shamrock: "M12 2.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM7 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm10 0a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM11.2 12h1.6l1.4 10h-1.6l-.6-4.4-.6 4.4H9.8z",
+  coin: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z",
+  egg: "M12 2C8 2 5 9 5 14a7 7 0 0 0 14 0c0-5-3-12-7-12zM5.6 11.5c2.2 1.2 4.4-.8 6.4 0s4.2 1.2 6.4 0l.3 1.6c-2.2 1.2-4.5.8-6.7 0s-4.2 1.2-6.6 0z",
+  flower: "M12 2a3.2 3.2 0 0 1 3 4.4A3.2 3.2 0 1 1 17.6 12 3.2 3.2 0 1 1 15 17.6a3.2 3.2 0 1 1-6 0A3.2 3.2 0 1 1 6.4 12 3.2 3.2 0 1 1 9 6.4 3.2 3.2 0 0 1 12 2zm0 7.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z",
+  pumpkin: "M12 6c-1-.2-2-.1-2.9.3C7.8 5.4 5.6 5.6 4.3 7 2.4 9 2.2 14.5 4.4 18c1.3 2 3.4 2.6 5.2 1.9.8.4 1.6.6 2.4.6s1.6-.2 2.4-.6c1.8.7 3.9.1 5.2-1.9 2.2-3.5 2-9-.1-11-1.3-1.4-3.5-1.6-4.8-.7C14 5.9 13 5.8 12 6zM7.5 10.6l2.1 2.6H5.4zm9 0l2.1 2.6h-4.2zM6.6 15.2c1.6 1.6 3.4 2.3 5.4 2.3s3.8-.7 5.4-2.3l-1.8.3-.9 1.1-1.2-1-1.5 1-1.5-1-1.2 1-.9-1.1zM11 1.8h2.6v1.6h-1.1v2.3H11z",
+  bat: "M12 8.4c.5-.9 1-1.3 1.4-1.5l.3 1.3c.9-.4 1.9-.1 2.5.8 1.2-1.6 3.7-2.4 5.8-1.5-1.4.8-2.1 2.3-2.1 3.9-1.2-.6-2.7-.2-3.3 1-.9-.6-2.1-.4-2.7.5L12 15.2l-1.9-2.3c-.6-.9-1.8-1.1-2.7-.5-.6-1.2-2.1-1.6-3.3-1 0-1.6-.7-3.1-2.1-3.9 2.1-.9 4.6-.1 5.8 1.5.6-.9 1.6-1.2 2.5-.8l.3-1.3c.4.2.9.6 1.4 1.5z",
+  leaf: "M12 1.5l1.8 3.8 2.9-1-.8 4 3.9 1-3 2.8 1.2 3-3.9-.9-1.1 2.9h-2l-1.1-2.9-3.9.9 1.2-3-3-2.8 3.9-1-.8-4 2.9 1zM11.3 16h1.4v6.5h-1.4z",
+  acorn: "M5 9c0-3 3-5 7-5s7 2 7 5zm6.2-7.5h1.6V4h-1.6zM6 10h12c0 6-3 10.5-6 12-3-1.5-6-6-6-12z",
+  bolt: "M13.5 1.5L4 14h6.5L9.5 22.5 20 9.5h-6.6z",
+  core: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2.6a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8zm0 2.4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z",
+};
+function addLights(colors, shapes) {
   const bar = document.querySelector(".topbar"); if (!bar) return;
   lights = document.createElement("div");
   lights.className = "hol-lights"; lights.setAttribute("aria-hidden", "true");
@@ -187,6 +204,11 @@ function addLights(colors) {
   for (let i = 0; i < 64; i++) {
     const b = document.createElement("i");
     b.style.setProperty("--d", ((i * 7) % 11) / 4 + "s");
+    const shape = shapes && shapes[i % shapes.length];
+    if (shape && BULBS[shape]) {
+      b.className = "shape"; b.dataset.shape = shape;
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="' + BULBS[shape] + '"/></svg>';
+    }
     lights.appendChild(b);
   }
   bar.appendChild(lights);
