@@ -83,6 +83,7 @@ try {
 
   console.log("\n4. Claude writes today's story");
   await page.goto(base + "#today"); await page.waitForSelector("#make-lesson:not([hidden])");
+  await page.$eval("#make-lesson", (b) => b.scrollIntoView({ block: "center" }));
   await page.click("#make-lesson");
   await waitText("#lesson-title", /The Quiet Release/, 20000);
   check("today's story replaces the starter", (await page.$$(".sent")).length === 3);

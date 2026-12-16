@@ -42,6 +42,11 @@
   </div>
 
   <section class="view" id="view-today">
+    <div class="hol-banner" id="hol-banner" hidden>
+      <span class="hol-art" aria-hidden="true"></span>
+      <div class="hol-body"><p class="hol-k" id="hol-k">Holiday</p><p class="hol-t"><span id="hol-name"></span> <span class="hol-when" id="hol-when"></span></p></div>
+      <button class="hol-word" id="hol-word" title="Hear the holiday word"><span class="hw-en" id="hol-en"></span><span class="hw-es" id="hol-es"></span></button>
+    </div>
     <div class="goalbar hero" id="goalbar">
       <a class="hero-flame" id="hero-flame" href="#progress" aria-label="Your streak">
         <span class="flame-art" aria-hidden="true"><svg viewBox="0 0 64 80"><defs><linearGradient id="fl-o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ea580c"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#fcd34d"/></linearGradient><linearGradient id="fl-i" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fffbeb"/></linearGradient></defs><path class="fl-o" d="M32 2c4 14 18 22 22 38 4 16-6 36-22 38C16 76 6 62 8 46c1-10 7-16 10-20 0 8 4 12 8 12-4-12 0-26 6-36z" fill="url(#fl-o)"/><path class="fl-i" d="M33 34c3 8 11 14 11 24 0 10-6 16-12 16-7 0-12-6-12-14 0-6 4-10 6-12 1 5 3 7 5 7-2-7-1-15 2-21z" fill="url(#fl-i)"/></svg></span>
@@ -337,14 +342,23 @@
       <p class="hint">On: words said softly, like the last one in a sentence, are recognized more easily. Off: stricter, so small pronunciation slips show up in red.</p>
       <label class="check"><input type="checkbox" id="set-buddy"> <span>Show Ravncito, the reading buddy</span></label>
       <p class="hint">Ravn's raven sits on the reading bar: he listens while you read, reads along with the voice and cheers your results. Tap him for a tip.</p>
-      <label class="field"><span>Christmas theme</span>
+      <label class="field"><span>Holiday theme</span>
         <select id="set-season">
-          <option value="auto">Automatic: December 1 to January 6</option>
-          <option value="on">On</option>
+          <option value="auto">Automatic: dress up for the next holiday</option>
           <option value="off">Off</option>
+          <optgroup label="Try a holiday now">
+            <option value="newyear">New Year's Day</option>
+            <option value="valentine">Valentine's Day</option>
+            <option value="stpatrick">St. Patrick's Day</option>
+            <option value="easter">Easter</option>
+            <option value="july4">Independence Day (July 4)</option>
+            <option value="halloween">Halloween</option>
+            <option value="thanksgiving">Thanksgiving</option>
+            <option value="christmas">Christmas</option>
+          </optgroup>
         </select>
       </label>
-      <p class="hint">Snow, lights on the top bar and a Santa hat for Ravncito. With reduced motion turned on in your system, the snow does not fall.</p>
+      <p class="hint" id="season-hint">As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and Ravncito wears a hat. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.</p>
       <label class="check"><input type="checkbox" id="set-es"> <span>Show Spanish translations</span></label>
       <p class="hint">Off: the story, vocabulary, exercises and Speak freely are shown in English only; pronunciation tips stay in Spanish. You can also switch it with Español in the reading bar.</p>
     </div>

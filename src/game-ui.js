@@ -2,7 +2,7 @@
 // banner, the level-up and badge toasts, full-window confetti and short chimes.
 // None of it blocks the page: celebrations float above it and fade out by themselves, so a
 // hands-free reading goes on underneath.
-import { isXmas, XMAS_COLORS } from "./season.js";
+import { holidayColors } from "./season.js";
 
 const REDUCED = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -108,7 +108,7 @@ export function burst(from = "top", count = 120) {
   const w = innerWidth, h = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = w * dpr; cv.height = h * dpr;
   const c = cv.getContext("2d"); if (!c) { cv.remove(); return; } c.scale(dpr, dpr);
-  const colors = isXmas() ? XMAS_COLORS : ["#f8e3a0", "#fbdb87", "#ffffff", "#7fd6a8", "#b9a3ff"];
+  const colors = holidayColors() || ["#f8e3a0", "#fbdb87", "#ffffff", "#7fd6a8", "#b9a3ff"];
   const bits = Array.from({ length: count }, (_, i) => {
     const side = from === "sides" ? (i % 2 ? 1 : -1) : 0;
     return {

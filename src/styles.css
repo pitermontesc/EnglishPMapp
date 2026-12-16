@@ -610,8 +610,10 @@ canvas.confetti { position: absolute; left: 0; top: -110px; pointer-events: none
   section.view#view-today.on { grid-template-columns: minmax(0, 1.9fr) minmax(420px, 1fr); }
 }
 
-/* ================= Christmas (html[data-xmas], see season.js) ================= */
-[data-xmas] body {
+/* ================= Holiday looks (html[data-holiday], see season.js) ================= */
+/* season.js sets the holiday's colors as variables on <html>: --hg1..3 glow in the page background,
+   --accent and --gold take the holiday's color, --hol-hat is the hat on the logo. */
+[data-holiday] body {
   background:
     radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, .5), transparent 60%),
     radial-gradient(1px 1px at 78% 9%, rgba(255, 255, 255, .45), transparent 60%),
@@ -619,33 +621,63 @@ canvas.confetti { position: absolute; left: 0; top: -110px; pointer-events: none
     radial-gradient(1.2px 1.2px at 91% 47%, rgba(255, 255, 255, .4), transparent 60%),
     radial-gradient(1px 1px at 27% 86%, rgba(255, 255, 255, .35), transparent 60%),
     radial-gradient(1px 1px at 63% 31%, rgba(255, 255, 255, .3), transparent 60%),
-    radial-gradient(55% 42% at 18% -8%, rgba(214, 59, 59, .17), transparent 70%),
-    radial-gradient(50% 40% at 85% -10%, rgba(126, 146, 178, .16), transparent 70%),
-    radial-gradient(45% 40% at 100% 100%, rgba(63, 163, 107, .13), transparent 70%),
+    radial-gradient(55% 42% at 18% -8%, var(--hg1, transparent), transparent 70%),
+    radial-gradient(50% 40% at 85% -10%, var(--hg2, transparent), transparent 70%),
+    radial-gradient(45% 40% at 100% 100%, var(--hg3, transparent), transparent 70%),
     var(--bg);
   background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 100% 100%, 100% 100%, 100% 100%, auto;
   background-attachment: fixed; }
-.xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-[data-xmas] .wrap { position: relative; z-index: 1; }
+.hol-fall { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+[data-holiday] .wrap { position: relative; z-index: 1; }
 
-/* A string of lights hanging under the top bar */
-.xmas-lights { position: absolute; left: 0; right: 0; bottom: -11px; height: 16px; display: flex; gap: 24px; padding: 0 10px; overflow: hidden; pointer-events: none;
+/* A string of lights hanging under the top bar, in the holiday's four colors */
+.hol-lights { position: absolute; left: 0; right: 0; bottom: -11px; height: 16px; display: flex; gap: 24px; padding: 0 10px; overflow: hidden; pointer-events: none;
   background: radial-gradient(120% 14px at 50% -4px, transparent 9px, rgba(255, 255, 255, .16) 10px, transparent 11px) 0 0 / 34px 16px repeat-x; }
-.xmas-lights i { --c: #e2504f; flex: none; width: 7px; height: 10px; margin-top: 4px; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+.hol-lights i { --c: var(--l1); flex: none; width: 7px; height: 10px; margin-top: 4px; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
   background: var(--c); box-shadow: 0 0 7px 1px color-mix(in srgb, var(--c) 70%, transparent); position: relative; }
-.xmas-lights i::before { content: ""; position: absolute; left: 1px; top: -3px; width: 5px; height: 4px; border-radius: 1px; background: #4a4a4a; }
-.xmas-lights i:nth-child(4n+2) { --c: #f8d77a; }
-.xmas-lights i:nth-child(4n+3) { --c: #4cc283; }
-.xmas-lights i:nth-child(4n+4) { --c: #7fb2ff; }
+.hol-lights i::before { content: ""; position: absolute; left: 1px; top: -3px; width: 5px; height: 4px; border-radius: 1px; background: #4a4a4a; }
+.hol-lights i:nth-child(4n+2) { --c: var(--l2); }
+.hol-lights i:nth-child(4n+3) { --c: var(--l3); }
+.hol-lights i:nth-child(4n+4) { --c: var(--l4); }
 @media (prefers-reduced-motion: no-preference) {
-  .xmas-lights i { animation: xmas-twinkle 2.6s ease-in-out var(--d, 0s) infinite; }
+  .hol-lights i { animation: hol-twinkle 2.6s ease-in-out var(--d, 0s) infinite; }
 }
-@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes hol-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
-/* A Santa hat on the logo */
-[data-xmas] .brand { position: relative; }
-[data-xmas] .brand::before { content: ""; position: absolute; left: -9px; top: -13px; width: 30px; height: 26px; transform: rotate(-22deg); pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M4 21C6 10 12 3 21 3c4 0 7 3 7 8-2-3-5-4-7-3-3 2-3 8-3 13z' fill='%23d63b3b' stroke='%231a0d0d' stroke-width='1.2' stroke-linejoin='round'/%3E%3Crect x='2' y='18' width='19' height='6' rx='3' fill='%23f6f2ea' stroke='%231a0d0d' stroke-width='1.2'/%3E%3Ccircle cx='27' cy='12' r='2.8' fill='%23f6f2ea' stroke='%231a0d0d' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* The holiday's hat on the logo */
+[data-holiday] .brand { position: relative; }
+[data-holiday] .brand::before { content: ""; position: absolute; left: -9px; top: -13px; width: 30px; height: 26px; transform: rotate(-22deg); pointer-events: none;
+  background: var(--hol-hat) center / contain no-repeat; }
+
+/* The holiday banner on Today: the holiday, a countdown and a holiday word to hear */
+.hol-banner { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--r-card); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  background: radial-gradient(120% 160% at 0% 0%, var(--hg1, transparent), transparent 60%), radial-gradient(90% 140% at 100% 100%, var(--hg2, transparent), transparent 60%), var(--glass);
+  box-shadow: var(--glass-edge); }
+.hol-art { flex: none; width: 46px; height: 40px; background: var(--hol-hat) center / contain no-repeat; transform: rotate(-10deg); }
+@media (prefers-reduced-motion: no-preference) { .hol-art { animation: hol-bob 3.2s ease-in-out infinite; } }
+@keyframes hol-bob { 0%, 100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-3px); } }
+.hol-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hol-k { margin: 0; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); }
+.hol-t { margin: 0; font-size: 16px; font-weight: 700; color: var(--head); letter-spacing: -0.01em; }
+.hol-t .hol-when { font-weight: 500; color: var(--muted); }
+button.hol-word { flex: none; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 14px 7px 12px; border-radius: 14px; text-align: left;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--head); }
+button.hol-word .hw-en { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
+button.hol-word .hw-en svg.i { width: 15px; height: 15px; color: var(--accent-text); }
+button.hol-word .hw-es { font-size: 12.5px; color: var(--muted); }
+.hide-es button.hol-word .hw-es { display: none; }
+@media (max-width: 640px) {
+  /* One slim row on a phone, so the reading bar still shows when Today opens */
+  .hol-banner { gap: 8px; padding: 4px 6px 4px 10px; margin-bottom: -8px; border-radius: 14px; }
+  .hol-art { width: 26px; height: 23px; }
+  .hol-k { display: none; }
+  .hol-t { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hol-t .hol-when { font-size: 12.5px; }
+  .hol-t .hol-date { display: none; }
+  button.hol-word { min-height: 36px; padding: 0 10px; border-radius: 10px; justify-content: center; }
+  button.hol-word .hw-en { font-size: 13.5px; }
+  button.hol-word .hw-es { display: none; }
+}
 
 /* ================= Pronunciation over the hard words (Pronunciation toggle) ================= */
 #sentences.show-say .sent-text { line-height: 2.2; }

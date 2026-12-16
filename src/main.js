@@ -15,7 +15,7 @@ import { openStore, store, getSetting, setSettings } from "./platform/storage.js
 import { createDictation, diag, micLog } from "./platform/speech.js";
 import { speak, stop as stopSpeech, ttsAvailable, preload, speakProgress } from "./platform/tts.js";
 import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy } from "./buddy.js";
-import { xmasOn, applySeason, isXmas, seasonGreeting, XMAS_COLORS } from "./season.js";
+import { holidayOn, applyHoliday, currentHoliday, holidayColors, holidayGreeting, holidayWord, countdown, nextHoliday, byId } from "./season.js";
 import { tappedWord } from "./core/audiokey.js";
 import { ICONS } from "./ui-icons.js";
 import { createAI, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
@@ -680,7 +680,7 @@ function confettiOver(box) {
   const w = box.clientWidth, h = box.clientHeight + 110, dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
   const c = cv.getContext("2d"); if (!c) return; c.scale(dpr, dpr);
-  const colors = isXmas() ? XMAS_COLORS : ["#f8e3a0", "#fbdb87", "#ffffff", "#7fd6a8"];
+  const colors = holidayColors() || ["#f8e3a0", "#fbdb87", "#ffffff", "#7fd6a8"];
   const bits = Array.from({ length: 70 }, () => ({ x: w * (0.15 + Math.random() * 0.7), y: 110 + (h - 110) * 0.5, vx: (Math.random() - 0.5) * 340, vy: -260 - Math.random() * 320, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 5 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)] }));
   const t0 = performance.now(); let last = t0;
   const tick = (now) => {
@@ -713,7 +713,7 @@ function buddyTip() {
 function greet() {
   const n = count(), read = Object.keys(session.reads).length;
   if (!n || read >= n || !$("view-today").classList.contains("on")) return;
-  const hi = isXmas() ? seasonGreeting() + " " : "";
+  const hol = currentHoliday(), hi = hol ? holidayGreeting(hol) + " " : "";
   const sk = streak();
   if (!read && sk > 0 && !allSessions.some((s) => s.date === TODAY && s.accuracy != null)) {
     reactBuddy("wave", hi + "Welcome back! Read one sentence to keep your " + sk + "-day streak.", 5600); return;
@@ -1490,7 +1490,7 @@ function makeLesson() {
   const hard = hardList().slice(0, 8).map((t) => t.word).join(", ") || "none yet";
   const recent = store.all("lessons").sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 7).map((l) => l.title).filter(Boolean).join("; ") || "none";
   const prompt = "Create today's English lesson for a Spanish-speaking senior QA engineer practising reading aloud. Level: natural C1 prose with exactly 7 C2-level words. " +
-    "Topic: alternate between everyday life and software/QA work" + (isXmas() ? " (it is the holiday season: a winter or end-of-year setting is welcome, such as lights, gifts, a family dinner or a year-end release; no religious content)" : "") + "; avoid these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling.\n" +
+    "Topic: alternate between everyday life and software/QA work" + (currentHoliday() ? " (" + currentHoliday().story + ")" : "") + "; avoid these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling.\n" +
     "Reply with only a JSON object with these fields:\n" +
     '"title": string; "level": "C1 + C2 words"; "topic": string;\n' +
     '"sentences": array of 9 to 11 sentences forming one story (12 to 22 words each);\n' +
@@ -1528,7 +1528,7 @@ function renderSettings() {
   $("set-pause").value = getSetting("pause", "long");
   $("set-expect").checked = getSetting("expectWords", true);
   $("set-buddy").checked = getSetting("buddy", true);
-  $("set-season").value = getSetting("season", "auto");
+  $("set-season").value = seasonSetting();
   const gs = $("set-goal");
   if (!gs.options.length) GOALS.forEach((g) => { const o = el("option", "", g.label + ": " + g.xp + " XP a day (" + GOAL_HINT[g.xp] + ")"); o.value = g.xp; gs.appendChild(o); });
   gs.value = String(goal());
@@ -1549,7 +1549,7 @@ function wireSettings() {
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
   $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
-  $("set-season").onchange = () => { setSettings({ season: $("set-season").value }); applySeason(xmasOn($("set-season").value)); redrawBuddy(); };
+  $("set-season").onchange = () => { setSettings({ season: $("set-season").value }); dressUp(); redrawBuddy(); };
   $("log-copy").onclick = async () => {
     const box = $("log-text"), msg = $("log-msg");
     const text = micLog();
@@ -1743,6 +1743,38 @@ function loadFromStore() {
   }
 }
 
+// ---------- holiday looks (season.js) ----------
+// The old Christmas setting "on" now means automatic.
+function seasonSetting() { const v = getSetting("season", "auto"); return v === "on" ? "auto" : v; }
+function dressUp() {
+  const h = holidayOn(seasonSetting());
+  applyHoliday(h);
+  renderHoliday();
+}
+// The banner on Today and the line in Settings that says which holiday is on and which comes next.
+function renderHoliday() {
+  const h = currentHoliday(), box = $("hol-banner");
+  box.hidden = !h;
+  if (h) {
+    const when = countdown(h), w = holidayWord(h);
+    $("hol-k").textContent = h.days <= 0 ? "Holiday" : "Coming up";
+    $("hol-name").textContent = h.days <= 0 ? h.greet : h.name;
+    $("hol-when").innerHTML = "";
+    if (h.days > 0) $("hol-when").append(when, Object.assign(document.createElement("span"), { className: "hol-date", textContent: " · " + h.at.toLocaleDateString("en-US", { month: "long", day: "numeric" }) }));
+    $("hol-en").innerHTML = icon("speaker") + "<span></span>";
+    $("hol-en").lastChild.textContent = w.en;
+    $("hol-es").textContent = w.es;
+    $("hol-word").setAttribute("aria-label", "Holiday word: " + w.en + " (" + w.es + "). Play it");
+    $("hol-word").title = w.es + " · tap to hear it";
+  }
+  const n = nextHoliday(), v = seasonSetting(), hint = $("season-hint");
+  const base = "As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and Ravncito wears a hat. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.";
+  let now = "";
+  if (v === "auto") now = (h ? "Now: " + h.name + ". " : "") + (n ? "Next: " + n.name + ", from " + n.starts.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". " : "");
+  else if (byId(v)) now = "Showing " + byId(v).name + " now. Choose Automatic to follow the calendar. ";
+  hint.textContent = now + base;
+}
+
 async function init() {
   window.addEventListener("hashchange", route);
   $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -1752,7 +1784,8 @@ async function init() {
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
   wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint();
-  applySeason(xmasOn(getSetting("season", "auto")));
+  dressUp();
+  $("hol-word").onclick = () => { const w = $("hol-en").textContent; if (w) say(w); };
   mountBuddy($("buddy")); showBuddy(getSetting("buddy", true));
   G.unlockAudio(); G.setSounds(getSetting("sounds", true)); G.setQuiet(() => !!rec);
   $("buddy-btn").onclick = buddyTip;

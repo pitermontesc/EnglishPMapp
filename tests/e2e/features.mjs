@@ -385,28 +385,43 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     await page.emulateMediaFeatures([]);
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent");
 
-    section("B23. The Christmas theme");
+    section("B23. Holiday looks");
     const season = async (v) => { await page.goto(base + "#settings"); await page.waitForSelector("#set-season"); await page.select("#set-season", v); await pause(200); };
-    const look = () => page.evaluate(() => ({ on: document.documentElement.hasAttribute("data-xmas"), snow: !!document.querySelector("canvas.xmas-snow"), lights: document.querySelectorAll(".xmas-lights i").length,
-      hat: getComputedStyle(document.querySelector(".brand"), "::before").backgroundImage.includes("svg") }));
-    await season("on");
+    const look = () => page.evaluate(() => ({ id: document.documentElement.getAttribute("data-holiday"), fall: (document.querySelector("canvas.hol-fall") || {}).dataset?.kind || null,
+      lights: document.querySelectorAll(".hol-lights i").length, bulb: (document.querySelector(".hol-lights i:nth-child(1)") && getComputedStyle(document.querySelector(".hol-lights i:nth-child(1)")).backgroundColor) || "",
+      hat: getComputedStyle(document.querySelector(".brand"), "::before").backgroundImage.includes("svg"), accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() }));
+    const inkOf = (test) => page.$eval("#buddy canvas", (c, t) => { const f = new Function("r", "g", "b", "return " + t); const x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i + 3] > 200 && f(x[i], x[i + 1], x[i + 2])) n++; return n; }, test);
+    await season("christmas");
     let lk = await look();
-    check("On: snow falls behind the page, lights hang under the top bar and the logo wears a hat", lk.on && lk.snow && lk.lights > 20 && lk.hat, JSON.stringify(lk));
-    check("the snow does not catch clicks", await page.$eval("canvas.xmas-snow", (c) => getComputedStyle(c).pointerEvents === "none"));
+    check("Christmas: snow falls behind the page, lights hang under the top bar and the logo wears a hat", lk.id === "christmas" && lk.fall === "snow" && lk.lights > 20 && lk.hat, JSON.stringify(lk));
+    check("what falls does not catch clicks", await page.$eval("canvas.hol-fall", (c) => getComputedStyle(c).pointerEvents === "none"));
     await page.goto(base + "#today"); await page.waitForSelector(".sent"); await pause(300);
-    const hatInk = await page.$eval("#buddy canvas", (c) => { const x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let red = 0; for (let i = 0; i < x.length; i += 4) if (x[i] > 180 && x[i + 1] < 90 && x[i + 2] < 90 && x[i + 3] > 200) red++; return red; });
-    check("Ravncito wears a Santa hat", hatInk > 60, "red pixels " + hatInk);
+    check("Ravncito wears a Santa hat", (await inkOf("r > 180 && g < 90 && b < 90")) > 60);
+    check("Today shows the holiday banner with a holiday word and its Spanish", await h.visible("#hol-banner") && (await h.text("#hol-en")).length > 1 && (await h.text("#hol-es")).length > 1);
+    await season("halloween");
+    lk = await look();
+    check("Halloween: bats fly, the lights and the accent turn orange", lk.id === "halloween" && lk.fall === "bats" && lk.lights > 20 && lk.bulb === "rgb(255, 138, 31)" && lk.accent === "#ff9a3d", JSON.stringify(lk));
+    await page.goto(base + "#today"); await page.waitForSelector(".sent"); await pause(300);
+    check("Ravncito wears a witch hat (orange band, no Santa red)", (await inkOf("r > 230 && g > 110 && g < 160 && b < 60")) > 8 && (await inkOf("r > 180 && g < 90 && b < 90")) < 20);
+    check("the banner names Halloween", /Halloween/.test(await h.text("#hol-name")));
+    for (const v of ["newyear", "valentine", "stpatrick", "easter", "july4", "thanksgiving"]) {
+      await season(v); lk = await look();
+      check(v + ": its own look, with something falling and a hat on the logo", lk.id === v && !!lk.fall && lk.lights > 20 && lk.hat, JSON.stringify(lk));
+    }
     await season("off");
     lk = await look();
-    check("Off: no snow, no lights, no hat", !lk.on && !lk.snow && lk.lights === 0 && !lk.hat, JSON.stringify(lk));
+    check("Off: nothing falls, no lights, no hat, the gold accent is back", !lk.id && !lk.fall && lk.lights === 0 && !lk.hat && lk.accent === "#dcc283", JSON.stringify(lk));
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#set-season");
-    check("the choice is kept after reopening", (await page.$eval("#set-season", (e) => e.value)) === "off" && !(await look()).on);
+    check("the choice is kept after reopening", (await page.$eval("#set-season", (e) => e.value)) === "off" && !(await look()).id);
+    await page.goto(base + "#today"); await page.waitForSelector(".sent");
+    check("with the look off, Today has no holiday banner", !(await h.visible("#hol-banner")));
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-    await season("on"); await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#set-season");
+    await season("christmas"); await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#set-season");
     lk = await look();
-    check("with reduced motion the lights stay but no snow falls", lk.on && !lk.snow && lk.lights > 20, JSON.stringify(lk));
+    check("with reduced motion the lights stay but nothing falls", lk.id === "christmas" && !lk.fall && lk.lights > 20, JSON.stringify(lk));
     await page.emulateMediaFeatures([]);
     await season("auto");
+    check("Automatic says which holiday comes next", /Next: /.test(await h.text("#season-hint")));
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent");
     await page.goto(base + "#settings"); await page.waitForSelector("#set-test"); // C1 starts in Settings, where B21 left off
 
@@ -435,11 +450,13 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     ];
     for (const [next, re] of failures) {
       await setW({ __claudeNext: [next] });
+      await page.$eval("#make-lesson", (b) => b.scrollIntoView({ block: "center" }));
       await page.click("#make-lesson");
       await waitText("#status-text", re);
       await page.waitForFunction(() => { const b = document.getElementById("make-lesson"); return !b.disabled && /Create today/.test(b.textContent); });
       check("explained: " + re.source.replace(/\\/g, ""), true);
     }
+    await page.$eval("#make-lesson", (b) => b.scrollIntoView({ block: "center" }));
     await page.click("#make-lesson");
     await waitText("#lesson-title", /The Quiet Release/, 20000);
     check("then it works: today's story replaces the starter", /Today's story/.test(await text("#lesson-kicker")) && (await page.$$(".sent")).length === 3 && !(await visible("#make-lesson")));
