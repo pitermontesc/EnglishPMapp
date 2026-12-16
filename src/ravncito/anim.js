@@ -330,7 +330,7 @@ function drawLaptop(ctx, { open = 1, glow = '#F8E3A0', desk = true } = {}) {
   ctx.fillRect(10, -14, 96, 4);
 }
 
-export function drawRavncito(ctx, legs, x, y, scale, p, { prop, sign = '', signStyle, laptop, rim, laptopAt } = {}) {
+export function drawRavncito(ctx, legs, x, y, scale, p, { prop, sign = '', signStyle, laptop, rim, laptopAt, between: extra } = {}) {
   if (laptopAt) {
     ctx.save();
     ctx.translate(laptopAt[0], laptopAt[1]);
@@ -340,7 +340,7 @@ export function drawRavncito(ctx, legs, x, y, scale, p, { prop, sign = '', signS
     ctx.restore();
   }
   drawShadow(ctx, x, y, scale, p);
-  const between = prop === 'laptop' ? (c) => drawLaptop(c, laptop) : prop === 'sign' ? (c, q) => drawSign(c, q, sign, signStyle) : undefined;
+  const between = extra || (prop === 'laptop' ? (c) => drawLaptop(c, laptop) : prop === 'sign' ? (c, q) => drawSign(c, q, sign, signStyle) : undefined);
   drawPuppet(ctx, legs, x, y, scale, p, { between, rim });
   return p;
 }

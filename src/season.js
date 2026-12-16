@@ -95,7 +95,7 @@ export const HOLIDAYS = [
 // Original art only: no studio's logos, names or characters.
 export const EVENTS = [
   { id: "premiere", name: "Superhero premiere", start: ymd(2026, 12, 16), end: ymd(2026, 12, 16),
-    greet: "Premiere day!", soon: "A big superhero movie opens soon!", fall: "embers", hat: "hood",
+    greet: "Premiere day!", soon: "A big superhero movie opens soon!", fall: "embers", hat: "hood", costume: "villain",
     colors: ["#3ddc84", "#c9d3dc", "#ffffff", "#7cf5b0", "#8a99a8"], lights: ["#3ddc84", "#c9d3dc", "#7cf5b0", "#ffffff"],
     glow: ["rgba(61, 220, 132, .2)", "rgba(138, 153, 168, .18)", "rgba(61, 220, 132, .1)"],
     accent: { c: "#4ee28f", text: "#7cf5b0", soft: "#10261a", gold: "linear-gradient(#f2f6f9, #8a99a8)" },
@@ -388,6 +388,81 @@ const HATS = {
     ctx.beginPath(); ctx.moveTo(-0.45 * s, 0.02 * s); ctx.lineTo(-0.36 * s, -0.75 * s); ctx.lineTo(0.36 * s, -0.75 * s); ctx.lineTo(0.45 * s, 0.02 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#4a3426"; ctx.fillRect(-0.43 * s, -0.24 * s, 0.86 * s, 0.18 * s);
     ctx.strokeStyle = "#f5b041"; ctx.lineWidth = 0.06 * s; ctx.strokeRect(-0.12 * s, -0.27 * s, 0.24 * s, 0.24 * s);
+  },
+};
+
+// ---------- Ravncito's costumes ----------
+// A whole outfit instead of a hat, drawn in the puppet's sprite space (256 x 292, beak to the right):
+// back() before the puppet (a cape behind him), front(ctx, pose, t) between his head and his front
+// wing (hood and visor follow his head; the clasp sits on his chest). Original design.
+const HEAD_PIVOT = [150, 100];
+export const COSTUMES = {
+  villain: {
+    back(ctx) {
+      // A long cape falling behind his back, flaring past his tail.
+      const g = ctx.createLinearGradient(0, 90, 0, 255);
+      g.addColorStop(0, "#1f7a47"); g.addColorStop(1, "#0f4428");
+      ctx.fillStyle = g; ctx.strokeStyle = "#0a2416"; ctx.lineWidth = 5; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(110, 86);
+      ctx.bezierCurveTo(40, 96, 0, 170, -40, 252);
+      ctx.quadraticCurveTo(-14, 244, 8, 254); ctx.quadraticCurveTo(34, 242, 58, 254); ctx.quadraticCurveTo(86, 242, 116, 252);
+      ctx.bezierCurveTo(150, 190, 190, 130, 196, 102);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(0,0,0,.28)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(70, 116); ctx.quadraticCurveTo(30, 180, 2, 248); ctx.moveTo(110, 126); ctx.quadraticCurveTo(80, 190, 58, 248); ctx.stroke();
+    },
+    front(ctx, p, t = 0) {
+      ctx.save();
+      ctx.translate(p.headX || 0, p.headY || 0);
+      if (p.head) { ctx.translate(HEAD_PIVOT[0], HEAD_PIVOT[1]); ctx.rotate(p.head); ctx.translate(-HEAD_PIVOT[0], -HEAD_PIVOT[1]); }
+      ctx.lineJoin = "round"; ctx.strokeStyle = "#0a2416"; ctx.lineWidth = 5;
+      // Hood over the top and back of his head, open at the face.
+      const g = ctx.createLinearGradient(60, -10, 170, 110);
+      g.addColorStop(0, "#2a9a5b"); g.addColorStop(1, "#145a34");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(176, 17);
+      ctx.bezierCurveTo(165, -6, 110, -16, 80, 6);
+      ctx.bezierCurveTo(52, 28, 50, 80, 62, 116);
+      ctx.lineTo(104, 120);
+      ctx.bezierCurveTo(94, 96, 88, 66, 98, 42);
+      ctx.bezierCurveTo(108, 22, 140, 10, 176, 17);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(100, 40); ctx.bezierCurveTo(90, 64, 94, 96, 102, 116); ctx.stroke();
+      // Steel visor across his eyes, with one glowing green slit.
+      const m = ctx.createLinearGradient(0, 26, 0, 68);
+      m.addColorStop(0, "#f2f6f9"); m.addColorStop(0.5, "#b7c3ce"); m.addColorStop(1, "#6f7d8b");
+      ctx.fillStyle = m; ctx.strokeStyle = "#1a1d22"; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(100, 32); ctx.quadraticCurveTo(136, 20, 174, 27);
+      ctx.lineTo(176, 61); ctx.quadraticCurveTo(136, 72, 98, 62); ctx.quadraticCurveTo(93, 47, 100, 32);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(108, 34); ctx.quadraticCurveTo(136, 26, 166, 30); ctx.stroke();
+      ctx.fillStyle = "#3c4550";
+      for (const [rx, ry] of [[108, 56], [166, 55]]) { ctx.beginPath(); ctx.arc(rx, ry, 2.6, 0, TAU); ctx.fill(); }
+      const shut = p.eye === "closed" || p.eye === "sleep" || p.eye === "happy";
+      const glow = shut ? 0.35 : 0.8 + 0.2 * Math.sin(t * 3);
+      ctx.save();
+      ctx.shadowColor = "#3ddc84"; ctx.shadowBlur = 14 * glow;
+      ctx.fillStyle = "rgba(124, 245, 176," + glow.toFixed(2) + ")";
+      ctx.beginPath(); ctx.ellipse(145, 46, 15, shut ? 1.8 : 4.6, -0.08, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.restore();
+      // A mantle over his shoulders and a steel clasp with a green stone on his chest.
+      const sh = ctx.createLinearGradient(0, 100, 0, 150);
+      sh.addColorStop(0, "#2a9a5b"); sh.addColorStop(1, "#145a34");
+      ctx.fillStyle = sh; ctx.strokeStyle = "#0a2416"; ctx.lineWidth = 5; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(58, 108); ctx.quadraticCurveTo(130, 128, 200, 104);
+      ctx.lineTo(196, 122); ctx.quadraticCurveTo(150, 146, 118, 150); ctx.quadraticCurveTo(84, 140, 60, 132);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#c9d3dc"; ctx.strokeStyle = "#1a1d22"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(194, 114, 10, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#3ddc84"; ctx.beginPath(); ctx.arc(194, 114, 4.5, 0, TAU); ctx.fill();
+    },
   },
 };
 

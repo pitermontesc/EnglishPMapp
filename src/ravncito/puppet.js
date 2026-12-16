@@ -264,7 +264,7 @@ function drawTail(ctx, p, pass) {
   ctx.restore();
 }
 
-function spriteSpace(ctx, x, y, scale, p) {
+export function spriteSpace(ctx, x, y, scale, p) {
   ctx.translate(x + p.x * p.flip * scale, y + p.y * scale);
   ctx.scale(scale, scale);
   ctx.rotate(p.rot);

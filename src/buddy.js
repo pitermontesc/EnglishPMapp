@@ -6,7 +6,8 @@ import { track, drawRavncito } from "./ravncito/anim.js";
 import { ANIMATIONS } from "./ravncito/anim.js";
 import { headTop, sparks, zzz, thinkDots, featherBurst } from "./ravncito/stage.js";
 import { spriteToScreen } from "./ravncito/puppet.js";
-import { currentHoliday, drawHat } from "./season.js";
+import { currentHoliday, drawHat, COSTUMES } from "./season.js";
+import { spriteSpace, NEUTRAL } from "./ravncito/puppet.js";
 import legLUrl from "./ravncito/legL.png";
 import legRUrl from "./ravncito/legR.png";
 
@@ -139,9 +140,11 @@ function draw(at) {
   const p = track(beats, t);
   p.y = (p.y || 0) * 0.45; // small hops: he lives on a narrow ledge
   p.x = (p.x || 0) * 0.5;
-  drawRavncito(ctx, legs, x, y, scale, p, { rim: { blur: 14, color: "rgba(248, 227, 160, 0.45)" } });
+  const hol = currentHoliday(), cos = hol && COSTUMES[hol.costume];
+  if (cos) { ctx.save(); spriteSpace(ctx, x, y, scale, Object.assign({}, NEUTRAL, p)); cos.back(ctx); ctx.restore(); }
+  drawRavncito(ctx, legs, x, y, scale, p, { rim: { blur: 14, color: "rgba(248, 227, 160, 0.45)" }, between: cos ? (c, q) => cos.front(c, q, t) : undefined });
   const head = headTop(x, y, scale, p);
-  if (currentHoliday()) hat(x, y, scale, p);
+  if (hol && !cos) hat(x, y, scale, p);
   fx = fx.filter((f) => t - f.at < 2.5 || (f.kind === "zzz" && base === "sleep"));
   for (const f of fx) {
     const u = t - f.at;
