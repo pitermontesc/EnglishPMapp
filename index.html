@@ -374,17 +374,27 @@
     </div>
     <div class="card">
       <h3 data-icon="database">Your data</h3>
-      <p class="hint">Lessons and progress are saved on this device. To continue on another device, turn on Sync between devices, or export a backup here and import it there.</p>
+      <p class="hint">Lessons and progress are saved on this device. To continue on another device, sign in to your account below, or export a backup here and import it there.</p>
       <div class="row"><button id="exp-btn">Export backup</button><button id="imp-btn">Import backup</button><input type="file" id="imp-file" accept="application/json,.json" hidden></div>
       <p class="small" id="data-msg" role="status"></p>
     </div>
-    <div class="card" id="sync-card">
-      <div class="row" style="justify-content:space-between"><h3 data-icon="sync">Sync between devices</h3><span class="chip" id="sync-chip">Off</span></div>
-      <p class="hint">Keep the same progress on the web and in the Mac app. It is saved in a secret gist on your GitHub account. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Daily%20English%20sync" target="_blank" rel="noopener">Create a token</a> with the gist permission, paste it here, and do the same on your other device.</p>
-      <label class="field"><span>GitHub token</span><input type="password" id="sync-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_..."></label>
-      <div class="row"><button class="primary" id="sync-save">Connect</button><button id="sync-now">Sync now</button><button id="sync-off">Disconnect</button></div>
-      <p class="small" id="sync-msg" role="status"></p>
-      <p class="hint">The token stays only on this device and is not in the backup. A secret gist does not show up in lists or search, but anyone with its link can open it. <a id="sync-link" target="_blank" rel="noopener" hidden>Open your gist</a></p>
+    <div class="card" id="acct-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="sync">Your account</h3><span class="chip" id="acct-chip">Signed out</span></div>
+      <div id="acct-in">
+        <p class="hint">Sign in to keep the same progress on the web, in the Mac app and on any other device. Only emails the owner approved can sign in. You get a code by email; there is no password.</p>
+        <label class="field"><span>Email</span><input type="email" id="acct-email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com"></label>
+        <div class="row"><button class="primary" id="acct-send">Send code</button></div>
+        <div id="acct-code-row" hidden>
+          <label class="field"><span>Code from the email</span><input type="text" id="acct-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+          <div class="row"><button class="primary" id="acct-verify">Sign in</button></div>
+        </div>
+      </div>
+      <div id="acct-on" hidden>
+        <p class="small">Signed in as <b id="acct-shown"></b></p>
+        <div class="row"><button id="acct-sync">Sync now</button><button id="acct-out">Sign out</button><button id="acct-delete">Delete account</button></div>
+      </div>
+      <p class="small" id="acct-msg" role="status"></p>
+      <p class="hint">Your account keeps your stories, sessions, missed words and saved words. Your Claude key and this device's settings never leave the device.</p>
     </div>
     <div class="card">
       <h3 data-icon="laptop">This device</h3>

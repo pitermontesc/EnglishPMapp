@@ -24,7 +24,7 @@ Por ahora funciona en dos sitios:
   con su traducción. También hay eventos de un solo día (por ejemplo, el estreno de superhéroes del 16 de
   diciembre de 2026, con un diseño original). Se elige en **Settings → Holiday theme** (automático, apagado o
   una festividad fija) y se respeta "reducir movimiento". Todo está en `src/season.js`.
-- **Sincronizar entre dispositivos:** opcional, con un gist secreto de tu cuenta de GitHub y tu propio token
+- **Tu cuenta:** el mismo progreso en la web, en la Mac y en cualquier dispositivo. Se entra con un código que llega al correo y solo pueden entrar los correos que apruebe el dueño (ver «Cuentas»)
   (se guarda solo en el dispositivo).
 
 ## Requisitos
@@ -140,6 +140,43 @@ Después de añadir una historia en `bundled/`, ejecuta `npm run audio` antes de
 
 No publiques la versión web con una clave escrita en el código: cada persona pone la suya en Settings.
 
+## Cuentas (Supabase)
+
+El progreso se guarda primero en el dispositivo. Si inicias sesión, también se guarda una copia en
+tu cuenta, que se sincroniza al abrir la app, al volver a ella y unos segundos después de cada
+cambio. Se sincronizan las historias, las sesiones, las palabras falladas y el vocabulario. La clave
+de Claude y la configuración de cada dispositivo nunca salen de él.
+
+- **Entrar:** correo y código de un solo uso. No hay contraseña. La app pide el código con
+  `shouldCreateUser: false`, así que nunca crea cuentas.
+- **Solo correos aprobados:** el dueño crea cada cuenta a mano en Supabase y deja apagados los
+  registros nuevos.
+- **Datos:** una sola tabla, `records` (ver `supabase/schema.sql`). Con seguridad a nivel de fila,
+  cada cuenta solo lee y escribe sus filas, así que la clave pública puede ir en la web.
+- **Solo lo que cambió:** cada sincronización pide las filas con `updated_at` posterior a la
+  anterior y envía solo lo que cambió en el dispositivo. La mezcla es la de `src/core/sync.js`:
+  gana lo más reciente, y la sesión de un mismo día leída en dos dispositivos conserva ambas.
+- **Sin cargar de más:** la librería de Supabase se carga solo si hay sesión o al iniciarla.
+- **La sincronización por gist de GitHub se retiró.** Al abrir la app, el token antiguo se borra
+  del dispositivo y Settings lo avisa. El gist queda en GitHub hasta que lo borres.
+
+### Poner en marcha el proyecto (una vez)
+
+1. Crea un proyecto en [supabase.com](https://supabase.com).
+2. En el **SQL Editor**, pega y ejecuta `supabase/schema.sql`.
+3. En **Authentication → Sign In / Providers**:
+   - apaga **Allow new users to sign up**;
+   - deja **Email** activado.
+4. En **Authentication → Emails → Magic Link**, cambia la plantilla para que muestre el código:
+   `Your Daily English code: {{ .Token }}`.
+5. Aprueba a cada persona en **Authentication → Users → Add user → Create new user**, con su
+   correo y **Auto Confirm User** marcado. La contraseña da igual: nunca se usa.
+6. Copia la **Project URL** y la **publishable (anon) key** (Project Settings → API) en
+   `src/platform/cloud-config.js`, y publica la app.
+
+Para quitarle el acceso a alguien, borra su usuario en Authentication → Users: sus filas se
+borran con él.
+
 ## Cómo funciona cada pieza
 
 | Función | Chrome | Mac |
@@ -167,7 +204,7 @@ No usan la red ni el micrófono real. Necesitan Google Chrome (o la ruta en `CHR
 
 - `tests/e2e/session.mjs`: un día de práctica. Lee la historia con un error, practica la palabra, responde
   los ejercicios, mantiene la conversación de *Speak freely* con feedback, revisa el progreso y reabre la app.
-- `tests/e2e/sync.mjs`: la sincronización entre dos dispositivos con un GitHub falso.
+- `tests/e2e/sync.mjs`: la cuenta en dos dispositivos con un Supabase falso: correos aprobados y rechazados, código erróneo, mezcla del progreso, cerrar sesión, borrar la cuenta y el retiro del gist.
 - `tests/e2e/features.mjs`: todo lo demás. Navegador sin reconocimiento de voz, controles de lectura y
   teclado, *Play story*, *Hands-free*, *Listen first*, *Slow voice*, parar a mano, silencio, reconocedor que
   se cierra solo, Chrome sin internet, *Read again*, tocar palabras, práctica de palabras, vocabulario,
@@ -191,7 +228,7 @@ tests/e2e/                 simulacros en Chrome: un día completo (session.mjs) 
 src/styles.css             estilos al estilo de ravn.com: siempre oscuro (cielo nocturno con brillo suave), títulos
                            en Inter, etiquetas en JetBrains Mono, tarjetas de cristal, botón blanco y detalles dorados
 src/icons.css, src/ui-icons.js  iconos Lucide (los de Ravn UI), generados con npm run ui-icons
-src/platform/              adaptadores: storage, speech, tts, ai (Claude, SDK cargado bajo demanda), files, gist (sincronización)
+src/platform/              adaptadores: storage, speech, tts, ai (Claude, SDK cargado bajo demanda), files, cloud (cuentas y sincronización con Supabase)
 src/lessons/starter.json   historia incluida para usar la app sin clave
 src/lessons/bundled/       historias incluidas en la app, una por fecha
 src/lessons/audio.json     claves de los audios grabados (npm run audio)

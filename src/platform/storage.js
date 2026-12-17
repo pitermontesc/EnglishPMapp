@@ -17,6 +17,17 @@ async function rawSet(key, value) {
   if (NATIVE) { await Preferences.set({ key, value }); return; }
   try { localStorage.setItem(key, value); } catch (e) { throw { code: "storage_full" }; }
 }
+async function rawRemove(key) {
+  if (NATIVE) { await Preferences.remove({ key }); return; }
+  try { localStorage.removeItem(key); } catch (e) { /* nothing to remove */ }
+}
+// Where the account's sign-in is kept (the Supabase client reads and writes it here), so the
+// Mac app keeps it in Preferences like everything else.
+export const authStorage = {
+  getItem: (k) => rawGet(PREFIX + "auth:" + k),
+  setItem: (k, v) => rawSet(PREFIX + "auth:" + k, v),
+  removeItem: (k) => rawRemove(PREFIX + "auth:" + k),
+};
 function parse(text, fallback) {
   if (!text) return fallback;
   try { const v = JSON.parse(text); return v && typeof v === "object" ? v : fallback; } catch (e) { return fallback; }
@@ -57,7 +68,7 @@ export const store = {
   onChange(f) { onChange.push(f); },
   // This device's side of a sync: records and when each was written.
   exportSync() { return { data: clone(cache), stamps: clone(stamps) }; },
-  // Takes the records a sync brought in, with their stamps (no onChange: they came from the gist).
+  // Takes the records a sync brought in, with their stamps (no onChange: they came from the account).
   async applySync(merged, pull) {
     const cols = new Set();
     for (const [c, id] of pull) {
