@@ -3,6 +3,8 @@
 // flying behind the page, a string of lights under the top bar, a hat on the logo and on Ravncito, a
 // greeting, a countdown and a few holiday words to learn. With reduced motion nothing falls or flies.
 
+import { localHolidays } from "./countries.js";
+
 // ---------- the calendar ----------
 const DAY = 86400000;
 const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -104,7 +106,10 @@ export const EVENTS = [
       ["spoiler", "spoiler, revelación del final"], ["doomsday", "día del juicio final"], ["team up", "unir fuerzas"], ["multiverse", "multiverso"], ["box office", "taquilla"]],
     story: "today a big superhero movie opens: buying tickets, a premiere night with friends, avoiding spoilers or a team movie outing are welcome; invent original characters, never real movie characters" },
 ].map((e) => Object.assign(e, { day: () => e.start, from: 0, to: 0 }));
-export const byId = (id) => HOLIDAYS.find((h) => h.id === id) || EVENTS.find((h) => h.id === id) || null;
+// The countries' own holidays (countries.js): each has country, its code; flag: the stripes its hat wears.
+export const LOCAL = localHolidays(easter);
+export const holidaysOf = (country) => (country ? LOCAL.filter((h) => h.country === country) : []);
+export const byId = (id) => HOLIDAYS.find((h) => h.id === id) || EVENTS.find((h) => h.id === id) || LOCAL.find((h) => h.id === id) || null;
 
 // Where a holiday stands on a day: its nearest date and the days left until it (negative once it passed).
 function placed(h, date) {
@@ -113,25 +118,26 @@ function placed(h, date) {
   return Object.assign({}, h, { at: near, days: Math.round((near - t) / DAY) });
 }
 
-// The holiday whose look is on for this setting ("auto", "off" or a holiday's id to preview it) and day, or null.
-// When two windows overlap, the holiday still to come wins, then the nearest.
-export function holidayOn(setting, date = new Date()) {
+// The holiday whose look is on for this setting ("auto", "off" or a holiday's id to preview it), day and
+// country (a code from countries.js, or none for the general holidays only), or null.
+// When two windows overlap, the country's own holiday wins, then the one still to come, then the nearest.
+export function holidayOn(setting, date = new Date(), country = null) {
   if (setting === "off") return null;
   const forced = byId(setting);
   if (forced) return placed(forced, date);
   const t = midnight(date), ev = EVENTS.find((e) => t >= e.start && t <= e.end);
   if (ev) return Object.assign({}, ev, { at: t, days: 0 });
-  const live = HOLIDAYS.map((h) => placed(h, date)).filter((h) => h.days <= h.from && -h.days <= h.to);
+  const live = [...HOLIDAYS, ...holidaysOf(country)].map((h) => placed(h, date)).filter((h) => h.days <= h.from && -h.days <= h.to);
   if (!live.length) return null;
-  const rank = (h) => (h.days >= 0 ? h.days : 1000 - h.days);
+  const rank = (h) => (h.country ? 0 : 10000) + (h.days >= 0 ? h.days : 1000 - h.days);
   return live.reduce((a, b) => (rank(b) < rank(a) ? b : a));
 }
 
 // The next holiday whose look has not started yet, with the day its look starts.
-export function nextHoliday(date = new Date()) {
+export function nextHoliday(date = new Date(), country = null) {
   const t = midnight(date), y = t.getFullYear();
   let best = null;
-  for (const h of HOLIDAYS) for (const yy of [y, y + 1]) {
+  for (const h of [...HOLIDAYS, ...holidaysOf(country)]) for (const yy of [y, y + 1]) {
     const at = h.day(yy), starts = new Date(at - h.from * DAY);
     if (starts > t && (!best || starts < best.starts)) best = Object.assign({}, h, { at, starts, days: Math.round((at - t) / DAY) });
   }
@@ -173,9 +179,9 @@ export function applyHoliday(h) {
   const a = cur.accent, set = (k, v) => (v ? root.style.setProperty(k, v) : root.style.removeProperty(k));
   set("--accent", a && a.c); set("--accent-text", a && a.text); set("--accent-soft", a && a.soft); set("--gold", a && a.gold);
   cur.glow.forEach((g, i) => root.style.setProperty("--hg" + (i + 1), g));
-  root.style.setProperty("--hol-hat", hatUrl(cur.hat));
+  root.style.setProperty("--hol-hat", hatUrl(cur.hat, cur.flag));
   addLights(cur.lights, cur.bulbs);
-  if (!REDUCED) startFalling(cur.fall);
+  if (!REDUCED) startFalling(cur.fall, cur.fallColors || (cur.fall === "confetti" ? cur.colors : null));
 }
 const ACCENT_VARS = ["--accent", "--accent-text", "--accent-soft", "--gold", "--hg1", "--hg2", "--hg3", "--hol-hat"];
 
@@ -195,6 +201,8 @@ export const BULBS = {
   leaf: "M12 1.5l1.8 3.8 2.9-1-.8 4 3.9 1-3 2.8 1.2 3-3.9-.9-1.1 2.9h-2l-1.1-2.9-3.9.9 1.2-3-3-2.8 3.9-1-.8-4 2.9 1zM11.3 16h1.4v6.5h-1.4z",
   acorn: "M5 9c0-3 3-5 7-5s7 2 7 5zm6.2-7.5h1.6V4h-1.6zM6 10h12c0 6-3 10.5-6 12-3-1.5-6-6-6-12z",
   bolt: "M13.5 1.5L4 14h6.5L9.5 22.5 20 9.5h-6.6z",
+  pennant: "M3 2h18l-9 20z",
+  sun: "M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM10.6 1h2.8L12 5zM10.6 23h2.8L12 19zM1 10.6v2.8L5 12zM23 10.6v2.8L19 12zM3.6 5.6l2-2 2.2 4.2zM18.4 3.6l2 2-4.2 2.2zM20.4 18.4l-2 2-2.2-4.2zM5.6 20.4l-2-2 4.2-2.2z",
   core: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2.6a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8zm0 2.4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z",
 };
 function addLights(colors, shapes) {
@@ -234,6 +242,9 @@ const SHAPES = {
   leaves: { n: [12, 32, 42000], color: (i) => ["#e8762b", "#f5b041", "#c0392b", "#a0612b"][i % 4], size: [6, 11], speed: [16, 34], alpha: [0.3, 0.6], spin: 1.4,
     draw(c, r) { c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(r * 0.9, -r * 0.4, r * 0.55, r * 0.35); c.quadraticCurveTo(r * 0.2, r * 0.5, 0, r * 0.75);
       c.quadraticCurveTo(-r * 0.2, r * 0.5, -r * 0.55, r * 0.35); c.quadraticCurveTo(-r * 0.9, -r * 0.4, 0, -r); c.fill(); c.fillRect(-r * 0.05, r * 0.6, r * 0.1, r * 0.5); } },
+  // Paper confetti in the holiday's own colors (passed to startFalling), tumbling as it falls.
+  confetti: { n: [18, 54, 30000], color: (i) => ["#fbdb87", "#ffffff", "#7fd6ff", "#ff6f9c"][i % 4], size: [3, 6], speed: [16, 34], alpha: [0.4, 0.8], spin: 2.4,
+    draw(c, r, ph) { c.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(ph * 3))); c.fillRect(-r * 0.5, -r, r, r * 2); } },
   // Glowing sparks of energy that rise instead of falling.
   embers: { n: [22, 64, 26000], color: (i) => ["#3ddc84", "#7cf5b0", "#c9d3dc", "#ffffff"][i % 4], size: [1.2, 3.4], speed: [18, 46], alpha: [0.35, 0.85], twinkle: true, rise: true,
     draw(c, r) { c.shadowColor = "#3ddc84"; c.shadowBlur = r * 4; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); } },
@@ -245,7 +256,8 @@ const SHAPES = {
       c.beginPath(); c.arc(0, -r * 0.05, r * 0.3, 0, TAU); c.fill(); } },
 };
 
-function startFalling(kind) {
+// colors: what falls takes these instead of the shape's own colors.
+function startFalling(kind, colors) {
   const S = SHAPES[kind]; if (!S) return;
   const cv = document.createElement("canvas");
   cv.className = "hol-fall"; cv.dataset.kind = kind; cv.setAttribute("aria-hidden", "true");
@@ -259,7 +271,7 @@ function startFalling(kind) {
       rot: Math.random() * TAU, vr: (Math.random() - 0.5) * (S.spin || 0) * 2, dir: Math.random() < 0.5 ? -1 : 1 };
     if (S.fly) { b.x = fresh ? (b.dir > 0 ? -30 : w + 30) : Math.random() * w; b.y = rnd(h * 0.05, h * 0.75); }
     else { b.x = Math.random() * w; b.y = fresh ? (S.rise ? h + 12 : -12) : Math.random() * h; }
-    b.c = S.color(b.i);
+    b.c = colors && colors.length ? colors[b.i % colors.length] : S.color(b.i);
     return b;
   };
   const size = () => {
@@ -301,13 +313,13 @@ function stopFalling() { if (falling) { falling.stop(); falling = null; } }
 
 // ---------- Ravncito's hat ----------
 // base: the crown of his head on screen; up: unit vector pointing out of his head; back: +1 or -1,
-// the side the tip flops to (behind him); s: size in pixels.
-export function drawHat(ctx, kind, [bx, by], [ux, uy], back, s) {
+// the side the tip flops to (behind him); s: size in pixels; paint: the flag's stripes for the "flag" hat.
+export function drawHat(ctx, kind, [bx, by], [ux, uy], back, s, paint) {
   const draw = HATS[kind]; if (!draw) return;
   ctx.save();
   ctx.translate(bx, by); ctx.rotate(Math.atan2(ux, -uy));
   ctx.lineJoin = "round"; ctx.lineWidth = 1.6; ctx.strokeStyle = "#1a0d0d";
-  draw(ctx, back, s);
+  draw(ctx, back, s, paint);
   ctx.restore();
 }
 const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
@@ -404,6 +416,46 @@ const HATS = {
     ctx.fillStyle = "rgba(0,0,0,.25)";
     ctx.beginPath(); ctx.moveTo(back * 0.1 * s, -0.7 * s); ctx.quadraticCurveTo(back * 0.75 * s, -0.5 * s, back * 0.72 * s, 0.3 * s); ctx.quadraticCurveTo(back * 0.45 * s, 0.05 * s, back * 0.2 * s, 0.03 * s); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#c9d3dc"; ctx.beginPath(); ctx.arc(0, 0.02 * s, 0.11 * s, 0, TAU); ctx.fill(); ctx.stroke();
+  },
+  // A party cone striped in the country's flag, with a gold star on top.
+  flag(ctx, back, s, paint = ["#ffffff"]) {
+    ctx.beginPath(); ctx.moveTo(-0.45 * s, 0.08 * s); ctx.lineTo(back * 0.12 * s, -1.0 * s); ctx.lineTo(0.45 * s, 0.08 * s); ctx.closePath();
+    ctx.save(); ctx.clip();
+    const band = 1.12 / paint.length;
+    [...paint].reverse().forEach((c, k) => { ctx.fillStyle = c; ctx.fillRect(-s, 0.08 * s - (k + 1) * band * s - 0.01 * s, 2 * s, band * s + 0.02 * s); });
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(-0.45 * s, 0.08 * s); ctx.lineTo(back * 0.12 * s, -1.0 * s); ctx.lineTo(0.45 * s, 0.08 * s); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = "#fbdb87"; star(ctx, back * 0.12 * s, -1.05 * s, 0.2 * s); ctx.fill(); ctx.stroke();
+  },
+  // A crown of marigolds for the Day of the Dead.
+  marigold(ctx, back, s) {
+    ctx.fillStyle = "#3a7d44"; rr(ctx, -0.55 * s, -0.08 * s, 1.1 * s, 0.16 * s, 0.08 * s); ctx.fill(); ctx.stroke();
+    [[-0.42, -0.2, 0.2, "#ff9f1c"], [0.42, -0.2, 0.2, "#ff9f1c"], [-0.2, -0.32, 0.22, "#ffbf3f"], [0.2, -0.32, 0.22, "#ffbf3f"], [0, -0.42, 0.25, "#ff7a00"]].forEach(([x, y, r, c]) => {
+      ctx.fillStyle = c; ctx.beginPath();
+      for (let k = 0; k < 16; k++) { const a = (k * TAU) / 16, d = (k % 2 ? 0.78 : 1) * r * s; ctx.lineTo(x * s + Math.cos(a) * d, y * s + Math.sin(a) * d); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(160, 60, 0, .55)"; ctx.beginPath(); ctx.arc(x * s, y * s, r * 0.35 * s, 0, TAU); ctx.fill();
+    });
+  },
+  // A carnival headband with three tall feathers and a gem.
+  carnival(ctx, back, s) {
+    [[-0.28, -0.22, "#33d6c4"], [0.28, 0.22, "#9b6bff"], [0, 0, "#ff4fa3"]].forEach(([x, rot, c]) => {
+      ctx.save(); ctx.translate(x * s, -0.05 * s); ctx.rotate(rot);
+      ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, -0.5 * s, 0.17 * s, 0.5 * s, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 0.04 * s; ctx.beginPath(); ctx.moveTo(0, -0.05 * s); ctx.lineTo(0, -0.9 * s); ctx.stroke();
+      ctx.restore();
+    });
+    ctx.fillStyle = "#ffd23f"; rr(ctx, -0.55 * s, -0.08 * s, 1.1 * s, 0.17 * s, 0.08 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff4fa3"; ctx.beginPath(); ctx.moveTo(0, -0.16 * s); ctx.lineTo(0.12 * s, 0); ctx.lineTo(0, 0.16 * s); ctx.lineTo(-0.12 * s, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  },
+  // A golden sun crown for Inti Raymi.
+  sun(ctx, back, s) {
+    ctx.fillStyle = "#ffb627";
+    ctx.beginPath();
+    for (let k = 0; k < 24; k++) { const a = Math.PI + (k * Math.PI) / 23, d = (k % 2 ? 0.55 : 0.9) * s; ctx.lineTo(Math.cos(a) * d, -0.1 * s + Math.sin(a) * d); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(0, -0.32 * s, 0.3 * s, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d91023"; rr(ctx, -0.6 * s, -0.1 * s, 1.2 * s, 0.18 * s, 0.08 * s); ctx.fill(); ctx.stroke();
   },
   pilgrim(ctx, back, s) {
     ctx.fillStyle = "#2b2420";
@@ -502,8 +554,22 @@ export const LOGO_HATS = {
   hood: `<path d='M3 25C2 13 7 4 15 3c8 1 13 10 12 22-3-4-7-6-12-6S6 21 3 25z' fill='#1f7a47' ${K}/><path d='M15 3c5 1 11 7 12 22-2-3-4-5-7-5 1-7-1-13-5-17z' fill='rgba(0,0,0,.25)'/><path d='M9 20l6-3 6 3' fill='none' stroke='#c9d3dc' stroke-width='1.6'/><circle cx='15' cy='18' r='1.8' fill='#c9d3dc' ${K}/>`,
   pilgrim: `<ellipse cx='15' cy='22' rx='13' ry='3' fill='#2b2420' ${K}/><path d='M8 22L9.6 5h10.8L22 22z' fill='#2b2420' ${K}/><path d='M8.6 16h12.8v3.6H8.4z' fill='#4a3426'/><rect x='12.4' y='15.2' width='5.2' height='5.2' fill='none' stroke='#f5b041' stroke-width='1.4'/>`,
 };
-export function hatSvg(kind) {
-  const inner = LOGO_HATS[kind]; if (!inner) return "";
+// The flag hat on the logo: the cone striped in the flag's colors, top stripe at the tip.
+LOGO_HATS.flag = (paint = ["#ffffff"]) => {
+  const band = 23 / paint.length;
+  return "<defs><clipPath id='c'><path d='M6 24L16 1l9 23z'/></clipPath></defs><g clip-path='url(#c)'>" +
+    [...paint].reverse().map((c, k) => `<rect x='0' y='${(24 - (k + 1) * band).toFixed(2)}' width='30' height='${(band + 0.3).toFixed(2)}' fill='${c}'/>`).join("") +
+    `</g><path d='M6 24L16 1l9 23z' fill='none' ${K}/><path d='M16 0l1.2 2.6 2.8.3-2.1 1.9.6 2.8L16 6.2l-2.5 1.4.6-2.8L12 2.9l2.8-.3z' fill='#fbdb87' ${K}/>`;
+};
+LOGO_HATS.marigold = `<rect x='2' y='19' width='26' height='4.4' rx='2.2' fill='#3a7d44' ${K}/>` +
+  [[5, 16, 4, "#ff9f1c"], [25, 16, 4, "#ff9f1c"], [10, 12.5, 4.6, "#ffbf3f"], [20, 12.5, 4.6, "#ffbf3f"], [15, 9.5, 5.2, "#ff7a00"]]
+    .map(([x, y, r, c]) => `<circle cx='${x}' cy='${y}' r='${r}' fill='${c}' ${K}/><circle cx='${x}' cy='${y}' r='${(r * 0.35).toFixed(1)}' fill='#a33c00' opacity='.55'/>`).join("");
+LOGO_HATS.carnival = `<ellipse cx='9' cy='11' rx='3.4' ry='9' transform='rotate(-14 9 11)' fill='#33d6c4' ${K}/><ellipse cx='21' cy='11' rx='3.4' ry='9' transform='rotate(14 21 11)' fill='#9b6bff' ${K}/>` +
+  `<ellipse cx='15' cy='9.5' rx='3.6' ry='9.5' fill='#ff4fa3' ${K}/><rect x='3' y='19.5' width='24' height='4.4' rx='2.2' fill='#ffd23f' ${K}/><path d='M15 18.6l2.4 3.1-2.4 3.1-2.4-3.1z' fill='#ff4fa3' ${K}/>`;
+LOGO_HATS.sun = `<path d='M2 21L4.5 15 2.6 11.8 7 10.6 6.8 6.4 10.8 7.6 12.6 3.6 15 7.2 17.4 3.6 19.2 7.6 23.2 6.4 23 10.6 27.4 11.8 25.5 15 28 21z' fill='#ffb627' ${K}/>` +
+  `<circle cx='15' cy='14.5' r='5' fill='#ffd23f' ${K}/><rect x='2' y='19.5' width='26' height='4.4' rx='2.2' fill='#d91023' ${K}/>`;
+export function hatSvg(kind, paint) {
+  const hat = LOGO_HATS[kind], inner = typeof hat === "function" ? hat(paint) : hat; if (!inner) return "";
   return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'>${inner}</svg>`;
 }
-export const hatUrl = (kind) => 'url("data:image/svg+xml,' + encodeURIComponent(hatSvg(kind)) + '")';
+export const hatUrl = (kind, paint) => 'url("data:image/svg+xml,' + encodeURIComponent(hatSvg(kind, paint)) + '")';

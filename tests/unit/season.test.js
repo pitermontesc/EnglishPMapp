@@ -1,6 +1,7 @@
 // Which holiday's look is on, when, and what the app says about it.
 import { describe, it, expect } from "vitest";
-import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, EVENTS, LOGO_HATS, BULBS } from "../../src/season.js";
+import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, EVENTS, LOCAL, LOGO_HATS, BULBS, hatSvg, byId } from "../../src/season.js";
+import { detectCountry, countryOfZone, COUNTRIES } from "../../src/countries.js";
 
 const day = (y, m, d) => new Date(y, m - 1, d, 12);
 const on = (y, m, d) => (holidayOn("auto", day(y, m, d)) || { id: null }).id;
@@ -110,7 +111,7 @@ describe("what the app says", () => {
 
 describe("every holiday is complete", () => {
   it("has colors, lights, glow, a hat drawn on the logo, sneaker colors, words and a story hint", () => {
-    for (const h of [...HOLIDAYS, ...EVENTS]) {
+    for (const h of [...HOLIDAYS, ...EVENTS, ...LOCAL]) {
       expect(h.colors.length, h.id).toBeGreaterThan(2);
       expect(h.lights.length, h.id).toBe(4);
       expect(h.glow.length, h.id).toBe(3);
@@ -121,5 +122,66 @@ describe("every holiday is complete", () => {
       expect(h.story, h.id).toBeTruthy();
       for (const b of h.bulbs || []) expect(BULBS[b], h.id + " " + b).toBeTruthy();
     }
+  });
+});
+
+describe("the learner's country", () => {
+  it("is found from the device's time zone", () => {
+    expect(countryOfZone("America/La_Paz")).toBe("BO");
+    expect(countryOfZone("America/Lima")).toBe("PE");
+    expect(countryOfZone("America/El_Salvador")).toBe("SV");
+    expect(countryOfZone("America/Argentina/Salta")).toBe("AR");
+    expect(countryOfZone("America/Indiana/Indianapolis")).toBe("US");
+    expect(countryOfZone("America/Puerto_Rico")).toBe("US");
+    expect(countryOfZone("Asia/Tokyo")).toBe(null);
+  });
+  it("falls back to the region of the device's languages", () => {
+    expect(detectCountry("Etc/UTC", ["es-BO", "en-US"])).toBe("BO");
+    expect(detectCountry("America/Lima", ["en-US"])).toBe("PE");
+    expect(detectCountry("Etc/UTC", ["en", "fr-FR"])).toBe(null);
+  });
+  it("every country has its national day", () => {
+    for (const code of Object.keys(COUNTRIES)) {
+      if (code === "US") continue; // the US already has July 4 among the general holidays
+      expect(LOCAL.some((h) => h.country === code), code).toBe(true);
+    }
+  });
+});
+
+describe("the country's own holidays", () => {
+  const at = (c, y, m, d) => (holidayOn("auto", day(y, m, d), c) || { id: null }).id;
+  it("adds the national day of the learner's country only", () => {
+    expect(at("BO", 2027, 8, 1)).toBe("bo-independence");
+    expect(at("BO", 2027, 8, 7)).toBe("bo-independence");
+    expect(at("BO", 2027, 8, 8)).toBe(null);
+    expect(at(null, 2027, 8, 1)).toBe(null);
+    expect(at("PE", 2027, 8, 1)).toBe(null);
+    expect(at("PE", 2027, 7, 25)).toBe("pe-independence");
+    expect(at("SV", 2027, 9, 12)).toBe("sv-independence");
+    expect(at("MX", 2027, 9, 12)).toBe("mx-independence");
+  });
+  it("puts the country's holiday ahead of a general one in the same days", () => {
+    expect(at("MX", 2027, 10, 28)).toBe("mx-muertos");
+    expect(at(null, 2027, 10, 28)).toBe("halloween");
+    expect(at("PE", 2027, 6, 22)).toBe("pe-inti");
+    expect(at("VE", 2027, 7, 2)).toBe("ve-independence");
+  });
+  it("keeps the general holidays for everyone", () => {
+    expect(at("BO", 2027, 12, 20)).toBe("christmas");
+    expect(at("BO", 2027, 10, 15)).toBe("halloween");
+  });
+  it("finds Carnival 47 days before Easter", () => {
+    expect(byId("bo-carnival").day(2027)).toEqual(new Date(2027, 1, 9));
+    expect(at("BO", 2027, 2, 5)).toBe("bo-carnival");
+    expect(at("PE", 2027, 2, 5)).toBe("valentine");
+  });
+  it("counts the country's holidays in what comes next", () => {
+    expect(nextHoliday(day(2027, 7, 10), "BO").id).toBe("bo-independence");
+    expect(nextHoliday(day(2027, 7, 10)).id).not.toBe("bo-independence");
+  });
+  it("draws the flag hat in the flag's stripes, top stripe at the tip", () => {
+    const svg = hatSvg("flag", byId("bo-independence").flag);
+    expect(svg.indexOf("#007934")).toBeLessThan(svg.indexOf("#d52b1e"));
+    expect(svg).toContain("#f9e300");
   });
 });

@@ -15,7 +15,8 @@ import { openStore, store, getSetting, setSettings } from "./platform/storage.js
 import { createDictation, diag, micLog } from "./platform/speech.js";
 import { speak, stop as stopSpeech, ttsAvailable, preload, speakProgress } from "./platform/tts.js";
 import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy } from "./buddy.js";
-import { holidayOn, applyHoliday, currentHoliday, holidayColors, holidayGreeting, holidayWord, countdown, nextHoliday, byId } from "./season.js";
+import { holidayOn, applyHoliday, currentHoliday, holidayColors, holidayGreeting, holidayWord, countdown, nextHoliday, byId, holidaysOf } from "./season.js";
+import { COUNTRIES, detectCountry } from "./countries.js";
 import { tappedWord } from "./core/audiokey.js";
 import { ICONS } from "./ui-icons.js";
 import { createAI, warmUp, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
@@ -1589,6 +1590,7 @@ function renderSettings() {
   $("set-pause").value = getSetting("pause", "long");
   $("set-expect").checked = getSetting("expectWords", true);
   $("set-buddy").checked = getSetting("buddy", true);
+  fillCountry();
   $("set-season").value = seasonSetting();
   const gs = $("set-goal");
   if (!gs.options.length) GOALS.forEach((g) => { const o = el("option", "", g.label + ": " + g.xp + " XP a day (" + GOAL_HINT[g.xp] + ")"); o.value = g.xp; gs.appendChild(o); });
@@ -1611,6 +1613,11 @@ function wireSettings() {
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
   $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
   $("set-season").onchange = () => { setSettings({ season: $("set-season").value }); dressUp(); redrawBuddy(); };
+  $("set-country").onchange = () => {
+    const was = byId(seasonSetting()), patch = { country: $("set-country").value };
+    if (was && was.country) patch.season = "auto"; // a preview of the old country's holiday ends
+    setSettings(patch); fillCountry(); $("set-season").value = seasonSetting(); dressUp(); redrawBuddy();
+  };
   $("log-copy").onclick = async () => {
     const box = $("log-text"), msg = $("log-msg");
     const text = micLog();
@@ -1808,8 +1815,37 @@ function loadFromStore() {
 // ---------- holiday looks (season.js) ----------
 // The old Christmas setting "on" now means automatic.
 function seasonSetting() { const v = getSetting("season", "auto"); return v === "on" ? "auto" : v; }
+// The learner's country, for its own holidays: picked in Settings, or found on this device
+// (its time zone, then its language's region). Nothing is sent anywhere.
+function countrySetting() { return getSetting("country", "auto"); }
+function country() {
+  const v = countrySetting();
+  return v === "auto" ? detectCountry() : COUNTRIES[v] ? v : null;
+}
+// The country list in Settings, and the country's holidays under "Try a holiday now".
+const localGroup = typeof document !== "undefined" ? document.createElement("optgroup") : null;
+function fillCountry() {
+  const sel = $("set-country"), found = detectCountry();
+  if (!sel.options.length) {
+    sel.appendChild(Object.assign(document.createElement("option"), { value: "auto" }));
+    sel.appendChild(Object.assign(document.createElement("option"), { value: "none", textContent: "None: only the general holidays" }));
+    Object.entries(COUNTRIES).sort((a, b) => a[1].name.localeCompare(b[1].name))
+      .forEach(([code, c]) => sel.appendChild(Object.assign(document.createElement("option"), { value: code, textContent: c.name })));
+  }
+  sel.options[0].textContent = "Automatic: " + (found ? COUNTRIES[found].name : "not found on this device");
+  sel.value = COUNTRIES[countrySetting()] || countrySetting() === "none" ? countrySetting() : "auto";
+  const c = country(), mine = holidaysOf(c);
+  localGroup.innerHTML = "";
+  if (mine.length) {
+    localGroup.label = "Holidays in " + COUNTRIES[c].name;
+    mine.forEach((h) => localGroup.appendChild(Object.assign(document.createElement("option"), { value: h.id, textContent: h.name })));
+    const season = $("set-season"); season.insertBefore(localGroup, season.querySelector("optgroup[label='Special event']"));
+  } else localGroup.remove();
+  $("country-hint").textContent = (c ? "Holidays in " + COUNTRIES[c].name + (mine.length ? ": " + mine.map((h) => h.name).join(", ") + ". " : ". ") : "No country: only the general holidays. ") +
+    "Automatic finds your country from this device's time zone; nothing is sent anywhere. The general holidays stay too.";
+}
 function dressUp() {
-  const h = holidayOn(seasonSetting());
+  const h = holidayOn(seasonSetting(), new Date(), country());
   applyHoliday(h);
   renderHoliday();
 }
@@ -1829,8 +1865,8 @@ function renderHoliday() {
     $("hol-word").setAttribute("aria-label", "Holiday word: " + w.en + " (" + w.es + "). Play it");
     $("hol-word").title = w.es + " · tap to hear it";
   }
-  const n = nextHoliday(), v = seasonSetting(), hint = $("season-hint");
-  const base = "As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and Ravncito wears a hat. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.";
+  const n = nextHoliday(new Date(), country()), v = seasonSetting(), hint = $("season-hint");
+  const base = "As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and Ravncito wears a hat and sneakers in its colors. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.";
   let now = "";
   if (v === "auto") now = (h ? "Now: " + h.name + ". " : "") + (n ? "Next: " + n.name + ", from " + n.starts.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". " : "");
   else if (byId(v)) now = "Showing " + byId(v).name + " now. Choose Automatic to follow the calendar. ";

@@ -24,6 +24,12 @@ Por ahora funciona en dos sitios:
   con su traducción. También hay eventos de un solo día (por ejemplo, el estreno de superhéroes del 16 de
   diciembre de 2026, con un diseño original). Se elige en **Settings → Holiday theme** (automático, apagado o
   una festividad fija) y se respeta "reducir movimiento". Todo está en `src/season.js`.
+- **Festividades de tu país:** además de las generales, la app añade las del país del usuario: su fiesta
+  nacional con los colores de la bandera (sombrero, zapatillas, luces y confeti) y, en algunos, una fiesta
+  propia: Día de Muertos en México, Inti Raymi en Perú y Carnaval en Bolivia, Brasil, Colombia, Panamá,
+  República Dominicana y Uruguay. El país sale de la zona horaria del dispositivo (y, si no, de la región del
+  idioma), sin enviar nada a ningún servicio; se puede elegir a mano en **Settings → Country for holidays**.
+  Los países y sus fiestas están en `src/countries.js`.
 - **Sincronizar entre dispositivos:** opcional, con un gist secreto de tu cuenta de GitHub y tu propio token
   (se guarda solo en el dispositivo).
 
@@ -182,6 +188,7 @@ No usan la red ni el micrófono real. Necesitan Google Chrome (o la ruta en `CHR
 index.html                 interfaz
 src/main.js                lógica de la app (lecciones, lectura, repaso, progreso, ajustes)
 src/season.js              temas de festividades y eventos: fechas, colores, luces, sombreros, disfraces, palabras
+src/countries.js           el país del usuario (zona horaria, idioma) y sus festividades propias
 src/buddy.js, src/ravncito/  Ravncito: dibujo, animaciones, disfraces y reacciones
 src/game-ui.js             XP, metas, combos, medallas y celebraciones en pantalla
 src/core/                  lógica pura con pruebas: texto y puntajes (text.js), fin de cada lectura (take.js),

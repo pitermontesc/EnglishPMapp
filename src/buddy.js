@@ -196,5 +196,5 @@ function paintShoe(img, [upper, sole]) {
 function hat(x, y, scale, p) {
   const top = spriteToScreen(x, y, scale, p, [134, 10], "head"), low = spriteToScreen(x, y, scale, p, [134, 60], "head");
   const dx = top[0] - low[0], dy = top[1] - low[1], n = Math.hypot(dx, dy) || 1;
-  drawHat(ctx, currentHoliday().hat, top, [dx / n, dy / n], -(p.flip ?? 1), scale * 78);
+  drawHat(ctx, currentHoliday().hat, top, [dx / n, dy / n], -(p.flip ?? 1), scale * 78, currentHoliday().flag);
 }
