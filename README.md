@@ -10,6 +10,23 @@ Por ahora funciona en dos sitios:
 | **Chrome** (web) | https://pitermontesc.github.io/EnglishPMapp/ · se puede instalar como app desde Chrome. |
 | **Mac** (Apple Silicon) | App nativa: el proyecto de Xcode en `ios/` corre en Mac como "Designed for iPad". |
 
+## Qué hay en la app
+
+- **Today:** la historia del día, frase por frase y en voz alta, con evaluación de cada palabra. Después vienen
+  la práctica de las palabras falladas, el vocabulario, los ejercicios y *Speak freely*. Ravncito, el cuervo que
+  acompaña la lectura, reacciona a cada frase.
+- **Hábito diario:** XP, meta del día, niveles, combos, misiones diarias con cofre, medallas y calendario de racha.
+- **Play:** *Sound Sprint*, un juego para decir palabras como suenan (sílabas, la fuerte en dorado, IPA, racha y
+  récord). Se sale con el botón **Exit** o con Esc.
+- **Temas de festividades:** la app cambia sola con la próxima fecha: Año Nuevo, San Valentín, San Patricio,
+  Pascua, 4 de Julio, Halloween, Acción de Gracias y Navidad. Cambian los colores, la tira de luces con sus
+  formas, el sombrero o disfraz de Ravncito, las partículas, un aviso con la cuenta atrás y una palabra del día
+  con su traducción. También hay eventos de un solo día (por ejemplo, el estreno de superhéroes del 16 de
+  diciembre de 2026, con un diseño original). Se elige en **Settings → Holiday theme** (automático, apagado o
+  una festividad fija) y se respeta "reducir movimiento". Todo está en `src/season.js`.
+- **Sincronizar entre dispositivos:** opcional, con un gist secreto de tu cuenta de GitHub y tu propio token
+  (se guarda solo en el dispositivo).
+
 ## Requisitos
 
 - Node.js 20 o superior
@@ -80,6 +97,20 @@ sin servidor propio. Cada uso se cobra a tu cuenta de la API.
   foto en inglés y español) y un icono por palabra de vocabulario. Se muestran como imagen, así que nada dentro
   del dibujo puede ejecutarse. Pedirlas alarga un poco la respuesta de Claude, y por eso cada historia cuesta algo más.
 
+### Velocidad
+
+- El SDK de Anthropic es más de la mitad del código, así que va en un archivo aparte (`sdk-*.js`) que se carga
+  solo cuando hace falta. La app abre sin esperarlo. Con una clave guardada, la app lo descarga en segundo plano
+  cuando está libre y abre ya la conexión con `api.anthropic.com`, para que la primera petición no espere la
+  descarga ni el saludo TLS. El archivo principal bajó de 736 kB a 339 kB (de 205 a 121 kB comprimido). En una
+  prueba con red 4G lenta y CPU de móvil medio, la primera visita tarda 4,6 s en lugar de 6,6 s.
+- Todas las respuestas de Claude llegan en streaming. Mientras se escribe la historia, el botón dice qué parte
+  está haciendo (la historia, las palabras, los dibujos y los ejercicios), y el coaching pasa de *Thinking…* a
+  *Writing tips…* en cuanto empieza a llegar texto. *Speak freely* muestra el texto a medida que llega.
+- Esfuerzo (`effort`) por tarea: `low` para coaching y feedback, `medium` para la historia del día. La historia es
+  lo más lento porque es larga (frases, traducciones, vocabulario, 3 dibujos y ejercicios). Si la quieres más
+  rápida, cambia el modelo a Sonnet 5.5 o Haiku 5.5 en Settings.
+
 Las historias escritas fuera de la app se pueden incluir en `src/lessons/bundled/<fecha>.json`: la app las
 guarda una sola vez, la primera vez que se abre una versión que las trae. Si ese día ya se leyó otra historia,
 se deja la que se leyó para que sus resultados sigan cuadrando. Para corregir o ilustrar una historia ya
@@ -132,26 +163,31 @@ No usan la red ni el micrófono real. Necesitan Google Chrome (o la ruta en `CHR
 
 - `tests/e2e/session.mjs`: un día de práctica. Lee la historia con un error, practica la palabra, responde
   los ejercicios, mantiene la conversación de *Speak freely* con feedback, revisa el progreso y reabre la app.
+- `tests/e2e/sync.mjs`: la sincronización entre dos dispositivos con un GitHub falso.
 - `tests/e2e/features.mjs`: todo lo demás. Navegador sin reconocimiento de voz, controles de lectura y
   teclado, *Play story*, *Hands-free*, *Listen first*, *Slow voice*, parar a mano, silencio, reconocedor que
   se cierra solo, Chrome sin internet, *Read again*, tocar palabras, práctica de palabras, vocabulario,
   ejercicios, *Review* con repaso espaciado, *Progress*, cada ajuste, errores de Claude (límite, saturado,
   sin conexión, rechazo, respuesta ilegible, modelo sin acceso), elección de modelo, copia de seguridad
   (sin la clave), importar historial y racha, historia automática al abrir, modo oscuro, ancho de móvil y
-  arranque sin conexión.
+  arranque sin conexión, Ravncito, XP y misiones, Sound Sprint y los temas de festividades.
 
 ## Estructura
 
 ```
 index.html                 interfaz
 src/main.js                lógica de la app (lecciones, lectura, repaso, progreso, ajustes)
-src/core/                  lógica pura con pruebas: texto y puntajes (text.js), fin de cada lectura (take.js)
+src/season.js              temas de festividades y eventos: fechas, colores, luces, sombreros, disfraces, palabras
+src/buddy.js, src/ravncito/  Ravncito: dibujo, animaciones, disfraces y reacciones
+src/game-ui.js             XP, metas, combos, medallas y celebraciones en pantalla
+src/core/                  lógica pura con pruebas: texto y puntajes (text.js), fin de cada lectura (take.js),
+                           XP y niveles (game.js), Sound Sprint (sprint.js), mezcla de datos al sincronizar (sync.js)
 tests/unit/                pruebas de unidad (Vitest)
 tests/e2e/                 simulacros en Chrome: un día completo (session.mjs) y toda la funcionalidad (features.mjs)
 src/styles.css             estilos al estilo de ravn.com: siempre oscuro (cielo nocturno con brillo suave), títulos
                            en Inter, etiquetas en JetBrains Mono, tarjetas de cristal, botón blanco y detalles dorados
 src/icons.css, src/ui-icons.js  iconos Lucide (los de Ravn UI), generados con npm run ui-icons
-src/platform/              adaptadores: storage, speech, tts, ai, files
+src/platform/              adaptadores: storage, speech, tts, ai (Claude, SDK cargado bajo demanda), files, gist (sincronización)
 src/lessons/starter.json   historia incluida para usar la app sin clave
 src/lessons/bundled/       historias incluidas en la app, una por fecha
 src/lessons/audio.json     claves de los audios grabados (npm run audio)

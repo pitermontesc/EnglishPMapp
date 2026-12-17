@@ -18,7 +18,7 @@ import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redr
 import { holidayOn, applyHoliday, currentHoliday, holidayColors, holidayGreeting, holidayWord, countdown, nextHoliday, byId } from "./season.js";
 import { tappedWord } from "./core/audiokey.js";
 import { ICONS } from "./ui-icons.js";
-import { createAI, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
+import { createAI, warmUp, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
 import { saveTextFile } from "./platform/files.js";
 import { findGist, readGist, createGist, writeGist } from "./platform/gist.js";
 import { mergeSides } from "./core/sync.js";
@@ -846,7 +846,7 @@ function coach() {
     '"examples" (array of 3 natural English sentences, C1 level, each using the word), ' +
     '"examplesEs" (array with the Latin American Spanish translation of each example, same order).\n' +
     'Example: {"focus":{"ipa":"/ˈfoʊkəs/","say":"FOU-kes","tip":"...","pair":"folk / fork","examples":["...","...","..."]}}';
-  sample.askJSON(prompt, { effort: "low" }).then((out) => {
+  sample.askJSON(prompt, { effort: "low", onText: () => { if (btn.textContent === "Thinking…") btn.textContent = "Writing tips…"; } }).then((out) => {
     need.forEach((w) => { const c = out && out[w]; if (c && typeof c === "object") { troub[w].coach = { ipa: String(c.ipa || ""), say: String(c.say || ""), tip: String(c.tip || ""), pair: String(c.pair || ""), examples: Array.isArray(c.examples) ? c.examples.slice(0, 3).map(String) : [], examplesEs: Array.isArray(c.examplesEs) ? c.examplesEs.slice(0, 3).map(String) : [] }; saveWord(w); } });
     renderFix(); renderHard(); renderProgress();
   }).catch((e) => {
@@ -1502,7 +1502,14 @@ function makeLesson() {
     '"drills": array of 4 {"prompt" (sentence with ____ for one vocab word),"options" (4 strings),"answer" (one of the options),"why" (one short sentence),"whyEs" (one or two sentences IN SPANISH explaining the answer and why the other options do not fit)};\n' +
     '"speak": one open question related to the story;\n' +
     '"speakHelpEs": IN SPANISH, one sentence on how to structure the answer plus 3 useful English phrases, each followed by its Spanish meaning in parentheses.';
-  sample.askJSON(prompt, { effort: "medium" }).then((L) => {
+  // The story streams in field order; the button says which part Claude is on, so the wait never looks stuck.
+  const steps = [["sentences", "Writing the story…"], ["vocab", "Picking the words…"], ["scenes", "Drawing the pictures…"], ["focus", "Adding the exercises…"]];
+  const onText = (u) => {
+    let label = "Writing your story…";
+    for (const [k, t] of steps) if (u.text.indexOf('"' + k + '"') >= 0) label = t;
+    if (b.textContent !== label) b.textContent = label;
+  };
+  sample.askJSON(prompt, { effort: "medium", onText }).then((L) => {
     if (!L || !Array.isArray(L.sentences) || !L.sentences.length) throw { code: "invalid_json" };
     L.date = TODAY; L.source = "app"; lesson = L; lessonIsToday = true; status("");
     save("lessons", TODAY, L);
@@ -1518,6 +1525,7 @@ function makeLesson() {
 // ---------- settings ----------
 function refreshAI() {
   sample = createAI(getSetting("apiKey", ""), getSetting("model", DEFAULT_MODEL));
+  if (sample) (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => warmUp());
 }
 function renderSettings() {
   const sel = $("set-model"); sel.textContent = "";

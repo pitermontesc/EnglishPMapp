@@ -47,6 +47,18 @@ describe("createAI", () => {
     expect(createAI("k").model).toBe("claude-opus-5-5");
     expect(MODELS.map((m) => m.id)).toEqual(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
   });
+  it("does not set up the SDK client until Claude is first asked", async () => {
+    const ai = createAI("sk-test");
+    expect(sdk.state.constructed).toEqual([]);
+    await ai.ask("a"); await ai.ask("b");
+    expect(sdk.state.constructed.length).toBe(1);
+  });
+  it("streams a JSON reply too, so the app can show progress", async () => {
+    sdk.state.reply = { parts: ['{"title":', '"Hi"}'] };
+    const seen = [];
+    expect(await createAI("k").askJSON("x", { onText: (u) => seen.push(u.text) })).toEqual({ title: "Hi" });
+    expect(seen).toEqual(['{"title":', '{"title":"Hi"}']);
+  });
   it("calls the API from the app with the learner's key", async () => {
     await createAI("sk-test", "claude-haiku-5-5").ask("hi");
     expect(sdk.state.constructed[0]).toEqual({ apiKey: "sk-test", dangerouslyAllowBrowser: true });

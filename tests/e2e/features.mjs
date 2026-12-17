@@ -456,9 +456,15 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
       await page.waitForFunction(() => { const b = document.getElementById("make-lesson"); return !b.disabled && /Create today/.test(b.textContent); });
       check("explained: " + re.source.replace(/\\/g, ""), true);
     }
-    await page.$eval("#make-lesson", (b) => b.scrollIntoView({ block: "center" }));
+    await page.$eval("#make-lesson", (b) => {
+      b.scrollIntoView({ block: "center" });
+      window.__makeLabels = [];
+      new MutationObserver(() => { const t = b.textContent; if (window.__makeLabels[window.__makeLabels.length - 1] !== t) window.__makeLabels.push(t); }).observe(b, { childList: true, characterData: true, subtree: true });
+    });
     await page.click("#make-lesson");
     await waitText("#lesson-title", /The Quiet Release/, 20000);
+    const labels = await page.evaluate(() => window.__makeLabels);
+    check("while Claude writes, the button says which part it is on", labels[0] === "Writing your story…" && labels.includes("Writing the story…") && labels.includes("Adding the exercises…") && labels.length >= 4, labels.join(" | "));
     check("then it works: today's story replaces the starter", /Today's story/.test(await text("#lesson-kicker")) && (await page.$$(".sent")).length === 3 && !(await visible("#make-lesson")));
     const made = (await claude()).filter((c) => c.prompt.includes("Create today's English lesson")).pop();
     check("the request uses the chosen model, with fallbacks", made.model === "claude-sonnet-5-5" && /server-side-fallback-2026-07-01/.test(made.beta) && made.fallbacks === "default");

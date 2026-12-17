@@ -91,7 +91,7 @@ export function standIns(cfg) {
     let parts;
     if (next.text != null) parts = [next.text];
     else if (prompt.includes("Reply with the single word: ready")) parts = ["ready"];
-    else if (prompt.includes("Create today's English lesson")) parts = [JSON.stringify(cfg.lesson)];
+    else if (prompt.includes("Create today's English lesson")) { const j = JSON.stringify(cfg.lesson), n = 8; parts = Array.from({ length: n }, (_, i) => j.slice(Math.floor(i * j.length / n), Math.floor((i + 1) * j.length / n))); }
     else if (prompt.includes("pronunciation coach")) parts = [JSON.stringify(cfg.coach)];
     else if (prompt.includes("giving feedback")) parts = cfg.feedback;
     else parts = ["(unexpected prompt)"];
