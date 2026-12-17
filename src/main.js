@@ -1480,6 +1480,49 @@ function shortDate(key) {
   return isNaN(d) ? key : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+// ---------- story pictures (their own request) ----------
+const SCENES_SPEC = '"scenes": array of 3 illustrations of key moments, each {"at" (index of the sentence it illustrates, starting at 0; use 0 for the first one),"svg" (one complete <svg> element with xmlns and viewBox="0 0 320 180": a simple flat illustration with its own full background, solid colors and basic shapes, no text, no external images, no scripts, no CSS; bring it to life with one to three gentle looping SMIL animations (<animate> or <animateTransform> with repeatCount="indefinite", 2 to 8 s each), such as a drifting cloud, a blinking light, a turning clock hand or steam rising; under 3500 characters),"caption" (short English caption),"captionEs" (its Spanish translation)}';
+function askScenes(title, sentences) {
+  const prompt = "Draw the illustrations for this short English story" + (title ? ', "' + title + '"' : "") + ". Its sentences, numbered from 0:\n" +
+    sentences.map((t, i) => i + ": " + t).join("\n") + "\n\nReply with only a JSON object with one field:\n" + SCENES_SPEC;
+  return sample.askJSON(prompt, { effort: "medium" });
+}
+// While the pictures are on their way, the cover shows a placeholder; each drawing then slides into
+// place without redrawing the story, so a sentence being read is not interrupted.
+let drawingFor = "";
+function finishScenes(L, pics) {
+  if (!pics || drawingFor === L.date) return;
+  drawingFor = L.date;
+  sceneWait(L, true);
+  pics.then((out) => {
+    L.scenes = out && Array.isArray(out.scenes) ? out.scenes : [];
+    delete L.scenesPending;
+    save("lessons", L.date, L);
+    sceneWait(L, false);
+    if (lesson === L) insertScenes();
+    renderShelf();
+  }).catch(() => {
+    sceneWait(L, false); // the story works without pictures; they are asked for again next time the app opens
+  }).finally(() => { if (drawingFor === L.date) drawingFor = ""; });
+}
+function sceneWait(L, on) {
+  if (lesson !== L) return;
+  const cover = $("story-cover");
+  if (on) {
+    cover.textContent = ""; cover.hidden = false;
+    const f = el("figure", "scene drawing"), fr = el("div", "frame");
+    fr.appendChild(el("span", "", "Drawing the pictures…")); f.appendChild(fr); cover.appendChild(f);
+  } else if (cover.querySelector(".scene.drawing")) { cover.textContent = ""; cover.hidden = true; }
+}
+function insertScenes() {
+  const scenes = scenesOf(lesson), cover = $("story-cover");
+  if (scenes[0]) { cover.textContent = ""; const f = sceneFigure(scenes[0]); f.classList.add("scene-in"); cover.appendChild(f); cover.hidden = false; }
+  document.querySelectorAll("#sentences .sent").forEach((li) => {
+    const idx = Number(li.dataset.idx);
+    if (idx && scenes[idx] && !li.querySelector(".scene")) { const f = sceneFigure(scenes[idx]); f.classList.add("scene-in"); li.insertBefore(f, li.firstChild); }
+  });
+}
+
 // ---------- lesson creation (asks Claude) ----------
 let making = false;
 function makeLesson() {
@@ -1497,14 +1540,21 @@ function makeLesson() {
     '"sentencesEs": array with a natural Latin American Spanish translation of each sentence, same order;\n' +
     '"vocab": array of 7 objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation),"icon" (one emoji that pictures the word)};\n' +
     '"hard": array of 5 or 6 other words from the story (not in vocab) that Spanish speakers often mispronounce, such as silent letters, -ed endings, th, schwa or stress traps, each {"word" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS)};\n' +
-    '"scenes": array of 3 illustrations of key moments, each {"at" (index of the sentence it illustrates, starting at 0; use 0 for the first one),"svg" (one complete <svg> element with xmlns and viewBox="0 0 320 180": a simple flat illustration with its own full background, solid colors and basic shapes, no text, no external images, no scripts, no CSS; bring it to life with one to three gentle looping SMIL animations (<animate> or <animateTransform> with repeatCount="indefinite", 2 to 8 s each), such as a drifting cloud, a blinking light, a turning clock hand or steam rising; under 3500 characters),"caption" (short English caption),"captionEs" (its Spanish translation)};\n' +
     '"focus": {"title" (one pronunciation point present in the story),"tip" (2 sentences in Spanish),"items": array of 5 to 7 {"text" (word or minimal pair from the story),"note" (IPA and a 3 to 6 word cue)}};\n' +
     '"drills": array of 4 {"prompt" (sentence with ____ for one vocab word),"options" (4 strings),"answer" (one of the options),"why" (one short sentence),"whyEs" (one or two sentences IN SPANISH explaining the answer and why the other options do not fit)};\n' +
     '"speak": one open question related to the story;\n' +
     '"speakHelpEs": IN SPANISH, one sentence on how to structure the answer plus 3 useful English phrases, each followed by its Spanish meaning in parentheses.';
   // The story streams in field order; the button says which part Claude is on, so the wait never looks stuck.
-  const steps = [["sentences", "Writing the story…"], ["vocab", "Picking the words…"], ["scenes", "Drawing the pictures…"], ["focus", "Adding the exercises…"]];
+  const steps = [["sentences", "Writing the story…"], ["vocab", "Picking the words…"], ["focus", "Adding the exercises…"]];
+  // The pictures are a second request. It starts as soon as the story's sentences have streamed in,
+  // so Claude draws while it writes the rest, and the story shows up without waiting for the drawings.
+  let pics = null;
+  const startPics = (title, sentences) => { if (!pics) { pics = askScenes(title, sentences); pics.catch(() => {}); } };
   const onText = (u) => {
+    if (!pics) {
+      const m = /"sentences"\s*:\s*(\[[\s\S]*?\])\s*,\s*"sentencesEs"/.exec(u.text);
+      if (m) { try { const ss = JSON.parse(m[1]); const t = /"title"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(u.text); if (Array.isArray(ss) && ss.length) startPics(t ? JSON.parse(t[1]) : "", ss); } catch (e) { /* not complete yet */ } }
+    }
     let label = "Writing your story…";
     for (const [k, t] of steps) if (u.text.indexOf('"' + k + '"') >= 0) label = t;
     if (b.textContent !== label) b.textContent = label;
@@ -1512,9 +1562,12 @@ function makeLesson() {
   sample.askJSON(prompt, { effort: "medium", onText }).then((L) => {
     if (!L || !Array.isArray(L.sentences) || !L.sentences.length) throw { code: "invalid_json" };
     L.date = TODAY; L.source = "app"; lesson = L; lessonIsToday = true; status("");
+    delete L.scenes; L.scenesPending = true;
     save("lessons", TODAY, L);
     session = newSession();
     renderLesson(); seedVocab(); renderDue(); renderProgress();
+    startPics(L.title, L.sentences);
+    finishScenes(L, pics);
   }).catch((e) => {
     status(aiError(e, "Today's story"));
   }).finally(() => {
@@ -1744,6 +1797,7 @@ function loadFromStore() {
     : newSession();
   renderLesson(); seedVocab(); renderDue(); renderHard(); renderProgress();
   renderGame({ silent: true });
+  if (lessonIsToday && lesson.scenesPending && sample && Array.isArray(lesson.sentences)) finishScenes(lesson, askScenes(lesson.title, lesson.sentences));
   if (!lessonIsToday) {
     if (sample && getSetting("autoLesson", true)) makeLesson();
     else if (sample) status("Today's story is not ready yet. This is the latest one. You can create today's story now.", { key: "notready-" + TODAY });

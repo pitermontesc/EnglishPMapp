@@ -91,7 +91,8 @@ export function standIns(cfg) {
     let parts;
     if (next.text != null) parts = [next.text];
     else if (prompt.includes("Reply with the single word: ready")) parts = ["ready"];
-    else if (prompt.includes("Create today's English lesson")) { const j = JSON.stringify(cfg.lesson), n = 8; parts = Array.from({ length: n }, (_, i) => j.slice(Math.floor(i * j.length / n), Math.floor((i + 1) * j.length / n))); }
+    else if (prompt.includes("Draw the illustrations for this short English story")) parts = [JSON.stringify({ scenes: cfg.lesson.scenes || [] })];
+    else if (prompt.includes("Create today's English lesson")) { const { scenes: _s, ...story } = cfg.lesson; const j = JSON.stringify(story), n = 8; parts = Array.from({ length: n }, (_, i) => j.slice(Math.floor(i * j.length / n), Math.floor((i + 1) * j.length / n))); }
     else if (prompt.includes("pronunciation coach")) parts = [JSON.stringify(cfg.coach)];
     else if (prompt.includes("giving feedback")) parts = cfg.feedback;
     else parts = ["(unexpected prompt)"];
@@ -101,7 +102,8 @@ export function standIns(cfg) {
     if (!next.stopReason) parts.forEach((p) => chunks.push(ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: p } })));
     chunks.push(ev("content_block_stop", { index: 0 }), ev("message_delta", { delta: { stop_reason: next.stopReason || "end_turn", stop_sequence: null }, usage: { output_tokens: 100 } }), ev("message_stop", {}));
     const enc = new TextEncoder();
-    const stream = new ReadableStream({ async start(c) { for (const ch of chunks) { c.enqueue(enc.encode(ch)); await new Promise((r) => setTimeout(r, 15)); } c.close(); } });
+    const hold = prompt.includes("Draw the illustrations for this short English story") ? (window.__picsMs || 0) : 0;
+    const stream = new ReadableStream({ async start(c) { if (hold) await new Promise((r) => setTimeout(r, hold)); for (const ch of chunks) { c.enqueue(enc.encode(ch)); await new Promise((r) => setTimeout(r, 15)); } c.close(); } });
     return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream", "request-id": "req_test" } });
   };
 }

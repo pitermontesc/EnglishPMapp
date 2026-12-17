@@ -104,11 +104,15 @@ sin servidor propio. Cada uso se cobra a tu cuenta de la API.
   cuando está libre y abre ya la conexión con `api.anthropic.com`, para que la primera petición no espere la
   descarga ni el saludo TLS. El archivo principal bajó de 736 kB a 339 kB (de 205 a 121 kB comprimido). En una
   prueba con red 4G lenta y CPU de móvil medio, la primera visita tarda 4,6 s en lugar de 6,6 s.
+- Los dibujos de la historia van en una petición aparte, que empieza en cuanto llegan las frases: Claude dibuja
+  mientras termina de escribir el resto. La historia aparece sin esperar los dibujos; mientras tanto la portada
+  muestra *Drawing the pictures…*, y cada dibujo entra en su sitio sin interrumpir la lectura. Si cierras la app
+  antes de que lleguen, se vuelven a pedir al abrirla (`scenesPending` en la historia guardada).
 - Todas las respuestas de Claude llegan en streaming. Mientras se escribe la historia, el botón dice qué parte
-  está haciendo (la historia, las palabras, los dibujos y los ejercicios), y el coaching pasa de *Thinking…* a
+  está haciendo (la historia, las palabras y los ejercicios), y el coaching pasa de *Thinking…* a
   *Writing tips…* en cuanto empieza a llegar texto. *Speak freely* muestra el texto a medida que llega.
 - Esfuerzo (`effort`) por tarea: `low` para coaching y feedback, `medium` para la historia del día. La historia es
-  lo más lento porque es larga (frases, traducciones, vocabulario, 3 dibujos y ejercicios). Si la quieres más
+  lo más lento porque es larga (frases, traducciones, vocabulario y ejercicios). Si la quieres más
   rápida, cambia el modelo a Sonnet 5.5 o Haiku 5.5 en Settings.
 
 Las historias escritas fuera de la app se pueden incluir en `src/lessons/bundled/<fecha>.json`: la app las
