@@ -109,12 +109,14 @@ describe("what the app says", () => {
 });
 
 describe("every holiday is complete", () => {
-  it("has colors, lights, glow, a hat drawn on the logo, words and a story hint", () => {
+  it("has colors, lights, glow, a hat drawn on the logo, sneaker colors, words and a story hint", () => {
     for (const h of [...HOLIDAYS, ...EVENTS]) {
       expect(h.colors.length, h.id).toBeGreaterThan(2);
       expect(h.lights.length, h.id).toBe(4);
       expect(h.glow.length, h.id).toBe(3);
       expect(LOGO_HATS[h.hat], h.id).toBeTruthy();
+      expect(h.shoes, h.id).toHaveLength(2);
+      for (const c of h.shoes) expect(c, h.id).toMatch(/^#[0-9a-f]{6}$/);
       expect(h.words.length, h.id).toBeGreaterThanOrEqual(6);
       expect(h.story, h.id).toBeTruthy();
       for (const b of h.bulbs || []) expect(BULBS[b], h.id + " " + b).toBeTruthy();

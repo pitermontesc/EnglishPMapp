@@ -25,9 +25,10 @@ export function thanksgiving(y) {
 // day(y): the holiday's date in year y; from, to: days before and after it when the look is on.
 // colors: confetti; lights: the four bulbs; glow: three soft lights in the page background;
 // accent: the holiday's color for buttons and marks (none keeps the gold).
+// shoes: Ravncito's sneakers, [upper, sole].
 export const HOLIDAYS = [
   { id: "newyear", name: "New Year's Day", day: (y) => ymd(y, 1, 1), from: 5, to: 5,
-    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "party", bulbs: ["star", "sparkle"],
+    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "party", shoes: ["#fbdb87", "#b9a3ff"], bulbs: ["star", "sparkle"],
     colors: ["#fbdb87", "#ffffff", "#f8e3a0", "#c9b3ff", "#7fd6ff"], lights: ["#fbdb87", "#ffffff", "#c9b3ff", "#7fd6ff"],
     glow: ["rgba(251, 219, 135, .16)", "rgba(185, 163, 255, .14)", "rgba(127, 214, 255, .1)"],
     accent: { c: "#f2d48a", text: "#f6dc9c", soft: "#2a2416", gold: "linear-gradient(#fff4cc, #d9b45a)" },
@@ -35,7 +36,7 @@ export const HOLIDAYS = [
       ["toast", "brindis"], ["fresh start", "nuevo comienzo"], ["goal", "meta"], ["celebrate", "celebrar"]],
     story: "it is New Year: a countdown, fireworks, resolutions or planning the new year at work are welcome" },
   { id: "valentine", name: "Valentine's Day", day: (y) => ymd(y, 2, 14), from: 13, to: 1,
-    greet: "Happy Valentine's Day!", soon: "Love is in the air!", fall: "hearts", hat: "hearts", bulbs: ["heart"],
+    greet: "Happy Valentine's Day!", soon: "Love is in the air!", fall: "hearts", hat: "hearts", shoes: ["#ff6f9c", "#ffffff"], bulbs: ["heart"],
     colors: ["#ff6f9c", "#ffc2d6", "#ffffff", "#e2504f", "#ff9ec0"], lights: ["#ff6f9c", "#ffffff", "#e2504f", "#ffc2d6"],
     glow: ["rgba(255, 111, 156, .18)", "rgba(226, 80, 79, .12)", "rgba(255, 194, 214, .1)"],
     accent: { c: "#ff8fb3", text: "#ffa8c5", soft: "#331a24", gold: "linear-gradient(#ffd0e0, #ff6f9c)" },
@@ -43,7 +44,7 @@ export const HOLIDAYS = [
       ["bouquet", "ramo de flores"], ["friendship", "amistad"], ["chocolate", "chocolate"], ["thoughtful", "atento, considerado"]],
     story: "it is Valentine's Day: friendship, a card, flowers, a dinner or kindness between coworkers are welcome" },
   { id: "stpatrick", name: "St. Patrick's Day", day: (y) => ymd(y, 3, 17), from: 16, to: 1,
-    greet: "Happy St. Patrick's Day!", soon: "Wear something green!", fall: "shamrocks", hat: "tophat", bulbs: ["shamrock", "coin"],
+    greet: "Happy St. Patrick's Day!", soon: "Wear something green!", fall: "shamrocks", hat: "tophat", shoes: ["#1f8a4c", "#fbdb87"], bulbs: ["shamrock", "coin"],
     colors: ["#3fbf6a", "#8ee6a8", "#ffffff", "#fbdb87", "#1f8a4c"], lights: ["#3fbf6a", "#fbdb87", "#8ee6a8", "#ffffff"],
     glow: ["rgba(63, 191, 106, .18)", "rgba(251, 219, 135, .1)", "rgba(142, 230, 168, .1)"],
     accent: { c: "#6ddc8f", text: "#8ee6a8", soft: "#15291c", gold: "linear-gradient(#c8f7d4, #3fbf6a)" },
@@ -51,7 +52,7 @@ export const HOLIDAYS = [
       ["pot of gold", "olla de oro"], ["Irish", "irlandés"], ["green", "verde"], ["lucky charm", "amuleto de la suerte"]],
     story: "it is St. Patrick's Day: green clothes, a parade, luck or a rainbow are welcome; no alcohol" },
   { id: "easter", name: "Easter", day: easter, from: 14, to: 1,
-    greet: "Happy Easter!", soon: "Spring is here!", fall: "petals", hat: "bunny", bulbs: ["egg", "flower"],
+    greet: "Happy Easter!", soon: "Spring is here!", fall: "petals", hat: "bunny", shoes: ["#c9b3ff", "#ffb3cf"], bulbs: ["egg", "flower"],
     colors: ["#ffd6e5", "#fff1a8", "#c9f2d9", "#d9ccff", "#ffffff"], lights: ["#ffb3cf", "#fff1a8", "#a8ecc6", "#d3c4ff"],
     glow: ["rgba(255, 179, 207, .14)", "rgba(211, 196, 255, .14)", "rgba(168, 236, 198, .1)"],
     accent: { c: "#c4b0ff", text: "#d3c4ff", soft: "#221d36", gold: "linear-gradient(#fff1a8, #c9b3ff)" },
@@ -59,7 +60,7 @@ export const HOLIDAYS = [
       ["blossom", "flor, florecer"], ["pastel", "color pastel"], ["hide", "esconder"], ["chick", "pollito"]],
     story: "it is Easter: spring, an egg hunt in a park, flowers or a family brunch are welcome; no religious content" },
   { id: "july4", name: "Independence Day", day: (y) => ymd(y, 7, 4), from: 14, to: 1,
-    greet: "Happy Fourth of July!", soon: "Fireworks are coming!", fall: "stars", hat: "stars", bulbs: ["star"],
+    greet: "Happy Fourth of July!", soon: "Fireworks are coming!", fall: "stars", hat: "stars", shoes: ["#3b5bdb", "#e2504f"], bulbs: ["star"],
     colors: ["#e2504f", "#ffffff", "#5b8cff", "#ffd6d6", "#a9c9ff"], lights: ["#e2504f", "#ffffff", "#5b8cff", "#ffffff"],
     glow: ["rgba(226, 80, 79, .15)", "rgba(91, 140, 255, .16)", "rgba(255, 255, 255, .06)"],
     accent: { c: "#8db8ff", text: "#a9c9ff", soft: "#172238", gold: "linear-gradient(90deg, #ff8080, #ffffff 50%, #8db8ff)" },
@@ -67,7 +68,7 @@ export const HOLIDAYS = [
       ["freedom", "libertad"], ["picnic", "pícnic"], ["holiday", "día festivo"], ["sparkler", "bengala"]],
     story: "it is the Fourth of July: a barbecue, a picnic, fireworks or a long weekend are welcome" },
   { id: "halloween", name: "Halloween", day: (y) => ymd(y, 10, 31), from: 30, to: 1,
-    greet: "Happy Halloween!", soon: "Spooky season is here!", fall: "bats", hat: "witch", bulbs: ["pumpkin", "bat"],
+    greet: "Happy Halloween!", soon: "Spooky season is here!", fall: "bats", hat: "witch", shoes: ["#ff8a1f", "#6a3fa0"], bulbs: ["pumpkin", "bat"],
     colors: ["#ff8a1f", "#a970ff", "#ffffff", "#7ee081", "#ffb067"], lights: ["#ff8a1f", "#a970ff", "#ffb067", "#c49bff"],
     glow: ["rgba(255, 138, 31, .17)", "rgba(169, 112, 255, .17)", "rgba(126, 224, 129, .07)"],
     accent: { c: "#ff9a3d", text: "#ffb067", soft: "#2d1c0d", gold: "linear-gradient(#ffd08a, #ff7a1a)" },
@@ -75,7 +76,7 @@ export const HOLIDAYS = [
       ["spooky", "espeluznante"], ["witch", "bruja"], ["candy", "dulces"], ["scary", "que da miedo"]],
     story: "it is Halloween: costumes, pumpkins, candy or a friendly spooky mystery are welcome; nothing gory" },
   { id: "thanksgiving", name: "Thanksgiving", day: thanksgiving, from: 21, to: 1,
-    greet: "Happy Thanksgiving!", soon: "Time to give thanks!", fall: "leaves", hat: "pilgrim", bulbs: ["leaf", "acorn"],
+    greet: "Happy Thanksgiving!", soon: "Time to give thanks!", fall: "leaves", hat: "pilgrim", shoes: ["#b5651d", "#f5b041"], bulbs: ["leaf", "acorn"],
     colors: ["#e8762b", "#f5b041", "#c0392b", "#8d5524", "#fbdb87"], lights: ["#f5b041", "#e8762b", "#c0392b", "#fbdb87"],
     glow: ["rgba(232, 118, 43, .17)", "rgba(192, 57, 43, .12)", "rgba(245, 176, 65, .1)"],
     accent: { c: "#f0a65a", text: "#f5b977", soft: "#2b1f12", gold: "linear-gradient(#ffd89a, #d9772b)" },
@@ -83,7 +84,7 @@ export const HOLIDAYS = [
       ["pie", "pastel, tarta"], ["gather", "reunirse"], ["autumn", "otoño"], ["feast", "banquete"]],
     story: "it is Thanksgiving: gratitude, a family dinner, autumn leaves or thanking a teammate are welcome" },
   { id: "christmas", name: "Christmas", day: (y) => ymd(y, 12, 25), from: 24, to: 1,
-    greet: "Merry Christmas!", soon: "Happy holidays!", fall: "snow", hat: "santa",
+    greet: "Merry Christmas!", soon: "Happy holidays!", fall: "snow", hat: "santa", shoes: ["#e2504f", "#ffffff"],
     colors: ["#e2504f", "#f8e3a0", "#ffffff", "#3fa36b", "#fbdb87"], lights: ["#e2504f", "#f8d77a", "#4cc283", "#7fb2ff"],
     glow: ["rgba(214, 59, 59, .17)", "rgba(126, 146, 178, .16)", "rgba(63, 163, 107, .13)"],
     accent: null,
@@ -95,7 +96,7 @@ export const HOLIDAYS = [
 // Original art only: no studio's logos, names or characters.
 export const EVENTS = [
   { id: "premiere", name: "Superhero premiere", start: ymd(2026, 12, 16), end: ymd(2026, 12, 16),
-    greet: "Premiere day!", soon: "A big superhero movie opens soon!", fall: "embers", hat: "hood", costume: "villain", bulbs: ["bolt", "core"],
+    greet: "Premiere day!", soon: "A big superhero movie opens soon!", fall: "embers", hat: "hood", shoes: ["#2a9a5b", "#c9d3dc"], costume: "villain", bulbs: ["bolt", "core"],
     colors: ["#3ddc84", "#c9d3dc", "#ffffff", "#7cf5b0", "#8a99a8"], lights: ["#3ddc84", "#c9d3dc", "#7cf5b0", "#c9d3dc"],
     glow: ["rgba(61, 220, 132, .2)", "rgba(138, 153, 168, .18)", "rgba(61, 220, 132, .1)"],
     accent: { c: "#4ee28f", text: "#7cf5b0", soft: "#10261a", gold: "linear-gradient(#f2f6f9, #8a99a8)" },

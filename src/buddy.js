@@ -142,7 +142,7 @@ function draw(at) {
   p.x = (p.x || 0) * 0.5;
   const hol = currentHoliday(), cos = hol && COSTUMES[hol.costume];
   if (cos) { ctx.save(); spriteSpace(ctx, x, y, scale, Object.assign({}, NEUTRAL, p)); cos.back(ctx); ctx.restore(); }
-  drawRavncito(ctx, legs, x, y, scale, p, { rim: { blur: 14, color: "rgba(248, 227, 160, 0.45)" }, between: cos ? (c, q) => cos.front(c, q, t) : undefined });
+  drawRavncito(ctx, shoesFor(hol), x, y, scale, p, { rim: { blur: 14, color: "rgba(248, 227, 160, 0.45)" }, between: cos ? (c, q) => cos.front(c, q, t) : undefined });
   const head = headTop(x, y, scale, p);
   if (hol && !cos) hat(x, y, scale, p);
   fx = fx.filter((f) => t - f.at < 2.5 || (f.kind === "zzz" && base === "sleep"));
@@ -153,6 +153,43 @@ function draw(at) {
     else if (f.kind === "zzz") zzz(ctx, [head[0] - 16, head[1] + 4], u, { scale: scale * 0.9, font: "Inter, sans-serif" });
   }
   if (base === "think") thinkDots(ctx, [head[0] - 28, head[1] + 2], t, { scale: scale * 0.8 });
+}
+
+// His sneakers in the holiday's colors: the gray upper takes the first color and the orange sole the
+// second; the outline and the dark leg stay. Shading is kept: darker grays go toward the outline,
+// lighter ones toward white. Painted once per holiday.
+let shoes = { key: "", legs: null };
+function shoesFor(hol) {
+  const spec = hol && hol.shoes;
+  if (!spec) return legs;
+  if (shoes.key === hol.id) return shoes.legs;
+  if (!legs.legL.naturalWidth || !legs.legR.naturalWidth) return legs;
+  try { shoes = { key: hol.id, legs: { legL: paintShoe(legs.legL, spec), legR: paintShoe(legs.legR, spec) } }; }
+  catch { shoes = { key: hol.id, legs }; }
+  return shoes.legs;
+}
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+function paintShoe(img, [upper, sole]) {
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), px = d.data;
+  const line = [50, 50, 50], white = [255, 255, 255], up = rgb(upper), so = rgb(sole);
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i], gr = px[i + 1], b = px[i + 2], a = px[i + 3];
+    if (a < 200) continue; // soft edge: leave it
+    const L = (r * 299 + gr * 587 + b * 114) / 1000;
+    if (L < 58) continue; // outline and leg
+    const hi = Math.max(r, gr, b), warm = (hi - Math.min(r, gr, b)) / hi > 0.25 && r > gr;
+    const [base, mid, top] = warm ? [so, 190, 230] : [up, 92, 185];
+    const out = L <= mid ? mix(line, base, clamp01((L - 50) / (mid - 50))) : mix(base, white, 0.7 * clamp01((L - mid) / (top - mid)));
+    px[i] = out[0]; px[i + 1] = out[1]; px[i + 2] = out[2];
+  }
+  g.putImageData(d, 0, 0);
+  return c;
 }
 
 // The holiday's hat, following his head: placed from two points of the head sprite.
