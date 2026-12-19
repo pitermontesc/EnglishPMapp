@@ -185,3 +185,39 @@ describe("the country's own holidays", () => {
     expect(svg).toContain("#f9e300");
   });
 });
+
+// Daylight saving time: dates are counted in calendar days, so a clock change inside a window moves nothing.
+describe("holiday dates across a clock change", () => {
+  const inZone = (tz, fn) => { const was = process.env.TZ; process.env.TZ = tz; try { fn(); } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; } };
+
+  it("starts Halloween's look on October 1 in Madrid, so Settings never says it is both now and next", () => {
+    inZone("Europe/Madrid", () => {
+      const d = new Date(2026, 9, 1, 12);
+      expect(holidayOn("auto", d).id).toBe("halloween");
+      expect(nextHoliday(d).id).not.toBe("halloween");
+    });
+  });
+
+  it("puts Carnival on Shrove Tuesday at midnight where clocks move between Carnival and Easter", () => {
+    inZone("America/New_York", () => {
+      const br = LOCAL.find((h) => h.id === "br-carnival"), at = br.day(2026);
+      expect([at.getMonth(), at.getDate(), at.getHours()]).toEqual([1, 17, 0]);
+    });
+  });
+
+  it("gives a new holiday word each day, even on the day the clocks change", () => {
+    inZone("Atlantic/Canary", () => {
+      const h = byId("stpatrick");
+      const words = [28, 29, 30].map((d) => holidayWord(h, new Date(2026, 2, d, 12)).en);
+      expect(new Set(words).size).toBe(3);
+    });
+  });
+});
+
+describe("time zones browsers report for the country", () => {
+  it("knows the short ICU names and the newer zones", () => {
+    expect(countryOfZone("America/Indianapolis")).toBe("US");
+    expect(countryOfZone("America/Louisville")).toBe("US");
+    expect(countryOfZone("America/Coyhaique")).toBe("CL");
+  });
+});

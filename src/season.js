@@ -138,7 +138,7 @@ export function nextHoliday(date = new Date(), country = null) {
   const t = midnight(date), y = t.getFullYear();
   let best = null;
   for (const h of [...HOLIDAYS, ...holidaysOf(country)]) for (const yy of [y, y + 1]) {
-    const at = h.day(yy), starts = new Date(at - h.from * DAY);
+    const at = h.day(yy), starts = new Date(at.getFullYear(), at.getMonth(), at.getDate() - h.from); // calendar days, so a DST change never shifts it
     if (starts > t && (!best || starts < best.starts)) best = Object.assign({}, h, { at, starts, days: Math.round((at - t) / DAY) });
   }
   return best;
@@ -157,13 +157,16 @@ export function holidayGreeting(h) {
 // The holiday word of the day: one of the holiday's words, a different one each day.
 export function holidayWord(h, date = new Date()) {
   if (!h) return null;
-  const n = Math.floor(midnight(date) / DAY);
+  const t = midnight(date), n = Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / DAY); // a calendar-day count, the same in every time zone
   const [en, es] = h.words[((n % h.words.length) + h.words.length) % h.words.length];
   return { en, es };
 }
 
 // ---------- the look on the page ----------
-const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Read live, so turning on reduced motion while the app is open stops what falls at once.
+const MOTION = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+const reduced = () => !!(MOTION && MOTION.matches);
+if (MOTION && MOTION.addEventListener) MOTION.addEventListener("change", () => { if (cur) applyHoliday(cur); });
 let cur = null, falling = null, lights = null;
 
 export function currentHoliday() { return cur; }
@@ -181,7 +184,7 @@ export function applyHoliday(h) {
   cur.glow.forEach((g, i) => root.style.setProperty("--hg" + (i + 1), g));
   root.style.setProperty("--hol-hat", hatUrl(cur.hat, cur.flag));
   addLights(cur.lights, cur.bulbs);
-  if (!REDUCED) startFalling(cur.fall, cur.fallColors || (cur.fall === "confetti" ? cur.colors : null));
+  if (!reduced()) startFalling(cur.fall, cur.fallColors || (cur.fall === "confetti" ? cur.colors : null));
 }
 const ACCENT_VARS = ["--accent", "--accent-text", "--accent-soft", "--gold", "--hg1", "--hg2", "--hg3", "--hol-hat"];
 
@@ -210,7 +213,9 @@ function addLights(colors, shapes) {
   lights = document.createElement("div");
   lights.className = "hol-lights"; lights.setAttribute("aria-hidden", "true");
   colors.forEach((c, i) => lights.style.setProperty("--l" + (i + 1), c));
-  for (let i = 0; i < 64; i++) {
+  // Enough bulbs for the widest window this screen allows (about 31 px each); the rest is clipped.
+  const n = Math.max(64, Math.ceil(((typeof screen !== "undefined" && screen.width) || 0) / 31) + 2);
+  for (let i = 0; i < n; i++) {
     const b = document.createElement("i");
     b.style.setProperty("--d", ((i * 7) % 11) / 4 + "s");
     const shape = shapes && shapes[i % shapes.length];
@@ -265,7 +270,7 @@ function startFalling(kind, colors) {
   const c = cv.getContext("2d");
   if (!c) { cv.remove(); return; }
   const rnd = (a, b) => a + Math.random() * (b - a);
-  let w = 0, h = 0, bits = [], raf = 0, last = 0, made = 0;
+  let w = 0, h = 0, dpr = 1, bits = [], raf = 0, last = 0, made = 0;
   const make = (fresh) => {
     const b = { i: made++, r: rnd(S.size[0], S.size[1]), v: rnd(S.speed[0], S.speed[1]), ph: Math.random() * TAU, a: rnd(S.alpha[0], S.alpha[1]),
       rot: Math.random() * TAU, vr: (Math.random() - 0.5) * (S.spin || 0) * 2, dir: Math.random() < 0.5 ? -1 : 1 };
@@ -275,7 +280,7 @@ function startFalling(kind, colors) {
     return b;
   };
   const size = () => {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(2, devicePixelRatio || 1);
     w = innerWidth; h = innerHeight;
     cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -287,7 +292,8 @@ function startFalling(kind, colors) {
     raf = 0;
     if (document.hidden) return;
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0); last = ts;
-    c.setTransform(Math.min(2, devicePixelRatio || 1), 0, 0, Math.min(2, devicePixelRatio || 1), 0, 0);
+    if (Math.min(2, devicePixelRatio || 1) !== dpr) size(); // moved to a screen with another pixel density: no resize event fires
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
     for (let k = 0; k < bits.length; k++) {
       let b = bits[k];

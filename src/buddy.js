@@ -11,7 +11,9 @@ import { spriteSpace, NEUTRAL } from "./ravncito/puppet.js";
 import legLUrl from "./ravncito/legL.png";
 import legRUrl from "./ravncito/legR.png";
 
-const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MOTION = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+const reduced = () => !!(MOTION && MOTION.matches); // read live: the system setting can change while the app is open
+if (MOTION && MOTION.addEventListener) MOTION.addEventListener("change", () => kick());
 // Persistent states and the motion each one plays.
 const BASE = { idle: "idle", listen: "inspect", talk: "talk", think: "think", sleep: "sleep", cheer: "cheer" };
 // One-shot reactions.
@@ -119,11 +121,11 @@ function maybeSleep() {
 export function redrawBuddy() { kick(); if (!running()) draw(); }
 
 // ---------- drawing ----------
-function running() { return enabled && inView && !document.hidden && !REDUCED; }
+function running() { return enabled && inView && !document.hidden && !reduced(); }
 function kick() {
   if (!ctx) return;
   if (running()) { if (!raf) raf = requestAnimationFrame(frame); }
-  else draw(REDUCED ? now() + 5 : undefined);
+  else draw(reduced() ? now() + 5 : undefined);
 }
 function frame(ts) {
   raf = 0;

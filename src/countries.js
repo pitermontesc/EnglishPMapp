@@ -10,7 +10,7 @@ export const COUNTRIES = {
   AR: { name: "Argentina", prefix: ["America/Argentina/"], zones: ["America/Buenos_Aires", "America/Cordoba", "America/Mendoza", "America/Jujuy", "America/Catamarca"] },
   BO: { name: "Bolivia", zones: ["America/La_Paz"] },
   BR: { name: "Brazil", zones: ["America/Sao_Paulo", "America/Bahia", "America/Fortaleza", "America/Recife", "America/Belem", "America/Manaus", "America/Cuiaba", "America/Campo_Grande", "America/Porto_Velho", "America/Boa_Vista", "America/Rio_Branco", "America/Araguaina", "America/Maceio", "America/Santarem", "America/Noronha", "America/Eirunepe"] },
-  CL: { name: "Chile", zones: ["America/Santiago", "America/Punta_Arenas", "Pacific/Easter"] },
+  CL: { name: "Chile", zones: ["America/Santiago", "America/Punta_Arenas", "America/Coyhaique", "Pacific/Easter"] },
   CO: { name: "Colombia", zones: ["America/Bogota"] },
   CR: { name: "Costa Rica", zones: ["America/Costa_Rica"] },
   DO: { name: "Dominican Republic", zones: ["America/Santo_Domingo"] },
@@ -24,7 +24,7 @@ export const COUNTRIES = {
   PY: { name: "Paraguay", zones: ["America/Asuncion"] },
   PE: { name: "Peru", zones: ["America/Lima"] },
   ES: { name: "Spain", zones: ["Europe/Madrid", "Africa/Ceuta", "Atlantic/Canary"] },
-  US: { name: "United States", prefix: ["America/Indiana/", "America/Kentucky/", "America/North_Dakota/"], zones: ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Phoenix", "America/Anchorage", "America/Juneau", "America/Sitka", "America/Nome", "America/Adak", "America/Boise", "America/Detroit", "America/Menominee", "America/Metlakatla", "America/Yakutat", "Pacific/Honolulu", "America/Puerto_Rico"] },
+  US: { name: "United States", prefix: ["America/Indiana/", "America/Kentucky/", "America/North_Dakota/"], zones: ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Phoenix", "America/Anchorage", "America/Juneau", "America/Sitka", "America/Nome", "America/Adak", "America/Boise", "America/Detroit", "America/Menominee", "America/Metlakatla", "America/Yakutat", "Pacific/Honolulu", "America/Indianapolis", "America/Louisville", "America/Puerto_Rico", "America/St_Thomas", "Pacific/Guam", "Pacific/Saipan", "Pacific/Pago_Pago"] },
   UY: { name: "Uruguay", zones: ["America/Montevideo"] },
   VE: { name: "Venezuela", zones: ["America/Caracas"] },
 };
@@ -83,9 +83,9 @@ function nationalDay(code, { id = "independence", month, day, title, flag, shoes
   };
 }
 
-// Carnival: Shrove Tuesday, 47 days before Easter.
+// Carnival: Shrove Tuesday, 47 days before Easter (counted in calendar days, so DST never moves it).
 const CARNIVAL = (code, easter) => ({
-  id: code.toLowerCase() + "-carnival", country: code, name: "Carnival in " + COUNTRIES[code].name, day: (y) => new Date(easter(y).getTime() - 47 * 86400000), from: 7, to: 1,
+  id: code.toLowerCase() + "-carnival", country: code, name: "Carnival in " + COUNTRIES[code].name, day: (y) => { const e = easter(y); return new Date(e.getFullYear(), e.getMonth(), e.getDate() - 47); }, from: 7, to: 1,
   greet: "Happy Carnival!", soon: "Carnival is coming!", fall: "confetti", hat: "carnival", shoes: ["#ff4fa3", "#ffd23f"], bulbs: ["star", "sparkle"],
   colors: ["#ff4fa3", "#ffd23f", "#33d6c4", "#9b6bff", "#ffffff"], lights: ["#ff4fa3", "#ffd23f", "#33d6c4", "#9b6bff"],
   glow: ["rgba(255, 79, 163, .16)", "rgba(51, 214, 196, .13)", "rgba(155, 107, 255, .12)"],
