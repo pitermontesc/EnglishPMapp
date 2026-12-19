@@ -143,3 +143,18 @@ describe("native dictation", () => {
     expect(micLog()).toMatch(/native finish/);
   });
 });
+
+describe("stopping twice", () => {
+  it("leaves no timer from the first stop that could end the next take", async () => {
+    vi.useFakeTimers();
+    const { d, got } = await dictation();
+    await d.start();
+    await d.stop(); await vi.advanceTimersByTimeAsync(1000);
+    await d.stop(); // a second press while the first take is still closing
+    plugin.emit("listeningState", { state: "stopped" }); // the plugin ends the first take
+    const idle = got.states.length;
+    await d.start(); // the next take begins
+    await vi.advanceTimersByTimeAsync(2500); // past where the first stop's 3 s guard would have fired
+    expect(got.states.length).toBe(idle);
+  });
+});

@@ -17,7 +17,11 @@ async function gh(token, path, opts = {}) {
   if (res.ok) return res.json();
   if (res.status === 401) throw { code: "bad_token" };
   if (res.status === 403 || res.status === 429) {
-    throw { code: res.headers.get("x-ratelimit-remaining") === "0" || res.status === 429 ? "rate_limited" : "no_permission" };
+    // GitHub's secondary limit answers 403 with retry-after (or says "rate limit") while requests remain:
+    // that is a pause, not a token without the gist permission.
+    let body = ""; try { body = await res.text(); } catch (e) { /* no body */ }
+    const limited = res.status === 429 || res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after") != null || /rate limit/i.test(body);
+    throw { code: limited ? "rate_limited" : "no_permission" };
   }
   if (res.status === 404) throw { code: "not_found" };
   throw { code: "http_" + res.status };

@@ -17,7 +17,7 @@ import { speak, stop as stopSpeech, ttsAvailable, preload, speakProgress } from 
 import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy } from "./buddy.js";
 import { holidayOn, applyHoliday, currentHoliday, holidayColors, holidayGreeting, holidayWord, countdown, nextHoliday, byId, holidaysOf } from "./season.js";
 import { COUNTRIES, detectCountry } from "./countries.js";
-import { tappedWord } from "./core/audiokey.js";
+import { tappedWord, audioKey } from "./core/audiokey.js";
 import { ICONS } from "./ui-icons.js";
 import { createAI, warmUp, MODELS, DEFAULT_MODEL } from "./platform/ai.js";
 import { saveTextFile } from "./platform/files.js";
@@ -25,7 +25,7 @@ import { findGist, readGist, createGist, writeGist } from "./platform/gist.js";
 import { mergeSides } from "./core/sync.js";
 import STARTER from "./lessons/starter.json";
 import { norm, words, docId, align, alignPrefix, expectedPhrases as phrasesOf, accuracy as accuracyOf, percent, grade, dateKey, addDays, nextReview, streak as streakOf } from "./core/text.js";
-import { readXp, statsOf, badgesOf, weekOf, heatmapOf, levelOf, questsOf, starsOf, chestXp, GOALS, DEFAULT_GOAL, XP } from "./core/game.js";
+import { readXp, storyXp, statsOf, badgesOf, weekOf, heatmapOf, levelOf, questsOf, starsOf, chestXp, GOALS, DEFAULT_GOAL, XP } from "./core/game.js";
 import * as G from "./game-ui.js";
 import { pickRound, syllables, saidIt, points, multiplier, wordXp, HEARTS, FAST_MS } from "./core/sprint.js";
 import { pauseFactor as factorOf, takeProgress, silenceWait, createVoiceMeter, bestShown } from "./core/take.js";
@@ -34,7 +34,7 @@ const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 // Explanations and translations in Spanish, marked as such for screen readers and the browser.
 function es(tag, cls, text) { const e = el(tag, "es " + (cls || ""), text); e.lang = "es"; return e; }
-const TODAY = dateKey(new Date());
+let TODAY = dateKey(new Date()); // moves to the new day when the app stays open past midnight (see checkDay)
 const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the iOS build running on Apple Silicon)
 
 // ---------- state ----------
@@ -44,7 +44,7 @@ const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, spea
 let session = newSession();
 let allSessions = [], troub = {}, vocabDocs = {};
 let rec = null; // active recording, see startRec()
-function save(col, id, body) { store.set(col, id, body).catch((e) => status("Could not save: " + ((e && e.code) || "error") + ". Your results stay on screen.")); }
+function save(col, id, body, opts) { store.set(col, id, body, opts).catch((e) => status("Could not save: " + ((e && e.code) || "error") + ". Your results stay on screen.")); }
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Status note: one message at a time, with an optional action link and a close button.
@@ -91,6 +91,9 @@ function setButton(btn, name, label) { btn.innerHTML = icon(name) + (label ? "<s
 // While the voice speaks, Ravncito talks and the words of the sentence light up one by one.
 let saySeq = 0;
 function say(text, rate) {
+  // The voice must never play into an open microphone and count as the learner's speech. A reading the
+  // take belonged to ends too, so the next Read starts a take instead of only closing the old reading.
+  if (rec) { const sentence = isSentenceTake(rec); stopRec("cancel"); if (sentence) endFlow(); }
   const n = ++saySeq, p = speak(text, rate || 1);
   setBuddy("talk", { text: String(text), cps: 14 * (rate || 1) });
   followVoice(text, n);
@@ -160,6 +163,8 @@ function startRec(o) {
 }
 function stopRec(how, why) {
   if (!rec) return;
+  const again = rec.stopping; // already closing: only a cancel changes anything, and the recognizer is stopped once
+  if (again && how !== "cancel") return;
   rec.how = how; rec.stopping = true;
   diag("app stop take", how, why || "", "heard so far:", heardSoFar());
   // While Apple sends its final text (up to a few seconds) the button says so instead of "Stop".
@@ -169,7 +174,7 @@ function stopRec(how, why) {
     else { rec.btn.textContent = "Checking…"; rec.btn.classList.add("closing"); }
   }
   Object.values(rec.timers).forEach(clearTimeout);
-  dict.stop().catch(() => {});
+  if (!again) dict.stop().catch(() => {});
 }
 // How long the microphone waits in silence before closing the take (Settings → Reading).
 function pauseFactor() { return factorOf(getSetting("pause", "long")); }
@@ -235,6 +240,7 @@ function finishRec(reason) {
     return;
   }
   const r = rec; rec = null;
+  setTimeout(refreshIfIdle, 0); // after done() below, which may start the next take of a reading
   diag("app take closed", { reason: reason || "", how: r.how, stopping: r.stopping, restarts: r.restarts });
   Object.values(r.timers).forEach(clearTimeout);
   r.btn.style.removeProperty("--lvl"); r.btn.classList.remove("metered");
@@ -419,12 +425,15 @@ function setIdleHint(li) {
 }
 function setPlayButton(on) { setButton($("play-story"), on ? "pause" : "play", on ? "Stop" : "Play story"); }
 function flowAlive(id) { return flow && flow.id === id; }
+// A take on a story sentence ("s0", "s1"…), not Speak freely ("speak") or Sound Sprint ("sprint").
+const isSentenceTake = (r) => !!(r && r.key && /^s\d+$/.test(r.key));
 function endFlow() {
-  if (rec && rec.key && rec.key.charAt(0) === "s") stopRec("cancel");
+  if (isSentenceTake(rec)) stopRec("cancel");
   if (flow) stopAudio();
   flow = null;
   setFocusing(false); setPlayButton(false);
   if (!rec) setReadButton("idle");
+  setTimeout(refreshIfIdle, 0);
 }
 
 async function readFrom(idx, id) {
@@ -457,7 +466,7 @@ function afterSentence(idx, id, how) {
   setTimeout(() => { if (flowAlive(id)) readFrom(idx + 1, id); }, 650);
 }
 function readToggle() {
-  if (rec && rec.key.charAt(0) === "s") { stopRec("manual"); return; }
+  if (isSentenceTake(rec)) { stopRec("manual"); return; }
   if (rec) stopRec("cancel");
   if (flow) { endFlow(); return; }
   readFrom(active);
@@ -526,12 +535,18 @@ function gradeSentence(idx, heardText, okIdx) {
   const g = paintSentence(li, text, heardText, okIdx);
   const prev = session.reads[idx], pct = percent(g.hit, g.total);
   const xp = Math.max(prev ? (prev.xp || readXp(prev.hit, prev.total)) : 0, readXp(g.hit, g.total));
+  // Re-reading a sentence that already scored 90% today neither grows the combo nor pays its bonus again,
+  // so one easy sentence read over and over cannot farm XP.
+  const firstGood = !prev || percent(prev.hit, prev.total) < 90;
   session.reads[idx] = { heard: heardText, hit: g.hit, total: g.total, ok: okIdx || [], xp };
   // Three or more sentences in a row at 90% or better: a combo, worth a little extra XP.
-  combo = pct >= 90 ? combo + 1 : 0;
-  session.combo = Math.max(session.combo || 0, combo);
   let comboNote = "";
-  if (combo >= 3) { session.bonus = (session.bonus || 0) + Math.min(combo, 5); comboNote = "Combo ×" + combo; }
+  if (pct < 90) combo = 0;
+  else if (firstGood) {
+    combo++;
+    if (combo >= 3) { session.bonus = (session.bonus || 0) + Math.min(combo, 5); comboNote = "Combo ×" + combo; }
+  }
+  session.combo = Math.max(session.combo || 0, combo);
   showCombo();
   const touched = [];
   g.missed.forEach((m) => {
@@ -596,6 +611,7 @@ function wireReader() {
   };
   document.addEventListener("keydown", (e) => {
     if (!$("view-today").classList.contains("on") || !lesson) return;
+    if (!$("results").hidden) return; // the results dialog is open: Space must not start a take behind it
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest("input, textarea, select, button, a, [contenteditable]")) return;
     if (e.code === "Space") { e.preventDefault(); readToggle(); }
@@ -716,7 +732,7 @@ function greet() {
   if (!n || read >= n || !$("view-today").classList.contains("on")) return;
   const hol = currentHoliday(), hi = hol ? holidayGreeting(hol) + " " : "";
   const sk = streak();
-  if (!read && sk > 0 && !allSessions.some((s) => s.date === TODAY && s.accuracy != null)) {
+  if (!read && sk > 0 && !gameStats().today && !allSessions.some((s) => s.date === TODAY && s.accuracy != null)) {
     reactBuddy("wave", hi + "Welcome back! Read one sentence to keep your " + sk + "-day streak.", 5600); return;
   }
   reactBuddy("wave", hi + (read ? "Welcome back! Let's keep reading." : (hi ? "I'm Ravncito. " : "Hi, I'm Ravncito! ") + "Press Read and read the first sentence aloud."), 5200);
@@ -776,7 +792,7 @@ function goToCard(id) {
 }
 function saveSession() {
   if (!lesson) return;
-  const body = { date: TODAY, lesson: lesson.date, title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
+  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
   let found = false; allSessions = allSessions.map((s) => { if (s.date === TODAY) { found = true; return body; } return s; }); if (!found) allSessions.push(body);
   save("sessions", TODAY, body);
 }
@@ -827,14 +843,18 @@ function renderFix() {
   $("fix-empty").hidden = ws.length > 0;
   ws.forEach((w) => list.appendChild(wordRow(troub[w])));
   const need = ws.filter((w) => !troub[w].coach);
-  $("coach-btn").disabled = !sample || need.length === 0;
-  $("coach-btn").textContent = need.length ? "Coach me on these words" : (ws.length ? "Coaching ready" : "Coach me on these words");
+  if (!coaching) { // while its request runs, the button stays off with its progress label
+    $("coach-btn").disabled = !sample || need.length === 0;
+    $("coach-btn").textContent = need.length ? "Coach me on these words" : (ws.length ? "Coaching ready" : "Coach me on these words");
+  }
   $("coach-need").hidden = !!sample || ws.length === 0;
   renderPlan();
 }
+let coaching = false, feedbacking = false; // a Claude request for coaching / speaking feedback is running
 function coach() {
   const need = session.missed.filter((w) => troub[w] && !troub[w].coach).slice(0, 15);
-  if (!sample || !need.length) return;
+  if (!sample || !need.length || coaching) return;
+  coaching = true;
   const btn = $("coach-btn"); btn.disabled = true; btn.textContent = "Thinking…";
   const info = need.map((w) => w + (troub[w].heardAs ? " (speech recognition heard: " + troub[w].heardAs + ")" : "")).join("; ");
   const prompt = "You are a native English pronunciation coach for a Spanish-speaking adult (Latin American Spanish) working toward C1/C2 speaking. " +
@@ -849,8 +869,10 @@ function coach() {
     'Example: {"focus":{"ipa":"/ˈfoʊkəs/","say":"FOU-kes","tip":"...","pair":"folk / fork","examples":["...","...","..."]}}';
   sample.askJSON(prompt, { effort: "low", onText: () => { if (btn.textContent === "Thinking…") btn.textContent = "Writing tips…"; } }).then((out) => {
     need.forEach((w) => { const c = out && out[w]; if (c && typeof c === "object") { troub[w].coach = { ipa: String(c.ipa || ""), say: String(c.say || ""), tip: String(c.tip || ""), pair: String(c.pair || ""), examples: Array.isArray(c.examples) ? c.examples.slice(0, 3).map(String) : [], examplesEs: Array.isArray(c.examplesEs) ? c.examplesEs.slice(0, 3).map(String) : [] }; saveWord(w); } });
+    coaching = false;
     renderFix(); renderHard(); renderProgress();
   }).catch((e) => {
+    coaching = false;
     btn.textContent = "Coach me on these words"; btn.disabled = false;
     status(aiError(e, "The coaching"));
   });
@@ -897,7 +919,7 @@ function seedVocab() {
   (lesson.vocab || []).forEach((v) => {
     const id = docId(v.word); if (vocabDocs[id]) return;
     const body = { word: String(v.word), ipa: String(v.ipa || ""), say: String(v.say || ""), meaning: String(v.meaning || ""), es: String(v.es || ""), example: String(v.example || ""), noteEs: String(v.noteEs || ""), exampleEs: String(v.exampleEs || ""), icon: iconOf(v), level: String(v.level || ""), pos: String(v.pos || ""), added: TODAY, due: addDays(TODAY, 1), step: 0 };
-    vocabDocs[id] = body; save("vocab", id, body);
+    vocabDocs[id] = body; save("vocab", id, body, { stamp: 1 }); // a blank card: any synced copy with progress wins
   });
 }
 function gradeVocab(v, knew) {
@@ -946,7 +968,8 @@ function wireSpeak() {
   $("speak-fb").classList.add("pill");
   btn.onclick = () => toggleRec({ key: "speak", btn, live: $("speak-live"), done: (t) => { session.speak = ((session.speak || "") + " " + t).trim(); $("speak-text").textContent = session.speak; updateAIButtons(); saveSession(); renderPlan(); renderGame({ anchor: btn, tune: "perfect" }); } });
   $("speak-fb").onclick = () => {
-    if (!sample || !session.speak) return;
+    if (!sample || !session.speak || feedbacking) return;
+    feedbacking = true;
     const out = $("speak-feedback"), b = $("speak-fb"); out.hidden = false; out.textContent = "Thinking…"; b.disabled = true;
     const prompt = "You are a native English teacher giving feedback to a Spanish-speaking adult aiming at C1/C2 speaking. " +
       "The question was: \"" + $("speak-prompt").textContent + "\"\nThis is a speech-recognition transcript of the learner's spoken answer (ignore missing punctuation):\n\"" + session.speak + "\"\n\n" +
@@ -957,12 +980,12 @@ function wireSpeak() {
       "4) One sentence for them to repeat aloud now.\n" +
       "5) One line in Spanish starting with \"Consejo:\" with the single most useful tip for next time, with a short English example.";
     sample.ask(prompt, { effort: "low", onText: (u) => { out.textContent = u.text; } })
-      .then(() => { b.disabled = false; })
-      .catch((e) => { out.textContent = aiError(e, "The feedback"); b.disabled = false; });
+      .then(() => { feedbacking = false; b.disabled = false; })
+      .catch((e) => { feedbacking = false; out.textContent = aiError(e, "The feedback"); b.disabled = false; });
   };
 }
 function updateAIButtons() {
-  $("speak-fb").disabled = !sample || !session.speak;
+  $("speak-fb").disabled = !sample || !session.speak || feedbacking;
   $("speak-need").hidden = !!sample;
   renderFix();
   const needToday = !lessonIsToday;
@@ -973,6 +996,14 @@ function updateAIButtons() {
 // Worked out from the saved sessions each time (see core/game.js), so they sync with them.
 const GOAL_HINT = { 30: "a few sentences", 50: "about 4 sentences", 100: "about 8 sentences", 150: "most of a story" };
 function goal() { const g = +getSetting("dailyGoal", DEFAULT_GOAL); return GOALS.some((x) => x.xp === g) ? g : DEFAULT_GOAL; }
+// Tells two stories apart even when they share a date (two devices can each write today's story).
+function storySig(L) { return L && Array.isArray(L.sentences) ? audioKey(L.sentences.join(" ")) : ""; }
+// A fresh session for a new story that keeps what the day already earned: the XP of the story read before
+// (as bonus), quests claimed, the chest, Sound Sprint, reviews and fixed words.
+function dayCarried(prev, prevLesson) {
+  return Object.assign(newSession(), { fixed: prev.fixed || [], reviews: prev.reviews || [], claimed: prev.claimed || [], chest: !!prev.chest,
+    combo: prev.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.sprint), bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) });
+}
 function lessonOf(id) { return (lesson && lesson.date === id) ? lesson : store.get("lessons", id) || undefined; }
 function gameStats() { return statsOf(allSessions, lessonOf, troub, vocabDocs, TODAY, goal()); }
 let lastGame = null, lastQuests = null;
@@ -1184,7 +1215,18 @@ function wireResults() {
   $("res-x").onclick = closeResults;
   $("res-again").onclick = () => { closeResults(); endFlow(); select(0); goToReader(); };
   $("results").onclick = (e) => { if (e.target === $("results")) closeResults(); };
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("results").hidden) { e.preventDefault(); closeResults(); } }, true);
+  document.addEventListener("keydown", (e) => {
+    if ($("results").hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); closeResults(); return; }
+    // A modal dialog keeps the keyboard inside: Tab wraps around its buttons.
+    if (e.key === "Tab") {
+      const f = [...$("results").querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")].filter((x) => !x.hidden && x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1], inside = $("results").contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+    }
+  }, true);
   $("chest-open").onclick = openChest;
 }
 
@@ -1261,8 +1303,8 @@ function nextWord() {
   $("sp-heard").textContent = "Listen, then press Say it.";
   $("sp-heard").className = "sp-heard";
   spTop();
-  const i = sp.i;
-  setTimeout(() => { if (sp && sp.i === i && !rec) say(e.word, 0.9).then(() => { if (sp && sp.i === i) sp.readyAt = Date.now(); }); }, 250);
+  const i = sp.i, g = sp;
+  setTimeout(() => { if (sp === g && sp.i === i && !rec) say(e.word, 0.9).then(() => { if (sp === g && sp.i === i) sp.readyAt = Date.now(); }); }, 250);
 }
 function spTop() {
   Array.from($("sp-hearts").children).forEach((h, k) => h.classList.toggle("on", k < sp.hearts));
@@ -1303,7 +1345,7 @@ function sprintTake(text, how, okIdx) {
     session.sprint.xp = (session.sprint.xp || 0) + gx; saveSession();
     renderGame({ anchor: $("sp-word"), tune: "none" });
     sp.busy = true; spTop();
-    setTimeout(nextWord, 1050);
+    const g = sp; setTimeout(() => { if (sp === g) nextWord(); }, 1050); // only for this round: Exit and Play again starts another
     return;
   }
   sp.streak = 0;
@@ -1313,8 +1355,8 @@ function sprintTake(text, how, okIdx) {
     card.classList.add("wrong");
     heard.textContent = "Heard “" + text + "”. Listen to the sounds and try again.";
     G.chime("tap");
-    const i = sp.i;
-    setTimeout(() => { if (sp && sp.i === i && !rec) say(e.word, 0.75).then(() => { if (sp && sp.i === i) sp.readyAt = Date.now(); }); }, 450);
+    const i = sp.i, g = sp;
+    setTimeout(() => { if (sp === g && sp.i === i && !rec) say(e.word, 0.75).then(() => { if (sp === g && sp.i === i) sp.readyAt = Date.now(); }); }, 450);
     spTop();
     return;
   }
@@ -1322,9 +1364,10 @@ function sprintTake(text, how, okIdx) {
   card.classList.add("miss");
   heard.textContent = "Heard “" + text + "”. It sounds like " + (e.say || e.ipa) + ". It comes back in your review.";
   G.chime("miss");
-  if (troub[norm(e.word)] == null && words(e.word).length === 1) { const w = norm(e.word); troub[w] = { word: w, misses: 1, hits: 0, last: TODAY, heardAs: text }; saveWord(w); renderHard(); }
+  if (troub[norm(e.word)] == null && words(e.word).length === 1) { const w = norm(e.word); troub[w] = { word: w, misses: 1, hits: 0, last: TODAY, heardAs: text }; save("words", docId(w), troub[w], { stamp: 1 }); renderHard(); }
   sp.busy = true; spTop();
-  setTimeout(sp.hearts <= 0 ? endSprint : nextWord, 1800);
+  const g = sp, then = sp.hearts <= 0 ? endSprint : nextWord;
+  setTimeout(() => { if (sp === g) then(); }, 1800);
 }
 function sprintSkip() {
   if (!sp || sp.busy || $("sp-game").hidden) return;
@@ -1458,7 +1501,13 @@ function renderHard() {
   const list = hardList().slice(0, 12), box = $("hard-list"); box.textContent = ""; $("hard-empty").hidden = list.length > 0;
   list.forEach((t) => box.appendChild(wordRow(t)));
 }
-function streak() { return streakOf(allSessions.filter((s) => s.accuracy != null).map((s) => s.date), TODAY); }
+// The streak counts days with any XP (the rule the flame, the goal bar and "Today counts" use), and days
+// with a sentence read, so history saved by older versions keeps its streak.
+function streak() {
+  const xp = gameStats().xpByDay, days = new Set(Object.keys(xp).filter((d) => xp[d] > 0));
+  allSessions.forEach((s) => { if (s.accuracy != null) days.add(s.date); });
+  return streakOf([...days], TODAY);
+}
 function renderProgress() {
   const done = allSessions.filter((s) => s.accuracy != null).sort((a, b) => (a.date < b.date ? 1 : -1));
   const st = streak();
@@ -1500,14 +1549,15 @@ function finishScenes(L, pics) {
     delete L.scenesPending;
     save("lessons", L.date, L);
     sceneWait(L, false);
-    if (lesson === L) insertScenes();
+    // The story on screen may be a fresh copy of L (a sync or an import reloads it): give it the pictures.
+    if (lesson && lesson.date === L.date) { if (lesson !== L) { lesson.scenes = L.scenes; delete lesson.scenesPending; } insertScenes(); }
     renderShelf();
   }).catch(() => {
     sceneWait(L, false); // the story works without pictures; they are asked for again next time the app opens
   }).finally(() => { if (drawingFor === L.date) drawingFor = ""; });
 }
 function sceneWait(L, on) {
-  if (lesson !== L) return;
+  if (!lesson || lesson.date !== L.date) return;
   const cover = $("story-cover");
   if (on) {
     cover.textContent = ""; cover.hidden = false;
@@ -1562,10 +1612,12 @@ function makeLesson() {
   };
   sample.askJSON(prompt, { effort: "medium", onText }).then((L) => {
     if (!L || !Array.isArray(L.sentences) || !L.sentences.length) throw { code: "invalid_json" };
+    const before = lesson, prev = session;
     L.date = TODAY; L.source = "app"; lesson = L; lessonIsToday = true; status("");
     delete L.scenes; L.scenesPending = true;
     save("lessons", TODAY, L);
-    session = newSession();
+    session = dayCarried(prev, before);
+    saveSession(); combo = 0; showCombo(); // a run of good sentences does not carry over to another story
     renderLesson(); seedVocab(); renderDue(); renderProgress();
     startPics(L.title, L.sentences);
     finishScenes(L, pics);
@@ -1627,9 +1679,12 @@ function wireSettings() {
     catch (e) { box.focus(); box.select(); msg.textContent = "Selected below: press ⌘C to copy it."; }
   };
   $("set-save").onclick = async () => {
-    await setSettings({ apiKey: $("set-key").value.trim(), model: $("set-model").value, autoLesson: $("set-auto").checked });
+    try { await setSettings({ apiKey: $("set-key").value.trim(), model: $("set-model").value, autoLesson: $("set-auto").checked }); }
+    catch (e) { $("set-msg").textContent = "Could not save: this device's storage is full. Free some space and try again."; return; }
     refreshAI(); renderSettings(); updateAIButtons();
     $("set-msg").textContent = sample ? "Saved." : "Saved. Without an API key you can still use the starter story and the stories you already have.";
+    if (sample && statusKey === "nokey") status(""); // the "add your key" note is done
+    if (sample && !lessonIsToday && getSetting("autoLesson", true)) makeLesson();
   };
   $("set-test").onclick = async () => {
     const ai = createAI($("set-key").value.trim(), $("set-model").value);
@@ -1687,9 +1742,15 @@ function syncNow() {
   });
   return p;
 }
-// Syncs, then shows what came in, unless a reading is under way (it shows on the next render).
+// Syncs, then shows what came in. During a take or a reading the reload waits until it ends, so the
+// copies in memory never stay older than the store (a later save would put the old copy back).
+let refreshPending = false;
 function syncAndRefresh() {
-  return syncNow().then((r) => { if (booted && r && r.pulled && !rec && !flow) loadFromStore(); return r; });
+  return syncNow().then((r) => { if (booted && r && r.pulled) { refreshPending = true; refreshIfIdle(); } return r; });
+}
+function refreshIfIdle() {
+  if (!refreshPending || rec || flow) return;
+  refreshPending = false; loadFromStore();
 }
 function syncSoon() {
   if (!syncToken() || !booted) return;
@@ -1748,6 +1809,20 @@ function wireSync() {
   });
 }
 
+// ---------- a new day ----------
+// The Mac app and a browser tab can stay open overnight. When the date changes, today's practice must
+// count for the new day: a new session, that day's story, its holiday look and its reviews. During a take,
+// a reading or a Sound Sprint round it waits until they end.
+function showDate() { $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); }
+function checkDay() {
+  if (!booted || dateKey(new Date()) === TODAY) return;
+  if (rec || flow || sp) { setTimeout(checkDay, 15000); return; }
+  TODAY = dateKey(new Date());
+  showDate(); dressUp(); redrawBuddy();
+  combo = 0; showCombo();
+  applyBundled(); loadFromStore();
+}
+
 // ---------- routing ----------
 const TABS = ["today", "play", "review", "progress", "settings"];
 function route() {
@@ -1799,12 +1874,17 @@ function loadFromStore() {
   else if (latest) { lesson = latest; lessonIsToday = false; }
   else { lesson = JSON.parse(JSON.stringify(STARTER)); lessonIsToday = false; }
   const mine = allSessions.find((s) => s.date === TODAY);
-  session = (mine && mine.lesson === lesson.date)
-    ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint) }
-    : newSession();
+  session = !mine ? newSession()
+    : (mine.lesson === lesson.date && (!mine.sig || mine.sig === storySig(lesson)))
+      ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint) }
+      : dayCarried(mine, lessonOf(mine.lesson)); // today's reads were on another story: keep what the day earned
   renderLesson(); seedVocab(); renderDue(); renderHard(); renderProgress();
   renderGame({ silent: true });
-  if (lessonIsToday && lesson.scenesPending && sample && Array.isArray(lesson.sentences)) finishScenes(lesson, askScenes(lesson.title, lesson.sentences));
+  if (lessonIsToday && lesson.scenesPending && sample && Array.isArray(lesson.sentences)) {
+    // Ask for the pictures once: a reload while they are being drawn only shows the placeholder again.
+    if (drawingFor === lesson.date) sceneWait(lesson, true);
+    else finishScenes(lesson, askScenes(lesson.title, lesson.sentences));
+  }
   if (!lessonIsToday) {
     if (sample && getSetting("autoLesson", true)) makeLesson();
     else if (sample) status("Today's story is not ready yet. This is the latest one. You can create today's story now.", { key: "notready-" + TODAY });
@@ -1875,7 +1955,7 @@ function renderHoliday() {
 
 async function init() {
   window.addEventListener("hashchange", route);
-  $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  showDate();
   $("coach-btn").onclick = coach;
   $("make-lesson").onclick = makeLesson;
   $("done-fix").onclick = () => goToCard("fix-card");
@@ -1895,7 +1975,7 @@ async function init() {
     const first = syncNow();
     first.then(() => {}, (e) => { if (e && (e.code === "bad_token" || e.code === "no_permission")) status("Sync is paused: " + syncMessage(e.code), { key: "syncbad", action: { label: "Open Settings", href: "#settings" } }); });
     await Promise.race([first.catch(() => {}), delay(6000)]);
-    first.then((r) => { if (booted && r && r.pulled && !rec && !flow) loadFromStore(); }, () => {});
+    first.then((r) => { if (booted && r && r.pulled) { refreshPending = true; refreshIfIdle(); } }, () => {});
   }
   applyBundled();
   loadFromStore();
@@ -1903,6 +1983,8 @@ async function init() {
   showFirstSentence();
   setTimeout(greet, 700);
   booted = true;
+  setInterval(checkDay, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkDay(); });
   if (!dict && $("status").hidden) status(micHelp() + " Listening and exercises work here.", { key: "nomic" });
 
   if (PLATFORM === "web" && "serviceWorker" in navigator && import.meta.env.PROD) {

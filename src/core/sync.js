@@ -20,7 +20,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // Two versions of one day's session.
 export function mergeSession(a, ta, b, tb) {
   const [newer, older] = (ta || 0) >= (tb || 0) ? [a, b] : [b, a];
-  if (newer.lesson !== older.lesson) return newer; // different stories that day: the later one stands
+  // Different stories that day (two devices can each write a story for the same date: same id, other
+  // sentences, told apart by sig): the later one stands, so reads are never laid over the wrong sentences.
+  if (newer.lesson !== older.lesson || (newer.sig && older.sig && newer.sig !== older.sig)) return newer;
   const reads = Object.assign({}, older.reads || {}, newer.reads || {});
   const drills = Object.assign({}, older.drills || {}, newer.drills || {});
   const missed = Array.from(new Set([...(older.missed || []), ...(newer.missed || [])]));
@@ -51,7 +53,8 @@ export function mergeSides(local, remote) {
     const ids = new Set([...Object.keys(ld), ...Object.keys(rd)]);
     for (const id of ids) {
       const a = ld[id], b = rd[id];
-      if (a && !syncable(c, a)) continue;
+      // A story bundled with this build is not sent, but another device's own story for that date is kept.
+      if (a && !syncable(c, a)) { if (b && syncable(c, b)) { out.data[c][id] = b; out.stamps[c][id] = rs[id] || 0; } continue; }
       const ta = ls[id] || 0, tb = rs[id] || 0;
       let doc, t;
       if (!b) { doc = a; t = ta; }

@@ -44,9 +44,11 @@ const onChange = [];
 export const store = {
   all(col) { return Object.values(cache[col] || {}).map(clone); },
   get(col, id) { const v = (cache[col] || {})[id]; return v ? clone(v) : null; },
-  set(col, id, obj) {
+  // opts.stamp: when the record counts as written. A record made up on this device (a new card, a first miss)
+  // passes an old stamp, so a copy with real progress from another device always wins the sync.
+  set(col, id, obj, opts = {}) {
     cache[col][id] = clone(obj);
-    stamps[col][id] = Date.now();
+    stamps[col][id] = opts.stamp || Date.now();
     const snapshot = JSON.stringify(cache[col]);
     saveStamps().catch(() => {});
     const done = queue(() => rawSet(PREFIX + col, snapshot));
@@ -96,5 +98,7 @@ export function getSetting(key, fallback) { return key in settings ? settings[ke
 export function setSettings(patch) {
   settings = Object.assign({}, settings, patch);
   const snapshot = JSON.stringify(settings);
-  return queue(() => rawSet(PREFIX + "settings", snapshot));
+  const p = queue(() => rawSet(PREFIX + "settings", snapshot));
+  p.catch(() => {}); // most callers don't wait: a full storage must not surface as an unhandled error (Save shows it)
+  return p;
 }

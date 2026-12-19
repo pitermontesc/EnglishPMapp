@@ -30,7 +30,8 @@ function sentenceXp(r) {
 
 // XP earned in one day's session. lesson (optional) is the story it was read from: it tells
 // which exercise answers were right and how many sentences the story has.
-export function sessionXp(s, lesson) {
+// The XP that belongs to one story: its sentences, finishing it, its exercises and Speak freely.
+export function storyXp(s, lesson) {
   if (!s) return 0;
   const reads = s.reads || {};
   let xp = 0;
@@ -44,6 +45,11 @@ export function sessionXp(s, lesson) {
     if (ds[k] && ds[k].answer === drills[k]) xp += XP.drillRight;
   }
   if (s.speak && String(s.speak).trim()) xp += XP.speak;
+  return xp;
+}
+export function sessionXp(s, lesson) {
+  if (!s) return 0;
+  let xp = storyXp(s, lesson);
   xp += (s.fixed || []).length * XP.fixed;
   xp += (s.reviews || []).length * XP.review;
   xp += Number(s.bonus) || 0;
@@ -183,7 +189,8 @@ export function statsOf(sessions, lessonOf, words, vocab, today, goal) {
     fixed += (s.fixed || []).length; reviews += (s.reviews || []).length;
     if (s.sprint) { sprintBest = Math.max(sprintBest, Number(s.sprint.best) || 0); sprintPlays += Number(s.sprint.plays) || 0; }
   }
-  const practiced = Object.keys(xpByDay).filter((d) => xpByDay[d] > 0);
+  // A practiced day: any XP, or a sentence read (history saved by older versions has reads without XP).
+  const practiced = [...new Set([...Object.keys(xpByDay).filter((d) => xpByDay[d] > 0), ...sessions.filter((s) => s.accuracy != null).map((s) => s.date)])];
   const goalDays = practiced.filter((d) => xpByDay[d] >= goal).length;
   return {
     xpByDay, total, today: xpByDay[today] || 0, goal, level: levelOf(total),

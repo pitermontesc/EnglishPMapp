@@ -80,6 +80,7 @@ async function nativeDictation() {
       diag("native start: permission", perm);
       if (perm.speechRecognition !== "granted") perm = await SpeechRecognition.requestPermissions();
       if (perm.speechRecognition !== "granted") throw { code: "not_granted" };
+      clearTimeout(guard); // a guard left by the previous take must not end this one
       text = ""; reason = ""; active = true;
       diag("native start: calling plugin start", { expected: (opts.phrases || []).length });
       try {
@@ -97,6 +98,7 @@ async function nativeDictation() {
       try { await SpeechRecognition.stop(); } catch (e) { /* already stopped */ }
       // After stop() Apple re-checks the audio and sends its final result, often with the
       // last word, up to 2 s later (the plugin's own grace period). Wait past that.
+      clearTimeout(guard); // a second stop must not leave the first timer behind
       guard = setTimeout(finish, 3000);
     },
   });

@@ -1,0 +1,103 @@
+// End-to-end checks for flaws found in a review of the app: each one would come back unnoticed without
+// a check here. Same stand-ins as the other drills: a fake microphone, voice and Claude; nothing leaves
+// the machine and the real microphone is never opened.
+// Run: npm run test:e2e
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { startServer, openBrowser, createReport } from "./harness.mjs";
+
+const LESSON = {
+  title: "The Careful Rollout", level: "C1 + C2 words", topic: "work",
+  sentences: [
+    "We shipped the update slowly to a small group first.",
+    "Nobody complained, so we widened the rollout on Tuesday.",
+    "By Friday every customer had the new version.",
+  ],
+  vocab: [{ word: "rollout", inStory: "rollout", ipa: "/ˈroʊlaʊt/", say: "ROUL-aut", pos: "noun", level: "C1", meaning: "a gradual release", es: "despliegue", example: "The rollout took a week." }],
+  focus: { title: "Linking", tip: "Une las palabras.", items: [{ text: "widened the", note: "/ˈwaɪdənd ðə/" }] },
+  drills: [{ prompt: "The ____ took a week.", options: ["rollout", "silence", "alert", "fix"], answer: "rollout", why: "A gradual release." }],
+  speak: "Tell me about a careful release.",
+};
+
+const { check, section, finish } = createReport();
+const server = await startServer(4321);
+const base = server.base;
+const { page, pageErrors, h, close } = await openBrowser({ lesson: LESSON });
+const { text, waitText, say, clickText, readIdle, pause } = h;
+const stored = (col) => page.evaluate((c) => JSON.parse(localStorage.getItem("de:" + c) || "{}"), col);
+const today = () => page.evaluate(() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); });
+
+try {
+  // A key, no hands-free (one sentence per take), and today's story written by the fake Claude.
+  await page.goto(base + "#today", { waitUntil: "networkidle0" });
+  await page.evaluate(() => localStorage.setItem("de:settings", JSON.stringify({ apiKey: "sk-ant-test-0000", handsFree: false, season: "christmas" })));
+  await page.reload({ waitUntil: "networkidle0" });
+  await waitText("#lesson-title", /The Careful Rollout/, 20000);
+
+  section("1. Re-reading one easy sentence does not farm combo XP");
+  await say(LESSON.sentences[0]); await page.click("#r-read"); await readIdle();
+  for (let k = 0; k < 4; k++) {
+    await say(LESSON.sentences[0]);
+    await clickText(".sent:nth-child(1) button", "Read again");
+    await readIdle();
+  }
+  const d0 = await today(), s1 = (await stored("sessions"))[d0];
+  check("five reads of the same sentence give no combo bonus", s1 && (s1.bonus || 0) === 0, s1 && "bonus " + s1.bonus);
+  check("the combo counter did not climb", !(s1.combo > 1), s1 && "combo " + s1.combo);
+
+  section("2. The voice never plays into an open microphone");
+  await page.evaluate(() => { window.__say = []; window.__spoken.length = 0; });
+  await page.evaluate(() => document.querySelectorAll(".sent")[1].click());
+  await page.click("#r-read"); // listening, nothing said yet
+  await page.waitForFunction(() => document.getElementById("r-read").textContent.trim() !== "Read");
+  // The holiday word in the banner (Christmas this month): one of the buttons that speak without a Listen guard.
+  await page.evaluate(() => document.getElementById("hol-word").click());
+  await pause(800);
+  check("pressing Listen closes the microphone at once", (await text("#r-read")) === "Read", await text("#r-read"));
+  await readIdle(30000);
+  const after = (await stored("sessions"))[d0];
+  check("and the take is not graded", !after.reads[1]);
+  check("and the voice plays", (await page.evaluate(() => window.__spoken.length)) > 0);
+
+  section("3. With the results open, Space does not start a take behind them");
+  await page.evaluate(() => document.querySelectorAll(".sent")[1].click());
+  await say(LESSON.sentences[1]); await page.click("#r-read"); await readIdle();
+  await page.evaluate(() => document.querySelectorAll(".sent")[2].click());
+  await say(LESSON.sentences[2]); await page.click("#r-read"); await readIdle();
+  await page.waitForFunction(() => !document.getElementById("results").hidden, { timeout: 6000 });
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await say(LESSON.sentences[2]);
+  await page.keyboard.press("Space"); await pause(300);
+  check("no take starts", (await text("#r-read")) === "Read" && (await page.evaluate(() => window.__say.length)) === 1);
+  for (let k = 0; k < 6; k++) await page.keyboard.press("Tab");
+  check("Tab stays inside the dialog", await page.evaluate(() => document.getElementById("results").contains(document.activeElement)));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { window.__say = []; });
+
+  section("4. Left open past midnight, the app moves to the new day");
+  const before = await text("#today-date");
+  await page.evaluate(() => {
+    const Real = Date, off = 86400000;
+    class Later extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } }
+    window.Date = Later;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForFunction((b) => document.getElementById("today-date").textContent !== b, { timeout: 5000 }, before);
+  check("the date in the header changes", true);
+  await waitText("#lesson-kicker", /^Today's story/, 20000); // the new day's story, written by the fake Claude
+  await page.evaluate(() => document.querySelectorAll(".sent")[0].click());
+  await say(LESSON.sentences[0]); await page.click("#r-read"); await readIdle();
+  const d1 = await today(), all = await stored("sessions");
+  check("today's reading is saved under the new day", d1 !== d0 && !!all[d1] && Object.keys(all[d1].reads || {}).length === 1, Object.keys(all).join(","));
+  check("yesterday's session is left as it was", Object.keys(all[d0].reads).length === 3);
+
+  check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
+} catch (e) {
+  check("the drill ran to the end", false, e.message);
+  await page.screenshot({ path: join(tmpdir(), "de-e2e-fixes-failure.png") }).catch(() => {});
+  console.log("  screenshot: " + join(tmpdir(), "de-e2e-fixes-failure.png"));
+} finally {
+  await close();
+  await server.close();
+}
+process.exit(finish());

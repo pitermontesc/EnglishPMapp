@@ -116,3 +116,10 @@ describe("sync support", () => {
     expect(seen).toEqual([]);
   });
 });
+describe("records made up on this device", () => {
+  it("can be written with an old stamp, so a synced copy with progress wins", async () => {
+    const m = await freshStore();
+    await m.store.set("vocab", "meticulous", { word: "meticulous", step: 0 }, { stamp: 1 });
+    expect(m.store.exportSync().stamps.vocab.meticulous).toBe(1);
+  });
+});

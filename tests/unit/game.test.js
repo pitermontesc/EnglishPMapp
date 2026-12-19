@@ -144,3 +144,14 @@ describe("stars for a story", () => {
     expect(starsOf({ reads: { 0: { hit: 4, total: 4 }, 1: { hit: 4, total: 4 }, 2: { hit: 4, total: 4 } } }, L3)).toBe(3);
   });
 });
+
+describe("the XP of one story", () => {
+  it("counts its sentences, finishing it, its exercises and Speak freely, and nothing day-wide", async () => {
+    const { storyXp } = await import("../../src/core/game.js");
+    const L = { sentences: ["a", "b"], drills: [{ answer: "x" }] };
+    const s = { reads: { 0: { hit: 5, total: 5 }, 1: { hit: 5, total: 5 } }, drills: { 0: "x" }, speak: "hi", reviews: ["r"], fixed: ["f"], bonus: 7, sprint: { xp: 20 } };
+    const day = sessionXp(s, L), story = storyXp(s, L);
+    expect(story).toBe(readXp(5, 5) * 2 + XP.story + XP.drill + XP.drillRight + XP.speak);
+    expect(day - story).toBe(XP.fixed + XP.review + 7 + 20);
+  });
+});
