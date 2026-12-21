@@ -79,7 +79,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     await page.goto(base + "#settings"); await page.waitForSelector("#dev-info li");
     check("Settings says the microphone is not available", /Microphone \(speech recognition\): not available/.test(await h.text("#dev-info")));
     check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
-  } catch (e) { check("part A ran to the end", false, (e.stack || e.message).split("\n").slice(0, 4).join(" | ")); } finally { await close(); }
+  } catch (e) { check("part A ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | ")); } finally { await close(); }
 }
 
 // ---------- B to C. One learner, from first launch to backups ----------
@@ -571,7 +571,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
 
     check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
-    check("parts B and C ran to the end", false, (e.stack || e.message).split("\n").slice(0, 4).join(" | "));
+    check("parts B and C ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | "));
     await page.screenshot({ path: join(tmpdir(), "de-e2e-features-failure.png") }).catch(() => {});
     console.log("  screenshot: " + join(tmpdir(), "de-e2e-features-failure.png"));
   } finally { await close(); }
@@ -649,7 +649,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("the streak and history are kept", (await text("#streak")) === "3-day streak");
     check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
-    check("part D ran to the end", false, (e.stack || e.message).split("\n").slice(0, 4).join(" | "));
+    check("part D ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | "));
     await page.screenshot({ path: join(tmpdir(), "de-e2e-history-failure.png") }).catch(() => {});
     console.log("  screenshot: " + join(tmpdir(), "de-e2e-history-failure.png"));
   } finally { await close(); }
@@ -712,7 +712,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("without a story for today, the latest past one is shown, not a future one", (await text("#lesson-title")) === "Yesterday's Story");
     check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
-    check("part E ran to the end", false, (e.stack || e.message).split("\n").slice(0, 4).join(" | "));
+    check("part E ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | "));
   } finally { await close(); }
 
   // E5: the bundled stories' texts play recorded neural-voice clips instead of the system voice.
@@ -738,7 +738,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("if a clip cannot play, the system voice says the sentence instead", spoken.join(" ").includes(shown.sentences[1].split(" ")[0]), JSON.stringify(spoken));
     check("no errors in the page", B.pageErrors.length === 0, B.pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
-    check("part E5 ran to the end", false, (e.stack || e.message).split("\n").slice(0, 4).join(" | "));
+    check("part E5 ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | "));
   } finally { await B.close(); }
 }
 
