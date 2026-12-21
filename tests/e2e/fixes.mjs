@@ -69,6 +69,9 @@ try {
   await say(LESSON.sentences[2]);
   await page.keyboard.press("Space"); await pause(300);
   check("no take starts", (await text("#r-read")) === "Read" && (await page.evaluate(() => window.__say.length)) === 1);
+  await page.waitForFunction(() => document.querySelector(".toast"), { timeout: 4000 }).catch(() => {}); // the badge and streak toasts arrive
+  const under = await page.evaluate(() => { const r = document.getElementById("res-x").getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { free: !!(e && e.closest("#res-x")), at: e ? (e.id || e.className || e.tagName) : "none", open: !document.getElementById("results").hidden, toasts: document.querySelectorAll(".toast").length }; });
+  check("toasts never cover the close button", under.free && under.toasts > 0, JSON.stringify(under));
   for (let k = 0; k < 6; k++) await page.keyboard.press("Tab");
   check("Tab stays inside the dialog", await page.evaluate(() => document.getElementById("results").contains(document.activeElement)));
   await page.keyboard.press("Escape");

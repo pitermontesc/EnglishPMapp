@@ -147,6 +147,8 @@ export async function openBrowser(cfg, opts = {}) {
   page.on("pageerror", (e) => pageErrors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !opts.ignoreConsole?.(m.text())) pageErrors.push(m.text()); });
   await page.evaluateOnNewDocument(standIns, cfg);
+  // SLOW=<n> runs the page n times slower, like a busy CI machine, to shake out timing races.
+  if (process.env.SLOW) await page.emulateCPUThrottling(Number(process.env.SLOW));
   return {
     browser, page, pageErrors, profile, h: helpers(page),
     async close() { await browser.close(); rmSync(profile, { recursive: true, force: true }); },

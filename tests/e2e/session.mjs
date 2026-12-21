@@ -82,9 +82,12 @@ try {
   check("the Read button is back to idle", (await text("#r-read")) === "Read");
 
   console.log("\n4. Claude writes today's story");
-  await page.goto(base + "#today"); await page.waitForSelector("#make-lesson:not([hidden])");
-  await page.$eval("#make-lesson", (b) => b.scrollIntoView({ block: "center" }));
-  await page.click("#make-lesson");
+  await page.goto(base + "#today"); await page.waitForSelector(".sent");
+  // With a key and "Create today's story automatically" on (the default), the app starts writing today's story by
+  // itself and the button only shows its progress, then hides. Press it only while it waits for a press: a click
+  // racing the story's arrival would land on a button that is just disappearing (slow CI machines hit that).
+  const waiting = await page.$eval("#make-lesson", (b) => !b.hidden && !b.disabled);
+  if (waiting) { await page.$eval("#make-lesson", (b) => b.scrollIntoView({ block: "center" })); await page.click("#make-lesson").catch(() => {}); }
   await waitText("#lesson-title", /The Quiet Release/, 20000);
   check("today's story replaces the starter", (await page.$$(".sent")).length === 3);
   check("the plan counts the new story", (await plan())[0].text.includes("0/3"));
@@ -104,8 +107,8 @@ try {
   check("the summary reports one word to practice", /1 word was not understood/.test(await text("#done-text")));
   await page.waitForFunction(() => !document.getElementById("results").hidden, { timeout: 5000 });
   check("the results screen opens with the stars and the next step", /Story complete|Great reading/.test(await text("#res-title")) && /Fix 1 word/.test(await text("#res-next")));
-  await page.click("#res-x"); await new Promise((r) => setTimeout(r, 200));
-  check("closing the results screen goes back to the story", await page.$eval("#results", (e) => e.hidden));
+  await page.click("#res-x");
+  check("closing the results screen goes back to the story", await page.waitForFunction(() => document.getElementById("results").hidden, { timeout: 5000 }).then(() => true, () => false));
   let p = await plan();
   check("plan: story read, 1 word to fix", p[0].done && /1 left/.test(p[1].text));
   check("the header shows a 1-day streak", (await text("#streak")) === "1-day streak");

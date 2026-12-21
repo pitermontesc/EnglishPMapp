@@ -855,6 +855,10 @@ ol.week.big .d-dot::before { --s: 17px; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-16px) scale(.92); } }
 @keyframes toast-out { to { opacity: 0; transform: translateX(30px); } }
 @media (max-width: 640px) { .toasts { left: 16px; right: 16px; width: auto; } }
+/* While the results dialog is open, toasts (a badge, the streak) drop to the bottom and let clicks through, so they
+   never sit on its close button and swallow the click meant for it. */
+body.results-open .toasts { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
+body.results-open .toast { pointer-events: none; }
 canvas.burst { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 65; pointer-events: none; }
 
 /* ---------- Progress: level, streak, activity map, badges ---------- */

@@ -201,6 +201,7 @@ export function openResults() {
   Array.from(sl.children).forEach((i) => i.classList.remove("on", "pop"));
   resultsBack = document.activeElement;
   box.hidden = false; box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
+  document.body.classList.add("results-open"); // toasts move out of the dialog's way (styles.css)
   setTimeout(() => next.focus({ preventScroll: true }), 50);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   Array.from(sl.children).forEach((i, k) => {
@@ -212,7 +213,7 @@ export function openResults() {
 export function lessonQs() { return app.lesson ? questsOf(app.session, app.lesson, app.TODAY, { canSpeak: !!dict }) : []; }
 export function closeResults() {
   const box = $("results"); if (box.hidden) return;
-  box.hidden = true;
+  box.hidden = true; document.body.classList.remove("results-open");
   if (resultsBack && resultsBack.focus) resultsBack.focus({ preventScroll: true });
 }
 export function wireResults() {
