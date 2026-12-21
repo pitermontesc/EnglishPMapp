@@ -1,0 +1,95 @@
+// The Settings tab: Claude key and model, reading options, goal, sounds, backup and import, device info.
+import { app } from "./ctx.js";
+import * as G from "../game-ui.js";
+import { store, getSetting, setSettings } from "../platform/storage.js";
+import { micLog } from "../platform/speech.js";
+import { ttsAvailable } from "../platform/tts.js";
+import { showBuddy, redrawBuddy } from "../buddy.js";
+import { byId } from "../season.js";
+import { createAI, MODELS, DEFAULT_MODEL } from "../platform/ai.js";
+import { saveTextFile } from "../platform/files.js";
+import { GOALS } from "../core/game.js";
+import { $, el } from "../ui/dom.js";
+import { renderGame } from "./rewards-ui.js";
+import { dressUp, fillCountry, seasonSetting } from "./holidays-ui.js";
+import { dict } from "./mic.js";
+
+const GOAL_HINT = { 30: "a few sentences", 50: "about 4 sentences", 100: "about 8 sentences", 150: "most of a story" };
+export function renderSettings() {
+  const sel = $("set-model"); sel.textContent = "";
+  MODELS.forEach((m) => { const o = el("option", "", m.label); o.value = m.id; sel.appendChild(o); });
+  sel.value = getSetting("model", DEFAULT_MODEL);
+  $("set-key").value = getSetting("apiKey", "");
+  $("set-auto").checked = getSetting("autoLesson", true);
+  $("set-pause").value = getSetting("pause", "long");
+  $("set-expect").checked = getSetting("expectWords", true);
+  $("set-buddy").checked = getSetting("buddy", true);
+  fillCountry();
+  $("set-season").value = seasonSetting();
+  const gs = $("set-goal");
+  if (!gs.options.length) GOALS.forEach((g) => { const o = el("option", "", g.label + ": " + g.xp + " XP a day (" + GOAL_HINT[g.xp] + ")"); o.value = g.xp; gs.appendChild(o); });
+  gs.value = String(app.goal());
+  $("set-sounds").checked = getSetting("sounds", true);
+  const chip = $("ai-chip"); chip.textContent = app.sample ? "Connected" : "No API key"; chip.className = "chip " + (app.sample ? "good" : "mark");
+  const info = $("dev-info"); info.textContent = "";
+  const platformName = { web: "Web browser", ios: "Mac app" }[app.PLATFORM] || app.PLATFORM;
+  [
+    "Platform: " + platformName,
+    "Microphone (speech recognition): " + (dict ? "available" : "not available"),
+    "Voice (text to speech): " + (ttsAvailable() ? "available" : "not available"),
+    "Claude: " + (app.sample ? "connected with " + app.sample.model : "no API key"),
+  ].forEach((t) => info.appendChild(el("li", "", t)));
+}
+export function wireSettings() {
+  $("set-goal").onchange = () => { setSettings({ dailyGoal: +$("set-goal").value }); renderGame({ silent: true }); };
+  $("set-sounds").onchange = () => { setSettings({ sounds: $("set-sounds").checked }); G.setSounds($("set-sounds").checked); G.chime("badge"); };
+  $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
+  $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
+  $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
+  $("set-season").onchange = () => { setSettings({ season: $("set-season").value }); dressUp(); redrawBuddy(); };
+  $("set-country").onchange = () => {
+    const was = byId(seasonSetting()), patch = { country: $("set-country").value };
+    if (was && was.country) patch.season = "auto"; // a preview of the old country's holiday ends
+    setSettings(patch); fillCountry(); $("set-season").value = seasonSetting(); dressUp(); redrawBuddy();
+  };
+  $("log-copy").onclick = async () => {
+    const box = $("log-text"), msg = $("log-msg");
+    const text = micLog();
+    if (!text) { msg.textContent = "The log is empty. Read a sentence first."; box.hidden = true; return; }
+    box.value = text; box.hidden = false;
+    try { await navigator.clipboard.writeText(text); msg.textContent = "Copied. Paste it in your message (⌘V)."; }
+    catch (e) { box.focus(); box.select(); msg.textContent = "Selected below: press ⌘C to copy it."; }
+  };
+  $("set-save").onclick = async () => {
+    try { await setSettings({ apiKey: $("set-key").value.trim(), model: $("set-model").value, autoLesson: $("set-auto").checked }); }
+    catch (e) { $("set-msg").textContent = "Could not save: this device's storage is full. Free some space and try again."; return; }
+    app.refreshAI(); renderSettings(); app.updateAIButtons();
+    $("set-msg").textContent = app.sample ? "Saved." : "Saved. Without an API key you can still use the starter story and the stories you already have.";
+    if (app.sample && app.statusKey === "nokey") app.status(""); // the "add your key" note is done
+    if (app.sample && !app.lessonIsToday && getSetting("autoLesson", true)) app.makeLesson();
+  };
+  $("set-test").onclick = async () => {
+    const ai = createAI($("set-key").value.trim(), $("set-model").value);
+    if (!ai) { $("set-msg").textContent = "Enter an API key first."; return; }
+    $("set-msg").textContent = "Testing…";
+    try { await ai.ask("Reply with the single word: ready"); $("set-msg").textContent = "Connected. Press Save to keep this key."; }
+    catch (e) {
+      $("set-msg").textContent = e && e.code === "bad_key"
+        ? "The API key was rejected. Copy it again from console.anthropic.com and paste it here."
+        : app.aiError(e, "The test").replace(" could not be created.", " failed.").replace(" in Settings.", " here.");
+    }
+  };
+  $("exp-btn").onclick = async () => {
+    try { await saveTextFile("daily-english-backup-" + app.TODAY + ".json", JSON.stringify(store.exportAll(), null, 1)); $("data-msg").textContent = "Backup ready."; }
+    catch (e) { $("data-msg").textContent = "The backup could not be saved."; }
+  };
+  $("imp-btn").onclick = () => $("imp-file").click();
+  $("imp-file").onchange = async (ev) => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    try {
+      const n = await store.importAll(JSON.parse(await f.text()));
+      $("data-msg").textContent = "Imported " + n + " records.";
+      app.loadFromStore();
+    } catch (e) { $("data-msg").textContent = "That file is not a Daily English backup."; }
+  };
+}
