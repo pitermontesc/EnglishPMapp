@@ -198,6 +198,11 @@ describe("dictation", () => {
     expect(round.filter((e) => e.from === "story")).toHaveLength(3);
     expect(round.some((e) => e.text === "Short one.")).toBe(false);
   });
+  it("takes the long sentences the daily stories have", () => {
+    const long = "On Friday afternoon the whole team stayed late to check every payment twice before the release went out.";
+    const pool = [long, long.replace("Friday", "Monday"), long.replace("team", "crew")].map((text) => ({ text, from: "story" }));
+    expect(pickDictation(pool, 3)).toHaveLength(3);
+  });
   it("grades word by word, with half credit for a spelling slip", () => {
     const g = checkDictation("We widened the rollout on Tuesday.", "we widenned the rollout tuesday");
     expect(g.words.map((w) => w.state)).toEqual(["ok", "close", "ok", "ok", "missing", "ok"]);

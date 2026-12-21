@@ -6,8 +6,8 @@ import { rng } from "./sprint.js";
 export const ROUND = 5;   // sentences in a round
 export const XP_CAP = 30; // most XP a day from Dictation
 
-// Sentences that make a good dictation: 5 to 16 words.
-export const fits = (t) => { const n = words(t).length; return n >= 5 && n <= 16; };
+// Sentences that make a good dictation: 5 to 24 words (the stories Claude writes have 12 to 22 a sentence).
+export const fits = (t) => { const n = words(t).length; return n >= 5 && n <= 24; };
 
 // The sentences of a round from a pool of { text, es, from } ("story": today's story, "more": earlier ones):
 // up to 3 from today's story, the rest from earlier stories, each sentence once, in story order per source.
