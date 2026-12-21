@@ -109,7 +109,7 @@
         <div class="buddy" id="buddy">
           <p class="buddy-say" role="status"></p>
           <canvas aria-hidden="true"></canvas>
-          <button class="buddy-btn" id="buddy-btn" aria-label="Ravncito, your reading buddy. Tap for a tip."></button>
+          <button class="buddy-btn" id="buddy-btn" aria-label="Your reading buddy. Tap for a tip."></button>
         </div>
         <div class="reader-progress">
           <span id="reader-pos">Sentence 1 of 1</span>
@@ -397,8 +397,15 @@
       <p class="hint">If the microphone still cuts you off, keep Long and press Stop yourself when you finish.</p>
       <label class="check"><input type="checkbox" id="set-expect"> <span>Tell the recognizer which words to expect (Mac app)</span></label>
       <p class="hint">On: words said softly, like the last one in a sentence, are recognized more easily. Off: stricter, so small pronunciation slips show up in red.</p>
-      <label class="check"><input type="checkbox" id="set-buddy"> <span>Show Ravncito, the reading buddy</span></label>
-      <p class="hint">Ravn's raven sits on the reading bar: he listens while you read, reads along with the voice and cheers your results. Tap him for a tip.</p>
+      <label class="check"><input type="checkbox" id="set-buddy"> <span>Show the reading buddy</span></label>
+      <label class="field"><span>Reading buddy</span>
+        <select id="set-buddy-kind">
+          <option value="ravncito">Ravncito, Ravn's raven</option>
+          <option value="puppy">Toby, the puppy</option>
+          <option value="kitty">Michi, the kitty</option>
+        </select>
+      </label>
+      <p class="hint">Your buddy sits on the reading bar: it listens while you read, reads along with the voice and cheers your results. Tap it for a tip.</p>
       <label class="field"><span>Holiday theme</span>
         <select id="set-season">
           <option value="auto">Automatic: dress up for the next holiday</option>
@@ -419,7 +426,7 @@
           </optgroup>
         </select>
       </label>
-      <p class="hint" id="season-hint">As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and Ravncito wears a hat and sneakers in its colors. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.</p>
+      <p class="hint" id="season-hint">As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and your reading buddy wears a hat in its colors. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.</p>
       <label class="field"><span>Country for holidays</span>
         <select id="set-country"></select>
       </label>

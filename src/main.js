@@ -12,7 +12,7 @@ import "./icons.css";
 import { Capacitor } from "@capacitor/core";
 import { openStore, store, getSetting, setSettings } from "./platform/storage.js";
 import { speak, stop as stopSpeech, preload, speakProgress } from "./platform/tts.js";
-import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy } from "./buddy.js";
+import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy, setBuddyKind, buddyName } from "./buddy.js";
 import { currentHoliday, holidayColors, holidayGreeting } from "./season.js";
 import { tappedWord, audioKey } from "./core/audiokey.js";
 import { createAI, warmUp, DEFAULT_MODEL } from "./platform/ai.js";
@@ -598,7 +598,7 @@ function greet() {
   if (!read && sk > 0 && !gameStats().today && !allSessions.some((s) => s.date === TODAY && s.accuracy != null)) {
     reactBuddy("wave", hi + "Welcome back! Read one sentence to keep your " + sk + "-day streak.", 5600); return;
   }
-  reactBuddy("wave", hi + (read ? "Welcome back! Let's keep reading." : (hi ? "I'm Ravncito. " : "Hi, I'm Ravncito! ") + "Press Read and read the first sentence aloud."), 5200);
+  reactBuddy("wave", hi + (read ? "Welcome back! Let's keep reading." : (hi ? "I'm " + buddyName() + ". " : "Hi, I'm " + buddyName() + "! ") + "Press Read and read the first sentence aloud."), 5200);
 }
 // Shown under the story once every sentence has a result.
 function renderDone() {
@@ -1107,7 +1107,8 @@ async function init() {
   wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame();
   dressUp();
   $("hol-word").onclick = () => { const w = $("hol-en").textContent; if (w) say(w); };
-  mountBuddy($("buddy")); showBuddy(getSetting("buddy", true));
+  mountBuddy($("buddy")); setBuddyKind(getSetting("buddyKind", "ravncito")); showBuddy(getSetting("buddy", true));
+  $("buddy-btn").setAttribute("aria-label", buddyName() + ", your reading buddy. Tap for a tip.");
   G.unlockAudio(); G.setSounds(getSetting("sounds", true)); G.setQuiet(() => !!rec);
   $("buddy-btn").onclick = buddyTip;
   refreshAI();

@@ -1,4 +1,4 @@
-// Ravncito, the reading buddy: Ravn's mascot perched on the reading bar.
+// The reading buddy on the reading bar: Ravncito (Ravn's mascot), or Toby the puppy or Michi the kitty (pets.js).
 // He mirrors what the app is doing (listening, talking, checking) and reacts to results.
 // The puppet and its motions come from ./ravncito (see its README); this file only maps app
 // events to them and draws him in a small canvas.
@@ -10,6 +10,7 @@ import { currentHoliday, drawHat, COSTUMES } from "./season.js";
 import { spriteSpace, NEUTRAL } from "./ravncito/puppet.js";
 import legLUrl from "./ravncito/legL.png";
 import legRUrl from "./ravncito/legR.png";
+import { drawPet, petHeadTop, petHatPoints, PETS } from "./pets.js";
 
 const MOTION = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
 const reduced = () => !!(MOTION && MOTION.matches); // read live: the system setting can change while the app is open
@@ -24,6 +25,11 @@ let root = null, cv = null, ctx = null, bubble = null, legs = null;
 let t0 = 0, beats = [], base = "idle", baseOpts,  reactUntil = 0, fx = [], raf = 0, lastFrame = 0;
 let enabled = true, inView = true, lastInput = Date.now(), sayTimer = 0, sleepTimer = 0;
 let geo = { w: 120, h: 136, x: 64, y: 128, scale: 0.3 };
+// Which buddy sits on the reading bar: Ravncito the raven, Toby the puppy or Michi the kitty.
+let kind = "ravncito";
+export const BUDDIES = { ravncito: "Ravncito", puppy: PETS.puppy.name, kitty: PETS.kitty.name };
+export function setBuddyKind(k) { kind = BUDDIES[k] ? k : "ravncito"; if (root) root.dataset.kind = kind; redrawBuddy(); }
+export function buddyName() { return BUDDIES[kind]; }
 
 const now = () => (performance.now() - t0) / 1000;
 const durOf = (anim) => (ANIMATIONS[anim] && ANIMATIONS[anim].dur) || 1;
@@ -142,7 +148,9 @@ function draw(at) {
   const p = track(beats, t);
   p.y = (p.y || 0) * 0.45; // small hops: he lives on a narrow ledge
   p.x = (p.x || 0) * 0.5;
-  const hol = currentHoliday(), cos = hol && COSTUMES[hol.costume];
+  const hol = currentHoliday();
+  if (kind !== "ravncito") { drawPetFrame(t, p, hol); return; }
+  const cos = hol && COSTUMES[hol.costume];
   if (cos) { ctx.save(); spriteSpace(ctx, x, y, scale, Object.assign({}, NEUTRAL, p)); cos.back(ctx); ctx.restore(); }
   drawRavncito(ctx, shoesFor(hol), x, y, scale, p, { rim: { blur: 14, color: "rgba(248, 227, 160, 0.45)" }, between: cos ? (c, q) => cos.front(c, q, t) : undefined });
   const head = headTop(x, y, scale, p);
@@ -152,6 +160,24 @@ function draw(at) {
     const u = t - f.at;
     if (f.kind === "sparks") sparks(ctx, [head[0], head[1] + 6], u, { scale: scale * 0.9, life: 0.6 });
     else if (f.kind === "feathers") featherBurst(ctx, [x, y - 10], u, { scale: scale * 0.8, count: 5, life: 1.4 });
+    else if (f.kind === "zzz") zzz(ctx, [head[0] - 16, head[1] + 4], u, { scale: scale * 0.9, font: "Inter, sans-serif" });
+  }
+  if (base === "think") thinkDots(ctx, [head[0] - 28, head[1] + 2], t, { scale: scale * 0.8 });
+}
+
+// Toby or Michi: the same pose and effects; a holiday colors the collar and puts the hat on their head.
+function drawPetFrame(t, p, hol) {
+  const { x, y, scale } = geo;
+  drawPet(ctx, kind, x, y, scale, p, t, { collar: hol && hol.shoes ? hol.shoes[0] : null });
+  const head = petHeadTop(x, y, scale, p);
+  if (hol) {
+    const [top, low] = petHatPoints(x, y, scale, p), dx = top[0] - low[0], dy = top[1] - low[1], n = Math.hypot(dx, dy) || 1;
+    drawHat(ctx, hol.hat, top, [dx / n, dy / n], -(p.flip ?? 1), scale * 78, hol.flag);
+  }
+  fx = fx.filter((f) => t - f.at < 2.5 || (f.kind === "zzz" && base === "sleep"));
+  for (const f of fx) {
+    const u = t - f.at;
+    if (f.kind === "sparks") sparks(ctx, [head[0], head[1] + 6], u, { scale: scale * 0.9, life: 0.6 });
     else if (f.kind === "zzz") zzz(ctx, [head[0] - 16, head[1] + 4], u, { scale: scale * 0.9, font: "Inter, sans-serif" });
   }
   if (base === "think") thinkDots(ctx, [head[0] - 28, head[1] + 2], t, { scale: scale * 0.8 });

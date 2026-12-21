@@ -70,7 +70,7 @@ export function renderHoliday() {
     $("hol-word").title = w.es + " · tap to hear it";
   }
   const n = nextHoliday(new Date(), country()), v = seasonSetting(), hint = $("season-hint");
-  const base = "As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and Ravncito wears a hat and sneakers in its colors. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.";
+  const base = "As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and your reading buddy wears a hat in its colors. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.";
   let now = "";
   if (v === "auto") now = (h ? "Now: " + h.name + ". " : "") + (n ? "Next: " + n.name + ", from " + n.starts.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". " : "");
   else if (byId(v)) now = "Showing " + byId(v).name + " now. Choose Automatic to follow the calendar. ";

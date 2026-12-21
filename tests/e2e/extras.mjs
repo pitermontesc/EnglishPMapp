@@ -156,6 +156,19 @@ try {
   check("with a column for the day", (await page.$$("#pace .pace-col")).length >= 1);
   check("18 badges", (await page.$$("#badges .badge")).length === 18);
 
+  section("8. Choosing the reading buddy");
+  await go("settings");
+  check("three buddies to choose from", (await page.$$eval("#set-buddy-kind option", (os) => os.map((o) => o.value))).join(",") === "ravncito,puppy,kitty");
+  await page.select("#set-buddy-kind", "puppy"); await pause(300);
+  check("Toby the puppy takes the reading bar and says hello", (await page.$eval("#buddy", (e) => e.dataset.kind)) === "puppy" && (await text(".buddy-say")).includes("Toby"), await text(".buddy-say"));
+  check("the choice is saved", (await page.evaluate(() => JSON.parse(localStorage.getItem("de:settings")).buddyKind)) === "puppy");
+  await page.reload({ waitUntil: "networkidle0" }); await pause(500);
+  check("and kept after reopening", (await page.$eval("#buddy", (e) => e.dataset.kind)) === "puppy" && (await page.$eval("#buddy-btn", (e) => e.getAttribute("aria-label"))).startsWith("Toby"));
+  await page.select("#set-buddy-kind", "kitty").catch(async () => { await go("settings"); await page.select("#set-buddy-kind", "kitty"); }); await pause(300);
+  check("Michi the kitty too", (await page.$eval("#buddy", (e) => e.dataset.kind)) === "kitty");
+  const drawn = await page.$eval("#buddy canvas", (c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
+  check("and is drawn", drawn > 2000, String(drawn));
+
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 } catch (e) {
   check("the drill ran to the end", false, e.message);

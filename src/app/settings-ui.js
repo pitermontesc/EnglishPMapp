@@ -4,7 +4,7 @@ import * as G from "../game-ui.js";
 import { store, getSetting, setSettings } from "../platform/storage.js";
 import { micLog } from "../platform/speech.js";
 import { ttsAvailable } from "../platform/tts.js";
-import { showBuddy, redrawBuddy } from "../buddy.js";
+import { showBuddy, redrawBuddy, setBuddyKind, buddyName, reactBuddy } from "../buddy.js";
 import { byId } from "../season.js";
 import { createAI, MODELS, DEFAULT_MODEL } from "../platform/ai.js";
 import { saveTextFile } from "../platform/files.js";
@@ -25,6 +25,7 @@ export function renderSettings() {
   $("set-pause").value = getSetting("pause", "long");
   $("set-expect").checked = getSetting("expectWords", true);
   $("set-buddy").checked = getSetting("buddy", true);
+  $("set-buddy-kind").value = getSetting("buddyKind", "ravncito"); $("set-buddy-kind").disabled = !$("set-buddy").checked;
   fillCountry();
   $("set-season").value = seasonSetting();
   renderSpecial(); renderReminder();
@@ -47,7 +48,12 @@ export function wireSettings() {
   $("set-sounds").onchange = () => { setSettings({ sounds: $("set-sounds").checked }); G.setSounds($("set-sounds").checked); G.chime("badge"); };
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
-  $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
+  $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); $("set-buddy-kind").disabled = !$("set-buddy").checked; };
+  $("set-buddy-kind").onchange = () => {
+    setSettings({ buddyKind: $("set-buddy-kind").value }); setBuddyKind($("set-buddy-kind").value);
+    $("buddy-btn").setAttribute("aria-label", buddyName() + ", your reading buddy. Tap for a tip.");
+    reactBuddy("wave", "Hi, I'm " + buddyName() + "! I'll read along with you.", 3800);
+  };
   wireSpecial();
   const saveReminder = async () => {
     const on = $("set-remind").checked, time = $("set-remind-time").value || "19:00";
