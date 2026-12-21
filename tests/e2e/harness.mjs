@@ -113,7 +113,15 @@ export function createReport() {
   const results = [];
   return {
     results,
-    check(name, ok, detail = "") { results.push({ name, ok: !!ok, detail }); console.log((ok ? "  ✓ " : "  ✗ ") + name + (ok || !detail ? "" : "  → " + detail)); },
+    check(name, ok, detail = "") {
+      results.push({ name, ok: !!ok, detail });
+      console.log((ok ? "  ✓ " : "  ✗ ") + name + (ok || !detail ? "" : "  → " + detail));
+      // On GitHub, a failed check also becomes an annotation on the run, readable without opening the log.
+      if (!ok && process.env.GITHUB_ACTIONS) {
+        const esc = (v) => String(v).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+        console.log("::error title=" + esc((process.argv[1] || "").split("/").pop() + ": " + name).replace(/[:,]/g, " ") + "::" + esc(detail || "failed"));
+      }
+    },
     section(title) { console.log("\n" + title); },
     finish() {
       const failed = results.filter((r) => !r.ok);
