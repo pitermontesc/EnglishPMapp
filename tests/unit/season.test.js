@@ -221,3 +221,12 @@ describe("time zones browsers report for the country", () => {
     expect(countryOfZone("America/Coyhaique")).toBe("CL");
   });
 });
+
+describe("Mariangel's birthday", () => {
+  it("dresses the app only on December 21, 2026, ahead of Christmas", () => {
+    expect(holidayOn("auto", new Date(2026, 11, 21, 9)).id).toBe("birthday-mariangel");
+    expect(holidayOn("auto", new Date(2026, 11, 21, 9)).greet).toBe("Happy 11th birthday, Mariangel!");
+    expect(holidayOn("auto", new Date(2026, 11, 20, 9)).id).toBe("christmas");
+    expect(holidayOn("auto", new Date(2026, 11, 22, 9)).id).toBe("christmas");
+  });
+});

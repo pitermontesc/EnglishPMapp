@@ -105,6 +105,15 @@ export const EVENTS = [
     words: [["premiere", "estreno"], ["villain", "villano"], ["superhero", "superhéroe"], ["armor", "armadura"], ["sequel", "secuela"],
       ["spoiler", "spoiler, revelación del final"], ["doomsday", "día del juicio final"], ["team up", "unir fuerzas"], ["multiverse", "multiverso"], ["box office", "taquilla"]],
     story: "today a big superhero movie opens: buying tickets, a premiere night with friends, avoiding spoilers or a team movie outing are welcome; invent original characters, never real movie characters" },
+  // A family birthday, asked for by the learner: only on the day itself.
+  { id: "birthday-mariangel", name: "Mariangel's 11th birthday", start: ymd(2026, 12, 21), end: ymd(2026, 12, 21),
+    greet: "Happy 11th birthday, Mariangel!", soon: "Mariangel's birthday is coming!", fall: "confetti", hat: "party", shoes: ["#ff6fb5", "#fbdb87"], bulbs: ["balloon", "star"],
+    colors: ["#ff6fb5", "#fbdb87", "#7fd6ff", "#b9a3ff", "#7cf5b0", "#ffffff"], lights: ["#ff6fb5", "#fbdb87", "#7fd6ff", "#b9a3ff"],
+    glow: ["rgba(255, 111, 181, .18)", "rgba(127, 214, 255, .14)", "rgba(185, 163, 255, .13)"],
+    accent: null,
+    words: [["birthday", "cumpleaños"], ["cake", "pastel, torta"], ["candles", "velas"], ["make a wish", "pedir un deseo"], ["gift", "regalo"],
+      ["balloon", "globo"], ["surprise", "sorpresa"], ["celebrate", "celebrar"], ["eleven years old", "once años"], ["party", "fiesta"]],
+    story: "today is Mariangel's eleventh birthday: a birthday party, a cake with eleven candles, balloons, gifts, a surprise, friends and family singing are welcome; warm, cheerful and kid-friendly" },
 ].map((e) => Object.assign(e, { day: () => e.start, from: 0, to: 0 }));
 // The countries' own holidays (countries.js): each has country, its code; flag: the stripes its hat wears.
 export const LOCAL = localHolidays(easter);
@@ -193,6 +202,7 @@ const ACCENT_VARS = ["--accent", "--accent-text", "--accent-soft", "--gold", "--
 // filled with the light's color; holes are cut with the even-odd rule).
 export const BULBS = {
   star: "M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z",
+  balloon: "M12 1.5c3.9 0 7 3.1 7 7.3 0 4.2-3.3 7.7-6 8.5l1.1 2.2H9.9l1.1-2.2C8.3 16.5 5 13 5 8.8 5 4.6 8.1 1.5 12 1.5zM11.3 20h1.4v2.5h-1.4z",
   sparkle: "M12 1c.7 5.4 2.6 8.3 10 11-7.4 2.7-9.3 5.6-10 11-.7-5.4-2.6-8.3-10-11 7.4-2.7 9.3-5.6 10-11z",
   heart: "M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.4 3c1.9 0 3.5 1 4.6 2.6C13.1 4 14.7 3 16.6 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z",
   shamrock: "M12 2.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM7 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm10 0a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM11.2 12h1.6l1.4 10h-1.6l-.6-4.4-.6 4.4H9.8z",
