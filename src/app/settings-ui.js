@@ -11,7 +11,8 @@ import { saveTextFile } from "../platform/files.js";
 import { GOALS } from "../core/game.js";
 import { $, el } from "../ui/dom.js";
 import { renderGame } from "./rewards-ui.js";
-import { dressUp, fillCountry, seasonSetting } from "./holidays-ui.js";
+import { dressUp, fillCountry, seasonSetting, wireSpecial, renderSpecial } from "./holidays-ui.js";
+import { reminderSetting, askPermission, syncReminder, canRemind } from "./reminder.js";
 import { dict } from "./mic.js";
 
 const GOAL_HINT = { 30: "a few sentences", 50: "about 4 sentences", 100: "about 8 sentences", 150: "most of a story" };
@@ -26,6 +27,7 @@ export function renderSettings() {
   $("set-buddy").checked = getSetting("buddy", true);
   fillCountry();
   $("set-season").value = seasonSetting();
+  renderSpecial(); renderReminder();
   const gs = $("set-goal");
   if (!gs.options.length) GOALS.forEach((g) => { const o = el("option", "", g.label + ": " + g.xp + " XP a day (" + GOAL_HINT[g.xp] + ")"); o.value = g.xp; gs.appendChild(o); });
   gs.value = String(app.goal());
@@ -46,6 +48,20 @@ export function wireSettings() {
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
   $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); };
+  wireSpecial();
+  const saveReminder = async () => {
+    const on = $("set-remind").checked, time = $("set-remind-time").value || "19:00";
+    if (on && !reminderSetting().on && !(await askPermission())) {
+      $("set-remind").checked = false;
+      $("remind-msg").textContent = app.PLATFORM === "web" ? "This browser does not allow notifications for the app. Allow them in the site settings, then try again." : "Notifications are off for Daily English. Turn them on in System Settings, Notifications, then try again.";
+      return;
+    }
+    setSettings({ reminder: { on, time } });
+    $("remind-msg").textContent = on ? "Reminder on at " + time + " on days you have not practiced yet." : "Reminder off.";
+    renderReminder(); syncReminder(true);
+  };
+  $("set-remind").onchange = saveReminder;
+  $("set-remind-time").onchange = saveReminder;
   $("set-season").onchange = () => { setSettings({ season: $("set-season").value }); dressUp(); redrawBuddy(); };
   $("set-country").onchange = () => {
     const was = byId(seasonSetting()), patch = { country: $("set-country").value };
@@ -92,4 +108,13 @@ export function wireSettings() {
       app.loadFromStore();
     } catch (e) { $("data-msg").textContent = "That file is not a Daily English backup."; }
   };
+}
+
+function renderReminder() {
+  const r = reminderSetting();
+  $("remind-card").hidden = !canRemind();
+  $("set-remind").checked = r.on; $("set-remind-time").value = r.time; $("set-remind-time").disabled = !r.on;
+  $("remind-hint").textContent = app.PLATFORM === "web"
+    ? "In a browser the reminder can only appear while this tab is open. The Mac app reminds you even when it is closed."
+    : "A notification at this time on days you have not practiced yet. Practicing earlier takes that day's reminder away.";
 }

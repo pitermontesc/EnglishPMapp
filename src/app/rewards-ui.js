@@ -7,6 +7,9 @@ import { reactBuddy } from "../buddy.js";
 import { badgesOf, weekOf, heatmapOf, questsOf, starsOf, chestXp, XP } from "../core/game.js";
 import { $, el, icon, shortDate } from "../ui/dom.js";
 import { renderSprintInfo } from "./sprint-ui.js";
+import { syncReminder } from "./reminder.js";
+import { paceOf, paceLabel } from "../core/pace.js";
+import { renderDictStats } from "./dictation-ui.js";
 import { dict } from "./mic.js";
 
 let lastGame = null, lastQuests = null;
@@ -16,6 +19,7 @@ export function renderGame(opts = {}) {
   const st = app.gameStats(), sk = app.streak(), badges = badgesOf(st, sk);
   const qs = app.lesson ? questsOf(app.session, app.lesson, app.TODAY, { canSpeak: !!dict }) : [];
   renderHud(st, sk); renderGoalbar(st, sk, qs); renderQuests(qs); renderRewards(st, sk, badges); renderSprintInfo(st);
+  renderDictStats();
   let seen = getSetting("seenBadges", null);
   if (!Array.isArray(seen)) { seen = badges.filter((b) => b.done).map((b) => b.id); setSettings({ seenBadges: seen }); }
   const prev = lastGame, prevQs = lastQuests; lastGame = st; lastQuests = qs;
@@ -23,6 +27,7 @@ export function renderGame(opts = {}) {
   const gained = st.today - prev.today;
   if (gained > 0) { G.xpPop(opts.anchor, gained, opts.extra); G.chime(opts.tune || "ok"); }
   // The first XP of the day keeps the streak alive: the flame lights up with a short note.
+  if (prev.today === 0 && st.today > 0) syncReminder(); // today's reminder is no longer needed
   if (prev.today === 0 && st.today > 0) setTimeout(() => {
     G.toast({ kind: "streak", icon: "flame", kicker: sk > 1 ? "Streak extended" : "Streak started", title: sk + (sk === 1 ? "-day streak!" : "-day streak!"), text: "Come back tomorrow to make it " + (sk + 1) + ".", ms: 3800 });
     const f = $("hero-flame"); f.classList.remove("ignite"); void f.offsetWidth; f.classList.add("ignite");
@@ -185,6 +190,9 @@ export function openResults() {
   G.countTo($("res-xp"), 0, st.today, (v) => "+" + v);
   $("res-streak-t").textContent = sk ? sk + "-day streak" + (sk > 1 ? ". Keep it going tomorrow!" : " started. Come back tomorrow!") : "";
   $("res-streak").hidden = !sk;
+  const pace = paceOf(app.session.reads);
+  $("res-pace").hidden = !pace;
+  if (pace) $("res-pace").textContent = "Reading speed: " + pace + " words a minute, " + paceLabel(pace).label + ".";
   const after = nextAction(lessonQs());
   const next = $("res-next");
   next.innerHTML = icon(after.icon) + "<span>" + (after.go ? after.label : "Done") + "</span>";

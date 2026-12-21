@@ -1,4 +1,4 @@
-// Local storage for lessons, sessions, words and vocab.
+// Local storage for lessons, sessions, words, vocab and phrases (sentences to practice).
 // The Mac app uses Capacitor Preferences, which the OS does not purge.
 // The web build uses localStorage. Each collection is kept as one JSON map in memory
 // and written back whole on every change; the data set is small (hundreds of docs).
@@ -7,7 +7,7 @@ import { Preferences } from "@capacitor/preferences";
 
 const NATIVE = Capacitor.isNativePlatform();
 const PREFIX = "de:";
-export const COLLECTIONS = ["lessons", "sessions", "words", "vocab"];
+export const COLLECTIONS = ["lessons", "sessions", "words", "vocab", "phrases"];
 
 async function rawGet(key) {
   if (NATIVE) return (await Preferences.get({ key })).value;
@@ -94,6 +94,13 @@ export const store = {
   },
 };
 
+// A random name for this device, made once and kept in its settings (never synced): it keeps each device's
+// game counters apart, so rounds played on two devices the same day add up (core/tally.js).
+export function deviceId() {
+  let id = settings.deviceId;
+  if (!id) { id = "d" + Math.random().toString(36).slice(2, 10); setSettings({ deviceId: id }); }
+  return id;
+}
 export function getSetting(key, fallback) { return key in settings ? settings[key] : fallback; }
 export function setSettings(patch) {
   settings = Object.assign({}, settings, patch);

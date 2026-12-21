@@ -252,9 +252,54 @@
         <div class="res-actions"><button class="primary cta" id="sp-again"></button><button id="sp-back">Back</button></div>
       </div>
     </div>
+    <div class="card dictation" id="dictation">
+      <div id="dz-lobby">
+        <h3 data-icon="pencil">Dictation</h3>
+        <h2>Listen and write what you hear</h2>
+        <p class="hint">Five sentences from your stories. Listen as many times as you need (the turtle plays it slowly), write the sentence and press Check. Capitals and punctuation do not matter; a word with a small spelling slip counts half.</p>
+        <div class="sp-stats">
+          <div class="res-stat acc"><b id="dz-plays">0</b><span>rounds today</span></div>
+          <div class="res-stat perf"><b id="dz-right">0</b><span>sentences right today</span></div>
+          <div class="res-stat xp"><b id="dz-xp">0/30</b><span>XP today</span></div>
+        </div>
+        <button class="primary cta" id="dz-start"></button>
+        <p class="small ai-need" id="dz-need" hidden>Dictation needs a story with a few sentences first.</p>
+      </div>
+      <div id="dz-game" hidden>
+        <div class="sp-top">
+          <button class="sp-quit" id="dz-quit" aria-label="Exit the round" title="Exit the round (Esc)"></button>
+          <ol class="sp-dots" id="dz-dots" aria-label="Sentences"></ol>
+          <span class="small hint" id="dz-pos"></span>
+        </div>
+        <p class="sp-from" id="dz-from"></p>
+        <div class="row dz-ctl"><button class="pill" id="dz-listen"></button><button class="icon" id="dz-slow" aria-label="Listen slowly" title="Listen slowly"></button></div>
+        <label class="field"><span>What you heard</span><textarea id="dz-input" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en"></textarea></label>
+        <div class="row"><button class="primary" id="dz-check"></button><button class="primary" id="dz-next" hidden></button></div>
+        <div class="dz-result" id="dz-result" aria-live="polite"></div>
+        <p class="reader-keys"><kbd>Enter</kbd> check, then next · <kbd>Esc</kbd> exit</p>
+      </div>
+      <div class="sp-end" id="dz-end" hidden>
+        <p class="res-k">Dictation</p>
+        <h2 id="dz-end-title">Round complete</h2>
+        <p class="sp-final" id="dz-final">0%</p>
+        <div class="res-stats">
+          <div class="res-stat acc"><b id="dz-end-right">0/5</b><span>written right</span></div>
+          <div class="res-stat xp"><b id="dz-gain">+0</b><span>XP</span></div>
+        </div>
+        <div class="sp-review" id="dz-review"></div>
+        <div class="res-actions"><button class="primary cta" id="dz-again"></button><button id="dz-back">Back</button></div>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="view-review">
+    <div class="card" id="phrase-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="wave">Sentences to practice</h3><span class="chip" id="phrase-chip">0 due</span></div>
+      <p class="hint">Sentences you read below 90% come back here. Listen, then press Repeat: the voice says the sentence again and the microphone opens right after it, so you say it while the sound is still fresh. Read well, a sentence comes back after 3, 7 and 14 days, then leaves the list.</p>
+      <p class="hint empty" id="phrase-empty" data-icon="check">No sentences to practice today. Sentences you read below 90% show up here the next day.</p>
+      <div id="phrase-list"></div>
+      <p class="small hint" id="phrase-more" hidden></p>
+    </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="cards">Vocabulary due today</h3><span class="chip" id="due-chip">0 due</span></div>
       <p class="hint empty" id="due-empty" data-icon="leaf">Nothing is due. New words from each lesson come back after 1, 3, 7, 14 and 30 days.</p>
@@ -301,6 +346,18 @@
       <div class="row" style="justify-content:space-between"><h3 data-icon="library">Your stories</h3><span class="chip" id="stories-chip">0 stars</span></div>
       <p class="hint" id="stories-hint">Every story you finish earns up to 3 stars: 1 for finishing, 2 at 90% understood, 3 when every sentence is read at 100%.</p>
       <div class="shelf" id="shelf"></div>
+    </div>
+    <div class="card" id="sounds-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="wave">Your sounds</h3><span class="chip" id="sounds-chip">No data yet</span></div>
+      <p class="hint">The sounds Spanish speakers trip on most, and the share of words with each sound that you said right, week by week (last 6 weeks, this week on the right). The weakest comes first: tap a word to hear it.</p>
+      <p class="hint empty" id="sounds-empty" data-icon="chart">Read a few sentences and your sounds appear here.</p>
+      <div class="sounds" id="sounds"></div>
+    </div>
+    <div class="card" id="pace-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="clock">Reading speed</h3><span class="chip" id="pace-chip">No data yet</span></div>
+      <p class="hint" id="pace-text"></p>
+      <p class="hint empty" id="pace-empty" data-icon="clock">Words a minute show up after you read a few full sentences aloud.</p>
+      <div class="pace" id="pace" hidden></div>
     </div>
     <div class="stats">
       <div class="stat" data-icon="flame"><div class="n" id="st-streak">0</div><div class="l">day streak</div></div>
@@ -367,6 +424,22 @@
         <select id="set-country"></select>
       </label>
       <p class="hint" id="country-hint">Adds your country's own holidays, like its independence day. Automatic finds your country from this device's time zone; nothing is sent anywhere. The general holidays stay too.</p>
+      <div class="special" id="special">
+        <h4 data-icon="party">Your special dates</h4>
+        <p class="hint">Birthdays, anniversaries and other family days. On the day the app dresses up for it, with a greeting, colors, words to learn and a story about it; two days before, Today shows a countdown. They come back every year and are saved only on this device.</p>
+        <ul class="special-list" id="special-list"></ul>
+        <p class="hint empty" id="special-empty">No special dates yet.</p>
+        <div class="special-form">
+          <label class="field"><span>Name</span><input id="sd-name" maxlength="40" autocomplete="off" placeholder="Ana, or Mom and Dad"></label>
+          <label class="field"><span>What it is</span><select id="sd-kind"></select></label>
+          <label class="field"><span>Month</span><select id="sd-month"></select></label>
+          <label class="field"><span>Day</span><input id="sd-day" type="number" min="1" max="31" inputmode="numeric" placeholder="10"></label>
+          <label class="field"><span id="sd-year-l">Year of birth (optional)</span><input id="sd-year" type="number" min="1900" max="2200" inputmode="numeric" placeholder="2015"></label>
+          <label class="field"><span>Colors</span><select id="sd-palette"></select></label>
+        </div>
+        <div class="row"><button class="primary" id="sd-add">Add special date</button></div>
+        <p class="small" id="special-msg" role="status"></p>
+      </div>
       <label class="check"><input type="checkbox" id="set-es"> <span>Show Spanish translations</span></label>
       <p class="hint">Off: the story, vocabulary, exercises and Speak freely are shown in English only; pronunciation tips stay in Spanish. You can also switch it with Español in the reading bar.</p>
     </div>
@@ -376,6 +449,13 @@
       <p class="hint">XP comes from every sentence you read (more when it is understood well), the whole story, exercises, words you fix, cards you review and Speak freely. Reaching the goal keeps your streak glowing.</p>
       <label class="check"><input type="checkbox" id="set-sounds"> <span>Sound effects for XP, goals and badges</span></label>
       <p class="hint">Short chimes. They never play while the microphone is listening.</p>
+    </div>
+    <div class="card" id="remind-card">
+      <h3 data-icon="clock">Daily reminder</h3>
+      <label class="check"><input type="checkbox" id="set-remind"> <span>Remind me to practice on days I haven't yet</span></label>
+      <label class="field"><span>Time</span><input type="time" id="set-remind-time" value="19:00"></label>
+      <p class="hint" id="remind-hint"></p>
+      <p class="small" id="remind-msg" role="status"></p>
     </div>
     <div class="card">
       <h3 data-icon="database">Your data</h3>
@@ -418,6 +498,7 @@
       <div class="res-stat perf"><b id="res-perfect">0</b><span>at 100%</span></div>
       <div class="res-stat combo"><b id="res-combo">×0</b><span>best combo</span></div>
     </div>
+    <p class="hint res-pace" id="res-pace" hidden></p>
     <p class="res-streak" id="res-streak"><span class="rs-ic" data-icon="flame" aria-hidden="true"></span><span id="res-streak-t"></span></p>
     <div class="res-actions"><button class="primary cta" id="res-next">Continue</button><button id="res-again">Read it again</button></div>
   </div>

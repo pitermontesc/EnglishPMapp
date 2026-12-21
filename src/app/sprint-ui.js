@@ -1,7 +1,8 @@
 // Sound Sprint, the Play tab's word game: the lobby, a round of ten words and the end screen.
 import { app } from "./ctx.js";
 import * as G from "../game-ui.js";
-import { store } from "../platform/storage.js";
+import { store, deviceId } from "../platform/storage.js";
+import { bumpTally } from "../core/tally.js";
 import { norm, words, docId } from "../core/text.js";
 import { XP } from "../core/game.js";
 import { pickRound, syllables, saidIt, points, multiplier, wordXp, HEARTS, FAST_MS } from "../core/sprint.js";
@@ -121,7 +122,7 @@ export function sprintTake(text, how, okIdx) {
     spFloat("+" + pts, sp.fast ? "fast" : "");
     G.countTo($("sp-score"), sp.score - pts, sp.score, (v) => v.toLocaleString("en-US"));
     G.chime("ok", Math.min(sp.streak, 8) * 2);
-    app.session.sprint.xp = (app.session.sprint.xp || 0) + gx; app.saveSession();
+    bumpTally(app.session, "sprint", deviceId(), { xp: gx }); app.saveSession(); // per device, so two devices add up
     renderGame({ anchor: $("sp-word"), tune: "none" });
     sp.busy = true; spTop();
     const g = sp; setTimeout(() => { if (sp === g) nextWord(); }, 1050); // only for this round: Exit and Play again starts another
@@ -168,9 +169,7 @@ export function endSprint() {
   if (!sp) return;
   if (rec && rec.key === "sprint") stopRec("cancel");
   const prevBest = app.gameStats().sprintBest || 0, g = sp;
-  app.session.sprint.plays = (app.session.sprint.plays || 0) + 1;
-  app.session.sprint.best = Math.max(app.session.sprint.best || 0, g.score);
-  app.session.sprint.right = (app.session.sprint.right || 0) + g.right;
+  bumpTally(app.session, "sprint", deviceId(), { plays: 1, best: g.score, right: g.right });
   app.saveSession();
   sp = null;
   renderGame({ tune: "none" });

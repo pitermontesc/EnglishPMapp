@@ -1,0 +1,30 @@
+# Runs every test on each push and pull request, so a change that breaks the app never reaches the published web app.
+# The end-to-end drills use headless Chrome with a fake microphone, voice and Claude: nothing real is opened or called.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        run: npx vitest run
+      - name: End-to-end drills
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
+          npm run test:e2e
+        env:
+          TZ: America/La_Paz

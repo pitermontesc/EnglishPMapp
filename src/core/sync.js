@@ -3,8 +3,9 @@
 // stamp is when that record was last written on any device. The newer record wins; a day's
 // session read on two devices keeps the sentences, answers and missed words of both.
 import { accuracy } from "./text.js";
+import { mergeTallyOf } from "./tally.js";
 
-export const SYNC_COLLECTIONS = ["lessons", "sessions", "words", "vocab"];
+export const SYNC_COLLECTIONS = ["lessons", "sessions", "words", "vocab", "phrases"];
 
 // Stories bundled with the app are on every device already, so they are not sent.
 export function syncable(col, doc) { return !(col === "lessons" && doc && doc.source === "bundled"); }
@@ -28,14 +29,15 @@ export function mergeSession(a, ta, b, tb) {
   const missed = Array.from(new Set([...(older.missed || []), ...(newer.missed || [])]));
   const union = (k) => Array.from(new Set([...(older[k] || []), ...(newer[k] || [])]));
   const out = Object.assign({}, older, newer, { reads, drills, missed, speak: newer.speak || older.speak || "",
-    fixed: union("fixed"), reviews: union("reviews"), bonus: Math.max(Number(older.bonus) || 0, Number(newer.bonus) || 0) });
+    fixed: union("fixed"), reviews: union("reviews"), shadowed: union("shadowed"), bonus: Math.max(Number(older.bonus) || 0, Number(newer.bonus) || 0) });
   // Quests claimed, the chest and the best combo (only on sessions that have them).
   if (older.claimed || newer.claimed) out.claimed = union("claimed");
   if (older.chest || newer.chest) out.chest = true;
   if (older.combo || newer.combo) out.combo = Math.max(Number(older.combo) || 0, Number(newer.combo) || 0);
-  if (older.sprint || newer.sprint) {
-    const a = older.sprint || {}, b = newer.sprint || {}, max = (k) => Math.max(Number(a[k]) || 0, Number(b[k]) || 0);
-    out.sprint = { xp: max("xp"), best: max("best"), plays: max("plays"), right: max("right") };
+  // Sound Sprint and Dictation: counted per device, so rounds played on two devices the same day add up (core/tally.js).
+  for (const k of ["sprint", "dictation"]) {
+    const t = mergeTallyOf(older, newer, k);
+    if (t) { out[k] = t.totals; out[k + "By"] = t.by; }
   }
   out.accuracy = accuracy(reads);
   if (older.updatedAt && (!newer.updatedAt || older.updatedAt > newer.updatedAt)) out.updatedAt = older.updatedAt;

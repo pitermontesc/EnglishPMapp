@@ -4,6 +4,7 @@
 // greeting, a countdown and a few holiday words to learn. With reduced motion nothing falls or flies.
 
 import { localHolidays } from "./countries.js";
+import { cleanSpecial, specialHoliday } from "./core/special.js";
 
 // ---------- the calendar ----------
 const DAY = 86400000;
@@ -118,13 +119,18 @@ export const EVENTS = [
 // The countries' own holidays (countries.js): each has country, its code; flag: the stripes its hat wears.
 export const LOCAL = localHolidays(easter);
 export const holidaysOf = (country) => (country ? LOCAL.filter((h) => h.country === country) : []);
-export const byId = (id) => HOLIDAYS.find((h) => h.id === id) || EVENTS.find((h) => h.id === id) || LOCAL.find((h) => h.id === id) || null;
+// The learner's own special dates (core/special.js), set from Settings.
+let SPECIAL = [];
+export function setSpecialDates(list) { SPECIAL = (list || []).map(cleanSpecial).filter(Boolean).map(specialHoliday); }
+export const specialDates = () => SPECIAL;
+export const byId = (id) => HOLIDAYS.find((h) => h.id === id) || EVENTS.find((h) => h.id === id) || LOCAL.find((h) => h.id === id) || SPECIAL.find((h) => h.id === id) || null;
 
 // Where a holiday stands on a day: its nearest date and the days left until it (negative once it passed).
 function placed(h, date) {
   const t = midnight(date), y = t.getFullYear();
   const near = [y - 1, y, y + 1].map(h.day).reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a));
-  return Object.assign({}, h, { at: near, days: Math.round((near - t) / DAY) });
+  const out = Object.assign({}, h, { at: near, days: Math.round((near - t) / DAY) });
+  return h.place ? h.place(out) : out; // a special date's greeting depends on its year (an 11th birthday)
 }
 
 // The holiday whose look is on for this setting ("auto", "off" or a holiday's id to preview it), day and
@@ -134,11 +140,16 @@ export function holidayOn(setting, date = new Date(), country = null) {
   if (setting === "off") return null;
   const forced = byId(setting);
   if (forced) return placed(forced, date);
-  const t = midnight(date), ev = EVENTS.find((e) => t >= e.start && t <= e.end);
+  const t = midnight(date);
+  // The learner's own special date on its day comes first, then the one-off events.
+  const mine = SPECIAL.map((h) => placed(h, date)).find((h) => h.days === 0);
+  if (mine) return mine;
+  const ev = EVENTS.find((e) => t >= e.start && t <= e.end);
   if (ev) return Object.assign({}, ev, { at: t, days: 0 });
-  const live = [...HOLIDAYS, ...holidaysOf(country)].map((h) => placed(h, date)).filter((h) => h.days <= h.from && -h.days <= h.to);
+  const live = [...HOLIDAYS, ...holidaysOf(country), ...SPECIAL].map((h) => placed(h, date)).filter((h) => h.days <= h.from && -h.days <= h.to);
   if (!live.length) return null;
-  const rank = (h) => (h.country ? 0 : 10000) + (h.days >= 0 ? h.days : 1000 - h.days);
+  // The learner's own special date wins on its day; the days before, it counts like any other coming holiday.
+  const rank = (h) => (h.special && h.days === 0 ? -1 : (h.country ? 0 : 10000) + (h.days >= 0 ? h.days : 1000 - h.days));
   return live.reduce((a, b) => (rank(b) < rank(a) ? b : a));
 }
 
@@ -146,9 +157,9 @@ export function holidayOn(setting, date = new Date(), country = null) {
 export function nextHoliday(date = new Date(), country = null) {
   const t = midnight(date), y = t.getFullYear();
   let best = null;
-  for (const h of [...HOLIDAYS, ...holidaysOf(country)]) for (const yy of [y, y + 1]) {
+  for (const h of [...HOLIDAYS, ...holidaysOf(country), ...SPECIAL]) for (const yy of [y, y + 1]) {
     const at = h.day(yy), starts = new Date(at.getFullYear(), at.getMonth(), at.getDate() - h.from); // calendar days, so a DST change never shifts it
-    if (starts > t && (!best || starts < best.starts)) best = Object.assign({}, h, { at, starts, days: Math.round((at - t) / DAY) });
+    if (starts > t && (!best || starts < best.starts)) { best = Object.assign({}, h, { at, starts, days: Math.round((at - t) / DAY) }); if (h.place) best = h.place(best); }
   }
   return best;
 }

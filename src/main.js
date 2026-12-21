@@ -29,6 +29,11 @@ import { showLobby, sp, wireSprint } from "./app/sprint-ui.js";
 import { renderSettings, wireSettings } from "./app/settings-ui.js";
 import { pulledIn, refreshIfIdle, renderSync, syncMessage, syncNow, syncToken, wireSync } from "./app/sync-ui.js";
 import { dressUp } from "./app/holidays-ui.js";
+import { loadPhrases, notePhraseFor, renderPhrases } from "./app/phrases-ui.js";
+import { renderInsights } from "./app/insights-ui.js";
+import { dz, showDictLobby, wireDictationGame } from "./app/dictation-ui.js";
+import { wpm } from "./core/pace.js";
+import { startReminder, syncReminder } from "./app/reminder.js";
 
 let TODAY = dateKey(new Date()); // moves to the new day when the app stays open past midnight (see checkDay)
 const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the iOS build running on Apple Silicon)
@@ -36,7 +41,7 @@ const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the 
 // ---------- state ----------
 let sample = null;
 let lesson = null, lessonIsToday = false;
-const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 } });
+const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 }, sprintBy: {}, dictation: { xp: 0, best: 0, plays: 0, right: 0 }, dictationBy: {}, shadowed: [] });
 let session = newSession();
 let allSessions = [], troub = {}, vocabDocs = {};
 let booted = false; // true once the first story is on screen
@@ -216,7 +221,7 @@ function renderLesson() {
     li._p = p; li._score = score; li._live = live; li._actions = actions;
     box.appendChild(li);
     const prev = session.reads[idx];
-    if (prev) paintSentence(li, text, prev.heard, prev.ok);
+    if (prev) paintSentence(li, text, prev.heard, prev.ok, prev.ms);
   });
   const firstUnread = (lesson.sentences || []).findIndex((_, i) => !session.reads[i]);
   select(firstUnread < 0 ? 0 : firstUnread, { scroll: false });
@@ -308,7 +313,7 @@ async function readFrom(idx, id) {
     key: "s" + at, btn: $("r-read"), live: li._live, target, phrases: expectedPhrases(text),
     onRecState: (state) => setReadButton(state),
     onLive: (heard) => liveSentence(li, target, heard),
-    done: (heard, how, okIdx) => { gradeSentence(at, heard, okIdx); afterSentence(at, id, how); },
+    done: (heard, how, okIdx, ms) => { gradeSentence(at, heard, okIdx, ms); afterSentence(at, id, how); },
     onEmpty: () => { clearLive(li); if (session.reads[at]) paintSentence(li, text, session.reads[at].heard, session.reads[at].ok); if (flowAlive(id)) endFlow(); },
   });
 }
@@ -361,7 +366,8 @@ function liveSentence(li, target, heardText) {
 function clearLive(li) { tokensOf(li).forEach((sp) => sp.classList.remove("live-ok", "next")); }
 // A word counts as understood if the final text has it, or if it was recognized at some
 // moment during the take (okIdx: positions in the sentence).
-function paintSentence(li, text, heardText, okIdx) {
+// ms: how long the take lasted, for the reading speed (shown when it can be trusted).
+function paintSentence(li, text, heardText, okIdx, ms) {
   const target = words(text), res = align(target, words(heardText)), missed = [];
   const seen = new Set(okIdx || []);
   let k = 0, hit = 0;
@@ -376,6 +382,7 @@ function paintSentence(li, text, heardText, okIdx) {
   li._score.hidden = false; li._score.textContent = pct + "%";
   li._score.className = "chip score " + grade(pct);
   li._live.textContent = ""; li._live.classList.remove("idle", "listening"); li._live.append("Heard: ", el("b", "", heardText));
+  const pace = wpm(target.length, ms); if (pace) li._live.append(el("span", "pace", " · " + pace + " words/min"));
   const acts = li._actions; acts.textContent = "";
   const again = el("button", "pill quiet"); setButton(again, "mic", "Read again");
   again.onclick = (e) => { e.stopPropagation(); if (rec) return; const i = +li.dataset.idx; endFlow(); readFrom(i); };
@@ -384,15 +391,17 @@ function paintSentence(li, text, heardText, okIdx) {
   acts.hidden = false;
   return { hit, total: target.length, missed };
 }
-function gradeSentence(idx, heardText, okIdx) {
+function gradeSentence(idx, heardText, okIdx, ms) {
   const li = items()[idx], text = lesson.sentences[idx];
-  const g = paintSentence(li, text, heardText, okIdx);
+  const g = paintSentence(li, text, heardText, okIdx, ms);
   const prev = session.reads[idx], pct = percent(g.hit, g.total);
   const xp = Math.max(prev ? (prev.xp || readXp(prev.hit, prev.total)) : 0, readXp(g.hit, g.total));
   // Re-reading a sentence that already scored 90% today neither grows the combo nor pays its bonus again,
   // so one easy sentence read over and over cannot farm XP.
   const firstGood = !prev || percent(prev.hit, prev.total) < 90;
-  session.reads[idx] = { heard: heardText, hit: g.hit, total: g.total, ok: okIdx || [], xp };
+  session.reads[idx] = Object.assign({ heard: heardText, hit: g.hit, total: g.total, ok: okIdx || [], xp }, wpm(g.total, ms) ? { ms } : {});
+  // A sentence read below 90% comes back in Review, to be practiced after the voice (app/phrases-ui.js).
+  notePhraseFor(lesson, idx, pct, g.missed.map((m) => m.word));
   // Three or more sentences in a row at 90% or better: a combo, worth a little extra XP.
   let comboNote = "";
   if (pct < 90) combo = 0;
@@ -646,7 +655,7 @@ function goToCard(id) {
 }
 function saveSession() {
   if (!lesson) return;
-  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
+  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, sprintBy: session.sprintBy || {}, dictation: session.dictation, dictationBy: session.dictationBy || {}, shadowed: session.shadowed || [], size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
   let found = false; allSessions = allSessions.map((s) => { if (s.date === TODAY) { found = true; return body; } return s; }); if (!found) allSessions.push(body);
   save("sessions", TODAY, body);
 }
@@ -855,7 +864,8 @@ function storySig(L) { return L && Array.isArray(L.sentences) ? audioKey(L.sente
 // (as bonus), quests claimed, the chest, Sound Sprint, reviews and fixed words.
 function dayCarried(prev, prevLesson) {
   return Object.assign(newSession(), { fixed: prev.fixed || [], reviews: prev.reviews || [], claimed: prev.claimed || [], chest: !!prev.chest,
-    combo: prev.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.sprint), bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) });
+    combo: prev.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.sprint), sprintBy: prev.sprintBy || {},
+    dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.dictation), dictationBy: prev.dictationBy || {}, shadowed: prev.shadowed || [], bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) });
 }
 function lessonOf(id) { return (lesson && lesson.date === id) ? lesson : store.get("lessons", id) || undefined; }
 function gameStats() { return statsOf(allSessions, lessonOf, troub, vocabDocs, TODAY, goal()); }
@@ -1005,11 +1015,11 @@ function refreshAI() {
 function showDate() { $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); }
 function checkDay() {
   if (!booted || dateKey(new Date()) === TODAY) return;
-  if (rec || flow || sp) { setTimeout(checkDay, 15000); return; }
+  if (rec || flow || sp || dz) { setTimeout(checkDay, 15000); return; }
   TODAY = dateKey(new Date());
   showDate(); dressUp(); redrawBuddy();
   combo = 0; showCombo();
-  applyBundled(); loadFromStore();
+  applyBundled(); loadFromStore(); syncReminder();
 }
 
 // ---------- routing ----------
@@ -1025,7 +1035,9 @@ function route() {
   document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (h !== "today") { if (rec) stopRec("cancel"); endFlow(); }
   if (h === "settings") { renderSettings(); renderSync(); }
-  if (h === "review") renderHard();
+  if (h === "review") { renderHard(); renderPhrases(); }
+  if (h === "progress") renderInsights();
+  if (h === "play" && !dz) showDictLobby();
   if (statusKey === "nokey") $("status").hidden = h === "settings";
 }
 
@@ -1065,9 +1077,11 @@ function loadFromStore() {
   const mine = allSessions.find((s) => s.date === TODAY);
   session = !mine ? newSession()
     : (mine.lesson === lesson.date && (!mine.sig || mine.sig === storySig(lesson)))
-      ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint) }
+      ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint), sprintBy: mine.sprintBy || {},
+        dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.dictation), dictationBy: mine.dictationBy || {}, shadowed: mine.shadowed || [] }
       : dayCarried(mine, lessonOf(mine.lesson)); // today's reads were on another story: keep what the day earned
-  renderLesson(); seedVocab(); renderDue(); renderHard(); renderProgress();
+  loadPhrases();
+  renderLesson(); seedVocab(); renderDue(); renderHard(); renderPhrases(); renderProgress();
   renderGame({ silent: true });
   if (lessonIsToday && lesson.scenesPending && sample && Array.isArray(lesson.sentences)) {
     // Ask for the pictures once: a reload while they are being drawn only shows the placeholder again.
@@ -1090,7 +1104,7 @@ async function init() {
   $("done-fix").onclick = () => goToCard("fix-card");
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
-  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint();
+  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame();
   dressUp();
   $("hol-word").onclick = () => { const w = $("hol-en").textContent; if (w) say(w); };
   mountBuddy($("buddy")); showBuddy(getSetting("buddy", true));
@@ -1109,6 +1123,7 @@ async function init() {
   loadFromStore();
   route();
   showFirstSentence();
+  startReminder();
   setTimeout(greet, 700);
   booted = true;
   setInterval(checkDay, 60000);

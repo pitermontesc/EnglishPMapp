@@ -133,7 +133,7 @@ export async function startServer(port) {
 // A fresh browser profile (its own localStorage) with the stand-ins installed.
 export async function openBrowser(cfg, opts = {}) {
   const profile = mkdtempSync(join(tmpdir(), "de-e2e-"));
-  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile, args: ["--no-first-run", "--no-default-browser-check", "--window-size=1100,1000"], defaultViewport: { width: 1100, height: 1000 } });
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile, args: ["--no-first-run", "--no-default-browser-check", "--window-size=1100,1000", ...(process.env.CI ? ["--no-sandbox"] : [])], defaultViewport: { width: 1100, height: 1000 } });
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));

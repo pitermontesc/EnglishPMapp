@@ -784,7 +784,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("the level card shows the XP toward level 2", (await h.text("#pg-lvl")) === "1" && /XP to level 2/.test(await h.text("#pg-lvl-text")) && /XP in total/.test(await h.text("#pg-total")));
     check("the streak card shows today with a flame", (await h.text("#pg-streak")) === "1" && await page.$eval("#pg-week .day.today", (d) => d.classList.contains("met")));
     check("the activity map has 12 weeks and today is shaded", (await page.$$("#heat i")).length === 84 && await page.$eval("#heat i.today", (e) => !e.classList.contains("s0")));
-    check("16 badges, the unlocked ones lit", (await page.$$("#badges .badge")).length === 16 && (await page.$$("#badges .badge.done")).length >= 2 && (await h.text("#badge-chip")).endsWith("of 16"));
+    check("18 badges, the unlocked ones lit", (await page.$$("#badges .badge")).length === 18 && (await page.$$("#badges .badge.done")).length >= 2 && (await h.text("#badge-chip")).endsWith("of 18"));
     const total = await xpNow();
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#heat"); await h.pause(500);
     check("reopening the app keeps the XP and shows no toast again", (await xpNow()) === total && (await page.$$(".toast")).length === 0);

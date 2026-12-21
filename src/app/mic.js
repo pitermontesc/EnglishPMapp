@@ -5,6 +5,7 @@ import { getSetting } from "../platform/storage.js";
 import { createDictation, diag } from "../platform/speech.js";
 import { setBuddy, reactBuddy } from "../buddy.js";
 import { words, expectedPhrases as phrasesOf } from "../core/text.js";
+import { spokenMs } from "../core/pace.js";
 import { pauseFactor as factorOf, takeProgress, silenceWait, createVoiceMeter, bestShown } from "../core/take.js";
 import { refreshIfIdle } from "./sync-ui.js";
 
@@ -22,7 +23,7 @@ export function micHelp() {
   if (app.PLATFORM === "web") return "Reading aloud needs speech recognition: open the app in Google Chrome, or use the Mac app.";
   return "Speech recognition is not available on this device. Check that dictation is enabled in the system settings.";
 }
-// One recording at a time. o = { key, btn, live, done(text, how), target?, onLive?(text), onEmpty?(),
+// One recording at a time. o = { key, btn, live, done(text, how, okIdx, ms), target?, onLive?(text), onEmpty?(),
 // onRecState?(state) with state "rec" | "closing" | "idle" }.
 // With a target sentence the take stops by itself: right after its last word is heard,
 // or after a short silence once the learner has started speaking.
@@ -76,6 +77,10 @@ export function onHeard() {
   p.okIdx.forEach((i) => rec.okSet.add(i));
   if (p.okIdx.length >= rec.bestOk) { rec.bestOk = p.okIdx.length; rec.bestText = text; }
   if (rec.stopping) return; // results that arrive while closing only update the text
+  // For the reading speed: when the first word was recognized and when the last new one was.
+  const n = words(text).length, now = Date.now();
+  if (!rec.t0) rec.t0 = now;
+  if (n > (rec.n || 0)) { rec.n = n; rec.t1 = now; }
   if (!rec.spoke) { rec.spoke = true; clearTimeout(rec.timers.quiet); }
   clearTimeout(rec.timers.silence);
   const wait = silenceWait(p.finished, p.coverage, pauseFactor());
@@ -88,6 +93,7 @@ export function onHeard() {
 export function onLevel(level) {
   if (!rec || rec.stopping) return;
   const v = rec.meter.update(level, Date.now());
+  if (v.voice) { if (!rec.v0) rec.v0 = Date.now(); rec.v1 = Date.now(); } // first and last sound of the voice
   // The button's ring follows the voice, so the learner can see the microphone hearing them.
   rec.btn.classList.add("metered");
   rec.btn.style.setProperty("--lvl", v.ring.toFixed(2));
@@ -147,7 +153,7 @@ export function finishRec(reason) {
   // Show and grade Apple's most complete version of the take when the final text lost words.
   const shown = bestShown(r.target, text, words(text), r.bestText, r.bestOk);
   diag("app grade", shown, shown !== text ? "(final was: " + text + ")" : "");
-  r.done(shown, r.how, Array.from(r.okSet));
+  r.done(shown, r.how, Array.from(r.okSet), spokenMs(r));
 }
 // Simple start/stop toggle used by the word rows and Speak freely.
 export function toggleRec(o) {
