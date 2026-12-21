@@ -171,7 +171,7 @@ try {
 
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 } catch (e) {
-  check("the drill ran to the end", false, e.message);
+  check("the drill ran to the end", false, (e.stack || e.message).split("\n").slice(0, 4).join(" | "));
   await page.screenshot({ path: join(tmpdir(), "de-e2e-extras-failure.png") }).catch(() => {});
   console.log("  screenshot: " + join(tmpdir(), "de-e2e-extras-failure.png"));
 } finally {
