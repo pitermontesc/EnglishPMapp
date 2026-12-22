@@ -53,6 +53,7 @@ jobs:
             mkdir -p ~/.android
             echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
             echo "Signing with the keystore from ANDROID_DEBUG_KEYSTORE."
+            keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 "SHA256:"
           else
             echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: this APK is signed with a new debug key and will not install over an earlier one."
           fi
