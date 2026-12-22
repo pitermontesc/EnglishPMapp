@@ -100,7 +100,7 @@ export function sprintSay() {
   if (rec) { if (rec.key === "sprint") stopRec("manual"); return; }
   const e = spWord(), pressed = Date.now();
   sp.fast = sp.attempt === 1 && sp.readyAt > 0 && pressed - sp.readyAt <= FAST_MS;
-  startRec({ key: "sprint", btn: $("sp-mic"), live: $("sp-heard"), target: words(e.word), phrases: expectedPhrases(e.word), done: sprintTake });
+  startRec({ key: "sprint", btn: $("sp-mic"), live: $("sp-heard"), target: words(e.word), phrases: expectedPhrases(e.word), quiet: 5000, short: true, done: sprintTake });
 }
 export function spFloat(text, cls) {
   const f = el("span", "sp-pts " + (cls || ""), text); $("sp-card").appendChild(f);

@@ -77,7 +77,7 @@ async function shadow(p, btn, live, row) {
   setButton(btn, "mic", "Repeat");
   if (how !== "end") { live.textContent = ""; return; }
   const target = words(p.text);
-  startRec({ key: "ph" + p.id, btn, live, target, phrases: expectedPhrases(p.text), record: true,
+  startRec({ key: "ph" + p.id, btn, live, target, phrases: expectedPhrases(p.text), record: true, quiet: 6000,
     done: (heard, how2, okIdx, ms, clip) => {
       keepClip(p.text, clip);
       const res = align(target, words(heard)), seen = new Set(okIdx || []);

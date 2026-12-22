@@ -72,7 +72,7 @@ function mistakeRow(m) {
   say.onclick = () => {
     if (rec) { if (rec.key === "mk" + m.id) stopRec("manual"); return; }
     if (!dict) { app.status(micHelp(), { key: "nomic" }); return; }
-    startRec({ key: "mk" + m.id, btn: say, live, target: words(m.fix), phrases: expectedPhrases(m.fix), record: true,
+    startRec({ key: "mk" + m.id, btn: say, live, target: words(m.fix), phrases: expectedPhrases(m.fix), record: true, quiet: 6000,
       done: (heard, how, okIdx, ms, clip) => {
         keepClip(m.fix, clip);
         const pct = scoreFix(m.fix, heard), right = pct >= GOOD;

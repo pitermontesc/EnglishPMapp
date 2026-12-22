@@ -51,7 +51,7 @@ function row(text, idx) {
     if (rec) { if (rec.key === "own" + idx) stopRec("manual"); return; }
     if (!dict) { app.status(micHelp(), { key: "nomic" }); return; }
     const target = words(text);
-    startRec({ key: "own" + idx, btn: read, live, target, phrases: expectedPhrases(text), record: true,
+    startRec({ key: "own" + idx, btn: read, live, target, phrases: expectedPhrases(text), record: true, quiet: 6000,
       done: (heard, how, okIdx, ms, clip) => {
         keepClip(text, clip);
         const res = align(target, words(heard)), seen = new Set(okIdx || []);

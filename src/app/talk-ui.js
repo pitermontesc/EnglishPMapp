@@ -108,7 +108,8 @@ function answer() {
   if (rec) { if (rec.key === "talk") stopRec("manual"); return; }
   if (!dict) { app.status(micHelp(), { key: "nomic" }); return; }
   const me = talk;
-  startRec({ key: "talk", btn: $("talk-mic"), live: $("talk-live"), onRecState: setMic,
+  // The answer is sent by itself after a pause (Done sends it at once).
+  startRec({ key: "talk", btn: $("talk-mic"), live: $("talk-live"), onRecState: setMic, free: 2500,
     done: (text) => {
       if (talk !== me) return;
       me.history.push({ by: "you", text });

@@ -27,7 +27,8 @@ export function micHelp() {
 }
 // One recording at a time. o = { key, btn, live, done(text, how, okIdx, ms, clip), target?, onLive?(text), onEmpty?(),
 // onRecState?(state) with state "rec" | "closing" | "idle", record?, quiet?, short? }. quiet: ms of silence before a take
-// where nothing was said gives up (default 10 s); short: a single word, so the take closes soon after any speech. With record (and Settings → Reading allowing it)
+// where nothing was said gives up (default 10 s); short: a single word, so the take closes soon after any speech;
+// free: ms of silence that end a take of free speech (no target), once something was said. With record (and Settings → Reading allowing it)
 // the learner's voice is recorded too: clip is a Promise of the recording (or null), for Hear yourself (app/voice-ui.js).
 // With a target sentence the take stops by itself: right after its last word is heard,
 // or after a short silence once the learner has started speaking.
@@ -44,6 +45,8 @@ export function startRec(o) {
   if (o.target) {
     rec.timers.quiet = setTimeout(() => stopWhenQuiet("quiet"), (o.quiet || 10000) * pauseFactor()); // nothing said at all
     rec.timers.max = setTimeout(() => stopRec("auto", "max time for this sentence"), (10000 + o.target.length * 1200) * pauseFactor());
+  } else if (o.free) {
+    rec.timers.quiet = setTimeout(() => stopWhenQuiet("quiet"), (o.quiet || 8000) * pauseFactor()); // nothing said at all
   }
   setBuddy("listen");
   diag("app start take", o.key, o.target ? o.target.join(" ") : "", { pause: getSetting("pause", "long"), expect: getSetting("expectWords", true), handsFree: app.prefs.handsFree, listenFirst: app.prefs.listenFirst });
@@ -76,6 +79,13 @@ export function onHeard() {
   const text = heardSoFar();
   if (rec.onLive) rec.onLive(text);
   else if (rec.live) rec.live.textContent = text || "Listening…";
+  if (rec.free && text && !rec.target && !rec.stopping) {
+    // Free speech (Speak freely, a conversation): a pause this long after speaking ends the take.
+    if (!rec.spoke) { rec.spoke = true; clearTimeout(rec.timers.quiet); }
+    clearTimeout(rec.timers.silence);
+    rec.timers.silence = setTimeout(() => stopWhenQuiet("silence"), rec.free * pauseFactor());
+    return;
+  }
   if (!rec.target || !text) return;
   // Apple re-ranks its text when the take ends and sometimes drops or changes a word it had
   // already recognized (most often the last one). Keep every word recognized at any moment.

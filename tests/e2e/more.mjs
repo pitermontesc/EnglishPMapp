@@ -92,8 +92,9 @@ try {
   await go("today");
   await say("Last year we launch a new checkout and the customers was happy");
   await page.$eval("#speak-rec", (b) => b.scrollIntoView({ block: "center" }));
-  await page.click("#speak-rec"); await pause(1300); await page.click("#speak-rec");
-  await page.waitForFunction(() => document.getElementById("speak-text").textContent.includes("checkout"));
+  await page.click("#speak-rec"); // no Stop: a pause ends the take by itself
+  await page.waitForFunction(() => document.getElementById("speak-text").textContent.includes("checkout"), { timeout: 12000 });
+  check("Speak freely stops by itself after a pause", (await text("#speak-rec")) === "Start speaking");
   await page.click("#speak-fb");
   await waitText("#speak-feedback", /mistake notebook/, 15000);
   const fb = await text("#speak-feedback");
@@ -136,7 +137,8 @@ try {
   check("Finish waits for two answers", await page.$eval("#talk-finish", (b) => b.disabled));
   for (const [i, line] of ["yesterday I fixed the login bug and I am agree with the plan", "nothing blocks me right now"].entries()) {
     await say(line);
-    await page.click("#talk-mic"); await pause(line.split(" ").length * 70 + 400); await page.click("#talk-mic");
+    await page.click("#talk-mic");
+    if (i === 0) { await pause(line.split(" ").length * 70 + 400); await page.click("#talk-mic"); } // Done sends it at once; the second answer goes by itself after a pause
     await page.waitForFunction((n) => document.querySelectorAll("#talk-log .bubble.bot").length === n + 2 && !document.querySelector("#talk-log .bubble.bot:last-child .bb-text").textContent.includes("…") && !document.getElementById("talk-mic").disabled, { timeout: 10000 }, i);
   }
   const turns = (await claude()).filter((c) => c.prompt.includes("You are role-playing"));
