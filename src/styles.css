@@ -1457,3 +1457,62 @@ button.sp-quit:hover:not(:disabled) { color: var(--head); }
   .snd-weeks { grid-column: 1 / -1; }
   .special-row { flex-wrap: wrap; }
 }
+
+/* Hear yourself: your recording, then Compare (your recording and the model voice). */
+.clip-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; vertical-align: middle; }
+.clip-btns button { font-family: var(--font-ui); letter-spacing: 0; }
+.clip-btns button.playing { border-color: var(--accent); color: var(--accent-text); }
+
+/* The mistake notebook (Review). */
+.mistake { border-top: 1px solid var(--line); padding: 14px 0; display: flex; flex-direction: column; gap: 8px; }
+.mistake:first-child { border-top: 0; padding-top: 4px; }
+.mk-k { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--label); margin-right: 6px; }
+.mk-said { font-family: var(--font-story); font-size: 17px; }
+.mk-said s { color: var(--miss-text); text-decoration-color: var(--miss); text-decoration-thickness: 1.5px; }
+.mk-why { color: var(--muted); }
+.mk-answer { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-left: 3px solid var(--good); background: rgba(89, 199, 178, .06); border-radius: 0 8px 8px 0; }
+.mk-fix { font-family: var(--font-story); font-size: 18px; line-height: 1.6; }
+.mk-fix .sw { font-family: inherit; font-size: inherit; }
+.mistake .live { font-family: var(--font-mono); font-size: 13px; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
+.fb-saved { color: var(--good); margin-top: 8px; white-space: normal; }
+
+/* Conversations (Play). */
+.talk h2 { margin: 6px 0; }
+.talk-scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+button.talk-scene { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; text-align: left; border-radius: 12px; min-height: 64px; }
+.ts-t { font-weight: 700; color: var(--head); }
+.ts-es { font-size: 12px; color: var(--muted); }
+.talk .sp-top { justify-content: flex-start; gap: 14px; }
+.talk-title { color: var(--head); }
+.talk-log { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; padding: 12px 2px; scroll-behavior: smooth; }
+.bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.bubble.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line-2); border-bottom-left-radius: 4px; }
+.bubble.you { align-self: flex-end; background: var(--accent-soft); border: 1px solid rgba(220, 194, 131, .35); border-bottom-right-radius: 4px; }
+.bb-text { font-family: var(--font-story); font-size: 16px; line-height: 1.5; color: var(--ink); }
+.talk-ctl { justify-content: center; margin-top: 6px; }
+.talk .feedback { margin-top: 10px; }
+
+/* Listening (Play). */
+.listen h2 { margin: 2px 0; }
+.ls-title { font-weight: 600; color: var(--head); }
+.ls-text { padding: 10px 14px; border: 1px dashed var(--line-2); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; font-family: var(--font-story); }
+.ls-q { margin-top: 6px; }
+#ls-play.playing { background: var(--surface-2); color: var(--accent-text); border-color: var(--accent); }
+
+/* Your own text (Play). */
+.own h2 { margin: 2px 0; }
+#own-input { width: 100%; font-family: var(--font-story); font-size: 16px; line-height: 1.5; resize: vertical; }
+.own-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.own-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+.own-row:first-child { border-top: 0; }
+.own-n { grid-row: span 3; font-family: var(--font-mono); font-size: 13px; color: var(--label); padding-top: 3px; }
+.own-text { font-family: var(--font-story); font-size: 17px; line-height: 1.6; }
+.own-text .sw { font-family: inherit; font-size: inherit; cursor: pointer; }
+.own-row .live { font-family: var(--font-mono); font-size: 13px; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .bubble { max-width: 92%; } }
+.field textarea { font-weight: 400; color: var(--ink); background: rgba(255, 255, 255, .04); border: 1px solid var(--line-2); border-radius: var(--r-control); padding: 8px 10px; }
+.field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.field textarea::placeholder { color: #8a8a8a; }
+/* The views sit in one main landmark; each has a heading for screen readers only. */
+main.views { display: flex; flex-direction: column; gap: 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

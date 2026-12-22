@@ -17,6 +17,7 @@ import { currentHoliday, holidayColors, holidayGreeting } from "./season.js";
 import { tappedWord, audioKey } from "./core/audiokey.js";
 import { createAI, warmUp, DEFAULT_MODEL } from "./platform/ai.js";
 import STARTER from "./lessons/starter.json";
+import BUNDLED_KEYS from "virtual:bundled-keys";
 import { words, docId, align, alignPrefix, accuracy as accuracyOf, percent, grade, dateKey, addDays, nextReview, streak as streakOf } from "./core/text.js";
 import { readXp, storyXp, statsOf, starsOf, GOALS, DEFAULT_GOAL, XP } from "./core/game.js";
 import * as G from "./game-ui.js";
@@ -34,6 +35,15 @@ import { renderInsights } from "./app/insights-ui.js";
 import { dz, showDictLobby, wireDictationGame } from "./app/dictation-ui.js";
 import { wpm } from "./core/pace.js";
 import { startReminder, syncReminder } from "./app/reminder.js";
+import { keepClip, clipButtons, stopClip } from "./app/voice-ui.js";
+import { loadMistakes, noteMistakesFor, renderMistakes, openFixes } from "./app/mistakes-ui.js";
+import { splitFeedback, visibleFeedback, FIXES_MARK } from "./core/mistakes.js";
+import { storyLevel, voiceRate, adaptBeforeStory } from "./app/level-ui.js";
+import { levelPrompt } from "./core/level.js";
+import { LISTEN_SPEC } from "./core/listen.js";
+import { talk, showTalkLobby, renderTalkLobby, wireTalk } from "./app/talk-ui.js";
+import { renderListen, stopListen, wireListen } from "./app/listen-ui.js";
+import { renderOwn, wireOwn } from "./app/own-ui.js";
 
 let TODAY = dateKey(new Date()); // moves to the new day when the app stays open past midnight (see checkDay)
 const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the iOS build running on Apple Silicon)
@@ -41,7 +51,7 @@ const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the 
 // ---------- state ----------
 let sample = null;
 let lesson = null, lessonIsToday = false;
-const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 }, sprintBy: {}, dictation: { xp: 0, best: 0, plays: 0, right: 0 }, dictationBy: {}, shadowed: [] });
+const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 }, sprintBy: {}, dictation: { xp: 0, best: 0, plays: 0, right: 0 }, dictationBy: {}, shadowed: [], talks: [], corrected: [], own: [], listen: null });
 let session = newSession();
 let allSessions = [], troub = {}, vocabDocs = {};
 let booted = false; // true once the first story is on screen
@@ -100,6 +110,7 @@ function say(text, rate) {
   // The voice must never play into an open microphone and count as the learner's speech. A reading the
   // take belonged to ends too, so the next Read starts a take instead of only closing the old reading.
   if (rec) { const sentence = isSentenceTake(rec); stopRec("cancel"); if (sentence) endFlow(); }
+  stopClip(); // the learner's recording and the voice never play over each other
   const n = ++saySeq, p = speak(text, rate || 1);
   setBuddy("talk", { text: String(text), cps: 14 * (rate || 1) });
   followVoice(text, n);
@@ -124,7 +135,7 @@ function followVoice(text, n) {
   };
   requestAnimationFrame(step);
 }
-function stopAudio() { stopSpeech(); }
+function stopAudio() { stopSpeech(); stopClip(); }
 // A Listen button turns into Stop while its audio plays; pressing it again stops the audio.
 // Any other audio that starts (another Listen, Play story, reading) also puts it back to Listen.
 let listening = null; // the Listen button whose audio is playing
@@ -147,7 +158,8 @@ function listenButton(btn, text, rate, before) {
 let active = 0;
 let flow = null, flowSeq = 0; // automated run: { id, kind: "read" | "play" }
 const prefs = { handsFree: true, listenFirst: false, slow: false, showEs: true };
-function rate() { return prefs.slow ? 0.75 : 1; }
+// The model voice: slow at three-quarter speed, otherwise at the pace of the story's level (app/level-ui.js).
+function rate() { return prefs.slow ? 0.75 : voiceRate(); }
 function items() { return $("sentences").children; }
 function count() { return (lesson && lesson.sentences || []).length; }
 
@@ -231,6 +243,7 @@ function renderLesson() {
   $("speak-text").textContent = session.speak || "";
   $("speak-feedback").hidden = true;
   renderFocus(); renderVocab(); renderDrills(); renderFix(); updateAcc(); updateAIButtons();
+  stopListen(); renderListen(); // Listening (Play) is about the story on screen
 }
 function select(idx, opts = {}) {
   const n = count(); if (!n) return;
@@ -310,10 +323,10 @@ async function readFrom(idx, id) {
   const li = items()[active], target = words(text), at = active;
   li._actions.hidden = true;
   startRec({
-    key: "s" + at, btn: $("r-read"), live: li._live, target, phrases: expectedPhrases(text),
+    key: "s" + at, btn: $("r-read"), live: li._live, target, phrases: expectedPhrases(text), record: true,
     onRecState: (state) => setReadButton(state),
     onLive: (heard) => liveSentence(li, target, heard),
-    done: (heard, how, okIdx, ms) => { gradeSentence(at, heard, okIdx, ms); afterSentence(at, id, how); },
+    done: (heard, how, okIdx, ms, clip) => { keepClip(text, clip); gradeSentence(at, heard, okIdx, ms); afterSentence(at, id, how); },
     onEmpty: () => { clearLive(li); if (session.reads[at]) paintSentence(li, text, session.reads[at].heard, session.reads[at].ok); if (flowAlive(id)) endFlow(); },
   });
 }
@@ -387,6 +400,7 @@ function paintSentence(li, text, heardText, okIdx, ms) {
   const again = el("button", "pill quiet"); setButton(again, "mic", "Read again");
   again.onclick = (e) => { e.stopPropagation(); if (rec) return; const i = +li.dataset.idx; endFlow(); readFrom(i); };
   acts.appendChild(again);
+  const mine = clipButtons(text, rate); if (mine) acts.appendChild(mine); // Hear yourself, Compare
   if (missed.length) acts.appendChild(el("span", "hint", "Tap a red word to hear it."));
   acts.hidden = false;
   return { hit, total: target.length, missed };
@@ -655,7 +669,7 @@ function goToCard(id) {
 }
 function saveSession() {
   if (!lesson) return;
-  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, sprintBy: session.sprintBy || {}, dictation: session.dictation, dictationBy: session.dictationBy || {}, shadowed: session.shadowed || [], size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
+  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, sprintBy: session.sprintBy || {}, dictation: session.dictation, dictationBy: session.dictationBy || {}, shadowed: session.shadowed || [], talks: session.talks || [], corrected: session.corrected || [], own: session.own || [], listen: session.listen || null, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
   let found = false; allSessions = allSessions.map((s) => { if (s.date === TODAY) { found = true; return body; } return s; }); if (!found) allSessions.push(body);
   save("sessions", TODAY, body);
 }
@@ -841,9 +855,17 @@ function wireSpeak() {
       "2) Corrections: up to 4 lines, each as: what they said -> a natural correction (brief reason in Spanish). Watch articles, third-person -s, tenses, prepositions and word order.\n" +
       "3) Upgrade: 2 phrases they used, each rewritten with a C1/C2 word or idiom.\n" +
       "4) One sentence for them to repeat aloud now.\n" +
-      "5) One line in Spanish starting with \"Consejo:\" with the single most useful tip for next time, with a short English example.";
-    sample.ask(prompt, { effort: "low", onText: (u) => { out.textContent = u.text; } })
-      .then(() => { feedbacking = false; b.disabled = false; })
+      "5) One line in Spanish starting with \"Consejo:\" with the single most useful tip for next time, with a short English example.\n" +
+      "Then, on a new line, write " + FIXES_MARK + " followed by a JSON array with the same corrections as objects {\"said\",\"fix\",\"why\"} (why in Spanish), or [] if there are none.";
+    // The corrections after the marker go to the mistake notebook (Review); the marker itself is never shown.
+    sample.ask(prompt, { effort: "low", onText: (u) => { out.textContent = visibleFeedback(u.text); } })
+      .then((full) => {
+        feedbacking = false; b.disabled = false;
+        const fb = splitFeedback(full);
+        out.textContent = fb.shown;
+        const n = noteMistakesFor(fb.fixes, "speak");
+        if (n) out.appendChild(el("p", "fb-saved small", (n === 1 ? "1 correction was added to your mistake notebook. Practice it in Review." : n + " corrections were added to your mistake notebook. Practice them in Review.")));
+      })
       .catch((e) => { feedbacking = false; out.textContent = aiError(e, "The feedback"); b.disabled = false; });
   };
 }
@@ -861,11 +883,11 @@ function goal() { const g = +getSetting("dailyGoal", DEFAULT_GOAL); return GOALS
 // Tells two stories apart even when they share a date (two devices can each write today's story).
 function storySig(L) { return L && Array.isArray(L.sentences) ? audioKey(L.sentences.join(" ")) : ""; }
 // A fresh session for a new story that keeps what the day already earned: the XP of the story read before
-// (as bonus), quests claimed, the chest, Sound Sprint, reviews and fixed words.
+// and its listening answers (as bonus), quests claimed, the chest, the games, conversations, reviews and fixed words.
 function dayCarried(prev, prevLesson) {
   return Object.assign(newSession(), { fixed: prev.fixed || [], reviews: prev.reviews || [], claimed: prev.claimed || [], chest: !!prev.chest,
     combo: prev.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.sprint), sprintBy: prev.sprintBy || {},
-    dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.dictation), dictationBy: prev.dictationBy || {}, shadowed: prev.shadowed || [], bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) });
+    dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.dictation), dictationBy: prev.dictationBy || {}, shadowed: prev.shadowed || [], talks: prev.talks || [], corrected: prev.corrected || [], own: prev.own || [], bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) + (Number(prev.listen && prev.listen.right) || 0) * XP.listen }); // listening answers belong to the old story: their XP stays as bonus
 }
 function lessonOf(id) { return (lesson && lesson.date === id) ? lesson : store.get("lessons", id) || undefined; }
 function gameStats() { return statsOf(allSessions, lessonOf, troub, vocabDocs, TODAY, goal()); }
@@ -954,20 +976,24 @@ function makeLesson() {
   making = true;
   const b = $("make-lesson"); b.hidden = false; b.disabled = true; b.textContent = "Writing your story…";
   status("Claude is writing today's story. This can take up to a minute.");
+  adaptBeforeStory(); // automatic difficulty: may move one step after the last finished stories
+  const lv = levelPrompt(storyLevel()), fixes = openFixes();
   const hard = hardList().slice(0, 8).map((t) => t.word).join(", ") || "none yet";
   const recent = store.all("lessons").sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 7).map((l) => l.title).filter(Boolean).join("; ") || "none";
-  const prompt = "Create today's English lesson for a Spanish-speaking senior QA engineer practising reading aloud. Level: natural C1 prose with exactly 7 C2-level words. " +
-    "Topic: alternate between everyday life and software/QA work" + (currentHoliday() ? " (" + currentHoliday().story + ")" : "") + "; avoid these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling.\n" +
+  const prompt = "Create today's English lesson for a Spanish-speaking senior QA engineer practising reading aloud. Level: " + lv.prose + ". " +
+    "Topic: alternate between everyday life and software/QA work" + (currentHoliday() ? " (" + currentHoliday().story + ")" : "") + "; avoid these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling." +
+    (fixes.length ? " Where it fits naturally, use these correct forms the learner is practicing: " + fixes.join("; ") + "." : "") + "\n" +
     "Reply with only a JSON object with these fields:\n" +
-    '"title": string; "level": "C1 + C2 words"; "topic": string;\n' +
-    '"sentences": array of 9 to 11 sentences forming one story (12 to 22 words each);\n' +
+    '"title": string; "level": "' + lv.label + '"; "topic": string;\n' +
+    '"sentences": array of ' + lv.count + ' sentences forming one story (' + lv.len + ' words each);\n' +
     '"sentencesEs": array with a natural Latin American Spanish translation of each sentence, same order;\n' +
-    '"vocab": array of 7 objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation),"icon" (one emoji that pictures the word)};\n' +
+    '"vocab": array of ' + lv.rare + ' objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation),"icon" (one emoji that pictures the word)};\n' +
     '"hard": array of 5 or 6 other words from the story (not in vocab) that Spanish speakers often mispronounce, such as silent letters, -ed endings, th, schwa or stress traps, each {"word" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS)};\n' +
     '"focus": {"title" (one pronunciation point present in the story),"tip" (2 sentences in Spanish),"items": array of 5 to 7 {"text" (word or minimal pair from the story),"note" (IPA and a 3 to 6 word cue)}};\n' +
     '"drills": array of 4 {"prompt" (sentence with ____ for one vocab word),"options" (4 strings),"answer" (one of the options),"why" (one short sentence),"whyEs" (one or two sentences IN SPANISH explaining the answer and why the other options do not fit)};\n' +
     '"speak": one open question related to the story;\n' +
-    '"speakHelpEs": IN SPANISH, one sentence on how to structure the answer plus 3 useful English phrases, each followed by its Spanish meaning in parentheses.';
+    '"speakHelpEs": IN SPANISH, one sentence on how to structure the answer plus 3 useful English phrases, each followed by its Spanish meaning in parentheses;\n' +
+    LISTEN_SPEC + ".";
   // The story streams in field order; the button says which part Claude is on, so the wait never looks stuck.
   const steps = [["sentences", "Writing the story…"], ["vocab", "Picking the words…"], ["focus", "Adding the exercises…"]];
   // The pictures are a second request. It starts as soon as the story's sentences have streamed in,
@@ -1015,11 +1041,11 @@ function refreshAI() {
 function showDate() { $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); }
 function checkDay() {
   if (!booted || dateKey(new Date()) === TODAY) return;
-  if (rec || flow || sp || dz) { setTimeout(checkDay, 15000); return; }
+  if (rec || flow || sp || dz || talk) { setTimeout(checkDay, 15000); return; }
   TODAY = dateKey(new Date());
   showDate(); dressUp(); redrawBuddy();
   combo = 0; showCombo();
-  applyBundled(); loadFromStore(); syncReminder();
+  applyBundled().then(() => { loadFromStore(); syncReminder(); });
 }
 
 // ---------- routing ----------
@@ -1035,9 +1061,11 @@ function route() {
   document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (h !== "today") { if (rec) stopRec("cancel"); endFlow(); }
   if (h === "settings") { renderSettings(); renderSync(); }
-  if (h === "review") { renderHard(); renderPhrases(); }
+  if (h === "review") { renderHard(); renderPhrases(); renderMistakes(); }
   if (h === "progress") renderInsights();
   if (h === "play" && !dz) showDictLobby();
+  if (h === "play") { if (!talk) showTalkLobby(); else renderTalkLobby(); renderListen(); renderOwn(); }
+  if (h !== "play" && changed) stopListen();
   if (statusKey === "nokey") $("status").hidden = h === "settings";
 }
 
@@ -1046,12 +1074,18 @@ function route() {
 // a version that carries them opens. A different story that was already read on that date is left
 // alone, so the results saved for it still match its sentences. A file with a higher "rev" is an
 // update (for example, illustrations added): it only replaces the same story, never another one.
-const BUNDLED = Object.values(import.meta.glob("./lessons/bundled/*.json", { eager: true, import: "default" }));
+// Only their keys ship in the first download (virtual:bundled-keys, see vite.config.js); a story itself is
+// loaded the first time it has to be saved, so opening the app does not wait for every bundled story.
+const BUNDLED = import.meta.glob("./lessons/bundled/*.json", { import: "default" });
 function bundledKey(L) { return L.date + (L.rev ? "@" + L.rev : ""); }
-function applyBundled() {
+async function applyBundled() {
   if (window.__noBundled) return; // the drills start from an empty profile
   const done = getSetting("bundledApplied", []);
-  const fresh = BUNDLED.filter((L) => L && L.date && !done.includes(bundledKey(L)));
+  const paths = Object.keys(BUNDLED).filter((p) => BUNDLED_KEYS[p] && !done.includes(BUNDLED_KEYS[p]));
+  if (!paths.length) return;
+  let fresh;
+  try { fresh = (await Promise.all(paths.map((p) => BUNDLED[p]()))).filter((L) => L && L.date); }
+  catch (e) { return; } // offline before they were ever loaded: they are tried again next time
   if (!fresh.length) return;
   const sessions = store.all("sessions");
   fresh.forEach((L) => {
@@ -1078,9 +1112,9 @@ function loadFromStore() {
   session = !mine ? newSession()
     : (mine.lesson === lesson.date && (!mine.sig || mine.sig === storySig(lesson)))
       ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint), sprintBy: mine.sprintBy || {},
-        dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.dictation), dictationBy: mine.dictationBy || {}, shadowed: mine.shadowed || [] }
+        dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.dictation), dictationBy: mine.dictationBy || {}, shadowed: mine.shadowed || [], talks: mine.talks || [], corrected: mine.corrected || [], own: mine.own || [], listen: mine.listen || null }
       : dayCarried(mine, lessonOf(mine.lesson)); // today's reads were on another story: keep what the day earned
-  loadPhrases();
+  loadPhrases(); loadMistakes();
   renderLesson(); seedVocab(); renderDue(); renderHard(); renderPhrases(); renderProgress();
   renderGame({ silent: true });
   if (lessonIsToday && lesson.scenesPending && sample && Array.isArray(lesson.sentences)) {
@@ -1104,7 +1138,7 @@ async function init() {
   $("done-fix").onclick = () => goToCard("fix-card");
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
-  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame();
+  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame(); wireTalk(); wireListen(); wireOwn();
   dressUp();
   $("hol-word").onclick = () => { const w = $("hol-en").textContent; if (w) say(w); };
   mountBuddy($("buddy")); setBuddyKind(getSetting("buddyKind", "ravncito")); showBuddy(getSetting("buddy", true));
@@ -1120,7 +1154,7 @@ async function init() {
     await Promise.race([first.catch(() => {}), delay(6000)]);
     first.then(pulledIn, () => {});
   }
-  applyBundled();
+  await applyBundled();
   loadFromStore();
   route();
   showFirstSentence();

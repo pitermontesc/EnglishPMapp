@@ -7,3 +7,4 @@ ios/DerivedData/
 *.xcuserstate
 xcuserdata/
 build/
+lighthouse-report.html

@@ -784,7 +784,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("the level card shows the XP toward level 2", (await h.text("#pg-lvl")) === "1" && /XP to level 2/.test(await h.text("#pg-lvl-text")) && /XP in total/.test(await h.text("#pg-total")));
     check("the streak card shows today with a flame", (await h.text("#pg-streak")) === "1" && await page.$eval("#pg-week .day.today", (d) => d.classList.contains("met")));
     check("the activity map has 12 weeks and today is shaded", (await page.$$("#heat i")).length === 84 && await page.$eval("#heat i.today", (e) => !e.classList.contains("s0")));
-    check("18 badges, the unlocked ones lit", (await page.$$("#badges .badge")).length === 18 && (await page.$$("#badges .badge.done")).length >= 2 && (await h.text("#badge-chip")).endsWith("of 18"));
+    check("21 badges, the unlocked ones lit", (await page.$$("#badges .badge")).length === 21 && (await page.$$("#badges .badge.done")).length >= 2 && (await h.text("#badge-chip")).endsWith("of 21"));
     const total = await xpNow();
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector("#heat"); await h.pause(500);
     check("reopening the app keeps the XP and shows no toast again", (await xpNow()) === total && (await page.$$(".toast")).length === 0);
@@ -825,6 +825,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     await h.pause(900);
     check("the end of the round: score, words right, XP and the missed word to practice", (await h.text("#sp-right")) === "1/" + roundLen && (await h.text("#sp-gain")) === "+3" && /New best score/.test(await h.text("#sp-end-title")) && (await page.$$("#sp-review .sp-rev")).length >= 1);
     await page.click("#sp-back");
+    check("Back brings the lobby into view, clear of the top bar", await page.evaluate(() => { const r = document.getElementById("sp-start").getBoundingClientRect(); return r.top >= document.querySelector(".topbar").getBoundingClientRect().bottom; }));
     await page.click("#sp-start"); await page.waitForSelector("#sp-game:not([hidden])");
     await page.click("#sp-quit");
     check("Exit leaves the round for the lobby without counting it", await h.visible("#sp-lobby") && !(await h.visible("#sp-game")) && (await h.text("#sp-plays")) === "1");
@@ -834,7 +835,9 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("back in the lobby: the best score and a round played today", (await h.text("#sp-plays")) === "1" && +(await h.text("#sp-best")).replace(/,/g, "") > 0 && /Play again/.test(await h.text("#sp-start")));
     check("no errors in the page", F.pageErrors.length === 0, F.pageErrors.slice(0, 3).join(" | "));
   } catch (e) {
-    check("part F ran to the end", false, String(e.stack || e));
+    check("part F ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | ") + " | errors: " + F.pageErrors.slice(0, 3).join(" | "));
+    await F.page.screenshot({ path: join(tmpdir(), "de-e2e-play-failure.png") }).catch(() => {});
+    console.log("  screenshot: " + join(tmpdir(), "de-e2e-play-failure.png"));
   } finally { await F.close(); }
 }
 

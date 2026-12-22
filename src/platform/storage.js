@@ -1,4 +1,4 @@
-// Local storage for lessons, sessions, words, vocab and phrases (sentences to practice).
+// Local storage for lessons, sessions, words, vocab, phrases (sentences to practice) and mistakes (the notebook).
 // The Mac app uses Capacitor Preferences, which the OS does not purge.
 // The web build uses localStorage. Each collection is kept as one JSON map in memory
 // and written back whole on every change; the data set is small (hundreds of docs).
@@ -7,7 +7,7 @@ import { Preferences } from "@capacitor/preferences";
 
 const NATIVE = Capacitor.isNativePlatform();
 const PREFIX = "de:";
-export const COLLECTIONS = ["lessons", "sessions", "words", "vocab", "phrases"];
+export const COLLECTIONS = ["lessons", "sessions", "words", "vocab", "phrases", "mistakes"];
 
 async function rawGet(key) {
   if (NATIVE) return (await Preferences.get({ key })).value;

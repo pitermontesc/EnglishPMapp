@@ -28,6 +28,19 @@ jobs:
           npm run test:e2e
         env:
           TZ: America/La_Paz
+      - name: Lighthouse (performance, accessibility, best practices, SEO)
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
+          LH_REPORT=lighthouse-report.html npm run lighthouse
+        env:
+          LH_PERF: 60
+      - name: Keep the Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: lighthouse-report.html
+          if-no-files-found: ignore
       - name: Keep the failure screenshots
         if: failure()
         uses: actions/upload-artifact@v4

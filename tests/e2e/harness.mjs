@@ -22,6 +22,7 @@ export const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.ap
 //                  { status, errorType } | { text } | { stopReason } | { offline: true }
 //   __offline      while true, every Claude call fails as if there were no connection
 //   __noBundled    skips the stories bundled with the app (cfg.bundled turns them back on)
+//   __talkTurn     how many conversation lines the fake Claude has said (cfg.talk lists them)
 //   __noClips      skips the recorded voice clips, so everything goes to the fake voice (cfg.clips turns them on)
 export function standIns(cfg) {
   window.__noBundled = !cfg.bundled; window.__noClips = !cfg.clips;
@@ -94,6 +95,9 @@ export function standIns(cfg) {
     else if (prompt.includes("Draw the illustrations for this short English story")) parts = [JSON.stringify({ scenes: cfg.lesson.scenes || [] })];
     else if (prompt.includes("Create today's English lesson")) { const { scenes: _s, ...story } = cfg.lesson; const j = JSON.stringify(story), n = 8; parts = Array.from({ length: n }, (_, i) => j.slice(Math.floor(i * j.length / n), Math.floor((i + 1) * j.length / n))); }
     else if (prompt.includes("pronunciation coach")) parts = [JSON.stringify(cfg.coach)];
+    else if (prompt.includes("role-play conversation is over")) parts = cfg.talkFeedback || ["Good job.\nCorrections:\nI am agree -> I agree (agree es verbo)\n@@FIXES ", JSON.stringify([{ said: "I am agree", fix: "I agree", why: "agree es verbo" }])];
+    else if (prompt.includes("You are role-playing")) { window.__talkTurn = (window.__talkTurn || 0) + 1; parts = [(cfg.talk || [])[window.__talkTurn - 1] || "That sounds great. What happened next?"]; }
+    else if (prompt.includes("Write listening comprehension questions")) parts = [JSON.stringify({ listen: cfg.listen || [] })];
     else if (prompt.includes("giving feedback")) parts = cfg.feedback;
     else parts = ["(unexpected prompt)"];
     const ev = (type, data) => "event: " + type + "\ndata: " + JSON.stringify(Object.assign({ type }, data)) + "\n\n";
@@ -141,7 +145,9 @@ export async function startServer(port) {
 // A fresh browser profile (its own localStorage) with the stand-ins installed.
 export async function openBrowser(cfg, opts = {}) {
   const profile = mkdtempSync(join(tmpdir(), "de-e2e-"));
-  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile, args: ["--no-first-run", "--no-default-browser-check", "--window-size=1100,1000", ...(process.env.CI ? ["--no-sandbox"] : [])], defaultViewport: { width: 1100, height: 1000 } });
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile, args: ["--no-first-run", "--no-default-browser-check", "--window-size=1100,1000",
+    // A fake microphone for the voice recording (Hear yourself): Chrome feeds it a tone, and never asks.
+    "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", ...(process.env.CI ? ["--no-sandbox"] : [])], defaultViewport: { width: 1100, height: 1000 } });
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));

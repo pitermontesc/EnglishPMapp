@@ -6,7 +6,7 @@ import { bumpTally } from "../core/tally.js";
 import { norm, words, docId } from "../core/text.js";
 import { XP } from "../core/game.js";
 import { pickRound, syllables, saidIt, points, multiplier, wordXp, HEARTS, FAST_MS } from "../core/sprint.js";
-import { $, el, setButton } from "../ui/dom.js";
+import { $, el, setButton, revealCard } from "../ui/dom.js";
 import { dict, rec, expectedPhrases, micHelp, startRec, stopRec } from "./mic.js";
 import { renderGame } from "./rewards-ui.js";
 
@@ -197,7 +197,7 @@ export function endSprint() {
 export function wireSprint() {
   $("sp-start").onclick = startSprint;
   $("sp-again").onclick = startSprint;
-  $("sp-back").onclick = showLobby;
+  $("sp-back").onclick = () => { showLobby(); revealCard($("sprint")); };
   setButton($("sp-mic"), "mic", "Say it");
   setButton($("sp-slow"), "turtle"); setButton($("sp-skip"), "skip");
   app.listenButton($("sp-listen"), () => (spWord() || {}).word || "", 0.9, () => { if (rec && rec.key === "sprint") stopRec("cancel"); });

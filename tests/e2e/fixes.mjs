@@ -65,6 +65,9 @@ try {
   await page.evaluate(() => document.querySelectorAll(".sent")[2].click());
   await say(LESSON.sentences[2]); await page.click("#r-read"); await readIdle();
   await page.waitForFunction(() => !document.getElementById("results").hidden, { timeout: 6000 });
+  // The dialog moves the focus to its first button a moment after it opens. Blur only after that: blurred earlier,
+  // the focus would land on Continue afterwards and the Space below would press it and close the dialog.
+  await page.waitForFunction(() => document.getElementById("results").contains(document.activeElement), { timeout: 3000 });
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await say(LESSON.sentences[2]);
   await page.keyboard.press("Space"); await pause(300);

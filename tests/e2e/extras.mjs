@@ -154,7 +154,7 @@ try {
   check("reading speed shows words a minute", /words\/min/.test(await text("#pace-chip")), await text("#pace-chip"));
   await shot("sounds", "#sounds-card"); await shot("pace", "#pace-card");
   check("with a column for the day", (await page.$$("#pace .pace-col")).length >= 1);
-  check("18 badges", (await page.$$("#badges .badge")).length === 18);
+  check("21 badges", (await page.$$("#badges .badge")).length === 21);
 
   section("8. Choosing the reading buddy");
   await go("settings");

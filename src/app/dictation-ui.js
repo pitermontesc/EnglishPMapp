@@ -6,7 +6,7 @@ import { store, deviceId } from "../platform/storage.js";
 import { pickDictation, checkDictation, dictationXp, XP_CAP } from "../core/dictation.js";
 import { bumpTally } from "../core/tally.js";
 import { grade } from "../core/text.js";
-import { $, el, es, setButton } from "../ui/dom.js";
+import { $, el, es, setButton, revealCard } from "../ui/dom.js";
 import { rec } from "./mic.js";
 import { renderGame } from "./rewards-ui.js";
 
@@ -131,7 +131,7 @@ function quitDict() {
 export function wireDictationGame() {
   $("dz-start").onclick = startDict;
   $("dz-again").onclick = startDict;
-  $("dz-back").onclick = showDictLobby;
+  $("dz-back").onclick = () => { showDictLobby(); revealCard($("dictation")); };
   app.listenButton($("dz-listen"), () => (sentence() || {}).text || "", 0.9);
   setButton($("dz-slow"), "turtle");
   $("dz-slow").onclick = () => play(0.65);

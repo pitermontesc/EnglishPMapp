@@ -41,7 +41,9 @@
     <button class="note-x" id="status-close" aria-label="Dismiss">×</button>
   </div>
 
+  <main class="views" id="main">
   <section class="view" id="view-today">
+    <h2 class="sr-only">Today</h2>
     <div class="hol-banner" id="hol-banner" hidden>
       <span class="hol-art" aria-hidden="true"></span>
       <div class="hol-body"><p class="hol-k" id="hol-k">Holiday</p><p class="hol-t"><span id="hol-name"></span> <span class="hol-when" id="hol-when"></span></p></div>
@@ -193,6 +195,7 @@
   </section>
 
   <section class="view" id="view-play">
+    <h2 class="sr-only">Play</h2>
     <div class="card sprint" id="sprint">
       <div class="sp-lobby" id="sp-lobby">
         <div class="sp-hero">
@@ -252,6 +255,49 @@
         <div class="res-actions"><button class="primary cta" id="sp-again"></button><button id="sp-back">Back</button></div>
       </div>
     </div>
+    <div class="card talk" id="talk">
+      <div id="talk-lobby">
+        <h3 data-icon="talk">Conversation</h3>
+        <h2>Talk with Claude in a real situation</h2>
+        <p class="hint">Pick a situation. Claude plays the other person and says each line aloud; press Answer, reply in your own words and press Done. After six answers (or when you press Finish) Claude tells you what to fix, and each correction goes to your mistake notebook in Review.</p>
+        <div class="sp-stats">
+          <div class="res-stat acc"><b id="talk-n">0</b><span>conversations today</span></div>
+          <div class="res-stat xp"><b id="talk-xp">0/40</b><span>XP today</span></div>
+        </div>
+        <div class="talk-scenes" id="talk-scenes"></div>
+        <p class="small ai-need" id="talk-need" hidden></p>
+      </div>
+      <div id="talk-game" hidden>
+        <div class="sp-top">
+          <button class="sp-quit" id="talk-quit" aria-label="Exit the conversation" title="Exit the conversation (Esc)"></button>
+          <b class="talk-title" id="talk-title"></b>
+          <span class="small hint" id="talk-pos"></span>
+        </div>
+        <div class="talk-log" id="talk-log" aria-live="polite"></div>
+        <div class="live" id="talk-live"></div>
+        <div class="row talk-ctl"><button class="mic" id="talk-mic"></button><button class="pill" id="talk-finish"></button></div>
+        <p class="reader-keys"><kbd>Space</kbd> answer or done · <kbd>Esc</kbd> exit</p>
+      </div>
+      <div id="talk-done" hidden>
+        <p class="res-k">Conversation</p>
+        <h2 id="talk-done-title"></h2>
+        <div class="feedback" id="talk-feedback"></div>
+        <p class="small fb-saved" id="talk-saved"></p>
+        <div class="res-actions"><button class="primary cta" id="talk-again"></button><button id="talk-back">Back</button></div>
+      </div>
+    </div>
+    <div class="card listen" id="listen">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="headphones">Listening</h3><span class="chip" id="ls-chip">No questions yet</span></div>
+      <h2>Hear the story, then answer</h2>
+      <p class="hint">Today's story without its text: listen once or twice (the turtle plays it slowly), then answer the questions. Show the text at the end to check. <span id="ls-xp"></span></p>
+      <p class="ls-title" id="ls-title"></p>
+      <div class="row"><button class="primary pill" id="ls-play"></button><button class="icon" id="ls-slow" aria-label="Play the story slowly" title="Play the story slowly"></button><button class="pill quiet" id="ls-show"></button></div>
+      <div class="ls-text" id="ls-text" hidden></div>
+      <div id="ls-qs"></div>
+      <button class="pill" id="ls-get" hidden></button>
+      <p class="small ai-need" id="ls-need" hidden>This story has no listening questions. Claude can write them with your Anthropic API key (Settings).</p>
+      <p class="small" id="ls-msg" role="status"></p>
+    </div>
     <div class="card dictation" id="dictation">
       <div id="dz-lobby">
         <h3 data-icon="pencil">Dictation</h3>
@@ -290,15 +336,32 @@
         <div class="res-actions"><button class="primary cta" id="dz-again"></button><button id="dz-back">Back</button></div>
       </div>
     </div>
+    <div class="card own" id="own">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="filetext">Your own text</h3><span class="chip" id="own-chip">Paste a text</span></div>
+      <h2>Practice what you need to say</h2>
+      <p class="hint">Paste an email, a presentation or what you will say in a meeting. It is split into sentences: listen to each one, read it aloud and see which words were not understood. The text stays on this device. <span id="own-xp"></span></p>
+      <label class="field"><span>Your text (in English)</span><textarea id="own-input" rows="5" autocomplete="off" spellcheck="true" lang="en" placeholder="Hi team, quick update on the release…"></textarea></label>
+      <div class="row"><button class="primary" id="own-go"></button><button id="own-clear">Clear</button><span class="small hint" id="own-count"></span></div>
+      <p class="small" id="own-msg" role="status"></p>
+      <div id="own-reading" hidden><ol class="own-list" id="own-list"></ol></div>
+    </div>
   </section>
 
   <section class="view" id="view-review">
+    <h2 class="sr-only">Review</h2>
     <div class="card" id="phrase-card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="wave">Sentences to practice</h3><span class="chip" id="phrase-chip">0 due</span></div>
       <p class="hint">Sentences you read below 90% come back here. Listen, then press Repeat: the voice says the sentence again and the microphone opens right after it, so you say it while the sound is still fresh. Read well, a sentence comes back after 3, 7 and 14 days, then leaves the list.</p>
       <p class="hint empty" id="phrase-empty" data-icon="check">No sentences to practice today. Sentences you read below 90% show up here the next day.</p>
       <div id="phrase-list"></div>
       <p class="small hint" id="phrase-more" hidden></p>
+    </div>
+    <div class="card" id="mistake-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="notebook">Your mistake notebook</h3><span class="chip" id="mistake-chip">0 due</span></div>
+      <p class="hint">The corrections from Speak freely and from conversations. Read what you said and why it was not right, then say the right version aloud before you look at it. Said right three times in a row, a mistake leaves the notebook.</p>
+      <p class="hint empty" id="mistake-empty" data-icon="notebook"></p>
+      <div id="mistake-list"></div>
+      <p class="small hint" id="mistake-more" hidden></p>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="cards">Vocabulary due today</h3><span class="chip" id="due-chip">0 due</span></div>
@@ -313,6 +376,7 @@
   </section>
 
   <section class="view" id="view-progress">
+    <h2 class="sr-only">Progress</h2>
     <div class="rewards">
       <div class="card level-card">
         <div class="lv-head">
@@ -339,7 +403,7 @@
       </div>
     </div>
     <div class="card badges-card">
-      <div class="row" style="justify-content:space-between"><h3 data-icon="award">Badges</h3><span class="chip" id="badge-chip">0 of 15</span></div>
+      <div class="row" style="justify-content:space-between"><h3 data-icon="award">Badges</h3><span class="chip" id="badge-chip">0 of 21</span></div>
       <div class="badges" id="badges"></div>
     </div>
     <div class="card stories-card">
@@ -376,6 +440,7 @@
     </div>
   </section>
   <section class="view" id="view-settings">
+    <h2 class="sr-only">Settings</h2>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="key">Claude</h3><span class="chip" id="ai-chip"></span></div>
       <p class="hint">Daily stories, word coaching and speaking feedback are written by Claude with your own Anthropic API key. The key is saved only on this device. Create one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
@@ -397,6 +462,10 @@
       <p class="hint">If the microphone still cuts you off, keep Long and press Stop yourself when you finish.</p>
       <label class="check"><input type="checkbox" id="set-expect"> <span>Tell the recognizer which words to expect (Mac app)</span></label>
       <p class="hint">On: words said softly, like the last one in a sentence, are recognized more easily. Off: stricter, so small pronunciation slips show up in red.</p>
+      <div id="set-record-wrap">
+        <label class="check"><input type="checkbox" id="set-record"> <span>Record my voice so I can hear myself</span></label>
+        <p class="hint" id="record-hint">After each reading, Hear yourself plays your voice and Compare plays it and then the model voice. Recordings stay in memory only while the app is open: nothing is saved or sent.</p>
+      </div>
       <label class="check"><input type="checkbox" id="set-buddy"> <span>Show the reading buddy</span></label>
       <label class="field"><span>Reading buddy</span>
         <select id="set-buddy-kind">
@@ -453,6 +522,8 @@
     <div class="card">
       <h3 data-icon="goal">Goal and rewards</h3>
       <label class="field"><span>Daily goal</span><select id="set-goal"></select></label>
+      <label class="field"><span>Story difficulty</span><select id="set-level"></select></label>
+      <p class="hint" id="level-hint"></p>
       <p class="hint">XP comes from every sentence you read (more when it is understood well), the whole story, exercises, words you fix, cards you review and Speak freely. Reaching the goal keeps your streak glowing.</p>
       <label class="check"><input type="checkbox" id="set-sounds"> <span>Sound effects for XP, goals and badges</span></label>
       <p class="hint">Short chimes. They never play while the microphone is listening.</p>
@@ -490,6 +561,7 @@
       </details>
     </div>
   </section>
+  </main>
 
 </div>
 <div class="results" id="results" hidden>

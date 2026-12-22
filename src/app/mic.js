@@ -8,6 +8,8 @@ import { words, expectedPhrases as phrasesOf } from "../core/text.js";
 import { spokenMs } from "../core/pace.js";
 import { pauseFactor as factorOf, takeProgress, silenceWait, createVoiceMeter, bestShown } from "../core/take.js";
 import { refreshIfIdle } from "./sync-ui.js";
+import { startVoice } from "../platform/voice-rec.js";
+import { recordOn } from "./voice-ui.js";
 
 // ---------- microphone ----------
 // This device's speech recognizer (null when it has none) and the take being recorded (null when none).
@@ -23,8 +25,9 @@ export function micHelp() {
   if (app.PLATFORM === "web") return "Reading aloud needs speech recognition: open the app in Google Chrome, or use the Mac app.";
   return "Speech recognition is not available on this device. Check that dictation is enabled in the system settings.";
 }
-// One recording at a time. o = { key, btn, live, done(text, how, okIdx, ms), target?, onLive?(text), onEmpty?(),
-// onRecState?(state) with state "rec" | "closing" | "idle" }.
+// One recording at a time. o = { key, btn, live, done(text, how, okIdx, ms, clip), target?, onLive?(text), onEmpty?(),
+// onRecState?(state) with state "rec" | "closing" | "idle", record? }. With record (and Settings → Reading allowing it)
+// the learner's voice is recorded too: clip is a Promise of the recording (or null), for Hear yourself (app/voice-ui.js).
 // With a target sentence the take stops by itself: right after its last word is heard,
 // or after a short silence once the learner has started speaking.
 export function startRec(o) {
@@ -32,6 +35,7 @@ export function startRec(o) {
   if (rec) return false; // the previous take is still closing
   app.stopAudio();
   rec = Object.assign({ buf: "", interim: "", how: "auto", spoke: false, stopping: false, restarts: 0, okSet: new Set(), bestOk: -1, bestText: "", timers: {}, meter: createVoiceMeter() }, o);
+  if (o.record && recordOn()) rec.voice = startVoice();
   rec.deadline = Date.now() + (10000 + (o.target ? o.target.length : 0) * 1200) * pauseFactor();
   if (o.onRecState) o.onRecState("rec");
   else { rec.label = o.btn.innerHTML; o.btn.textContent = "Stop"; o.btn.classList.add("rec"); }
@@ -50,6 +54,7 @@ export function stopRec(how, why) {
   const again = rec.stopping; // already closing: only a cancel changes anything, and the recognizer is stopped once
   if (again && how !== "cancel") return;
   rec.how = how; rec.stopping = true;
+  if (rec.voice) { if (how === "cancel") rec.voice.cancel(); else if (!rec.clip) rec.clip = rec.voice.stop(); } // the recording ends with the take
   diag("app stop take", how, why || "", "heard so far:", heardSoFar());
   // While Apple sends its final text (up to a few seconds) the button says so instead of "Stop".
   if (how !== "cancel") {
@@ -137,8 +142,9 @@ export function finishRec(reason) {
   else { r.btn.innerHTML = r.label; r.btn.classList.remove("rec", "closing"); }
   if (r.live) { r.live.textContent = ""; r.live.classList.remove("listening"); }
   setBuddy("idle");
-  if (r.how === "cancel") return;
+  if (r.how === "cancel") { if (r.voice) r.voice.cancel(); return; }
   const text = (r.buf + " " + r.interim).trim();
+  const clip = r.voice ? (text ? r.clip || r.voice.stop() : (r.voice.cancel(), null)) : null;
   if (!text) {
     if (reason === "not_granted") app.status("The microphone or speech recognition permission is off. Turn it on for Daily English in the system settings (or Chrome's site settings) and try again.");
     else if (reason === "no_microphone") app.status("No microphone was found.");
@@ -153,7 +159,7 @@ export function finishRec(reason) {
   // Show and grade Apple's most complete version of the take when the final text lost words.
   const shown = bestShown(r.target, text, words(text), r.bestText, r.bestOk);
   diag("app grade", shown, shown !== text ? "(final was: " + text + ")" : "");
-  r.done(shown, r.how, Array.from(r.okSet), spokenMs(r));
+  r.done(shown, r.how, Array.from(r.okSet), spokenMs(r), clip);
 }
 // Simple start/stop toggle used by the word rows and Speak freely.
 export function toggleRec(o) {

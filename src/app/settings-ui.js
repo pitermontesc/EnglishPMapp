@@ -14,6 +14,9 @@ import { renderGame } from "./rewards-ui.js";
 import { dressUp, fillCountry, seasonSetting, wireSpecial, renderSpecial } from "./holidays-ui.js";
 import { reminderSetting, askPermission, syncReminder, canRemind } from "./reminder.js";
 import { dict } from "./mic.js";
+import { recordOn } from "./voice-ui.js";
+import { renderLevelSetting, wireLevelSetting } from "./level-ui.js";
+import { canRecord } from "../platform/voice-rec.js";
 
 const GOAL_HINT = { 30: "a few sentences", 50: "about 4 sentences", 100: "about 8 sentences", 150: "most of a story" };
 export function renderSettings() {
@@ -24,6 +27,10 @@ export function renderSettings() {
   $("set-auto").checked = getSetting("autoLesson", true);
   $("set-pause").value = getSetting("pause", "long");
   $("set-expect").checked = getSetting("expectWords", true);
+  $("set-record-wrap").hidden = !canRecord() || !dict;
+  $("set-record").checked = recordOn();
+  $("record-hint").textContent = "After each reading, Hear yourself plays your voice and Compare plays it and then the model voice. Recordings stay in memory only while the app is open: nothing is saved or sent." +
+    (app.PLATFORM === "web" ? "" : " In the Mac app it starts off: turn it on to try it, and turn it off again if the microphone starts cutting you off.");
   $("set-buddy").checked = getSetting("buddy", true);
   $("set-buddy-kind").value = getSetting("buddyKind", "ravncito"); $("set-buddy-kind").disabled = !$("set-buddy").checked;
   fillCountry();
@@ -32,6 +39,7 @@ export function renderSettings() {
   const gs = $("set-goal");
   if (!gs.options.length) GOALS.forEach((g) => { const o = el("option", "", g.label + ": " + g.xp + " XP a day (" + GOAL_HINT[g.xp] + ")"); o.value = g.xp; gs.appendChild(o); });
   gs.value = String(app.goal());
+  renderLevelSetting();
   $("set-sounds").checked = getSetting("sounds", true);
   const chip = $("ai-chip"); chip.textContent = app.sample ? "Connected" : "No API key"; chip.className = "chip " + (app.sample ? "good" : "mark");
   const info = $("dev-info"); info.textContent = "";
@@ -48,13 +56,14 @@ export function wireSettings() {
   $("set-sounds").onchange = () => { setSettings({ sounds: $("set-sounds").checked }); G.setSounds($("set-sounds").checked); G.chime("badge"); };
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });
   $("set-expect").onchange = () => setSettings({ expectWords: $("set-expect").checked });
+  $("set-record").onchange = () => setSettings({ recordVoice: $("set-record").checked });
   $("set-buddy").onchange = () => { setSettings({ buddy: $("set-buddy").checked }); showBuddy($("set-buddy").checked); $("set-buddy-kind").disabled = !$("set-buddy").checked; };
   $("set-buddy-kind").onchange = () => {
     setSettings({ buddyKind: $("set-buddy-kind").value }); setBuddyKind($("set-buddy-kind").value);
     $("buddy-btn").setAttribute("aria-label", buddyName() + ", your reading buddy. Tap for a tip.");
     reactBuddy("wave", "Hi, I'm " + buddyName() + "! I'll read along with you.", 3800);
   };
-  wireSpecial();
+  wireSpecial(); wireLevelSetting();
   const saveReminder = async () => {
     const on = $("set-remind").checked, time = $("set-remind-time").value || "19:00";
     if (on && !reminderSetting().on && !(await askPermission())) {

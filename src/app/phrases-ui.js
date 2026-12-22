@@ -8,6 +8,7 @@ import { notePhrase, gradePhrase, duePhrases, phraseId } from "../core/phrases.j
 import { $, el, es, setButton } from "../ui/dom.js";
 import { dict, rec, startRec, stopRec, expectedPhrases, micHelp } from "./mic.js";
 import { renderGame } from "./rewards-ui.js";
+import { keepClip, clipButtons } from "./voice-ui.js";
 
 let phrases = {}; // id → record, as saved in the "phrases" collection
 let shadowing = null; // the phrase whose model voice is playing before its take: { id, seq }
@@ -76,8 +77,9 @@ async function shadow(p, btn, live, row) {
   setButton(btn, "mic", "Repeat");
   if (how !== "end") { live.textContent = ""; return; }
   const target = words(p.text);
-  startRec({ key: "ph" + p.id, btn, live, target, phrases: expectedPhrases(p.text),
-    done: (heard, how2, okIdx) => {
+  startRec({ key: "ph" + p.id, btn, live, target, phrases: expectedPhrases(p.text), record: true,
+    done: (heard, how2, okIdx, ms, clip) => {
+      keepClip(p.text, clip);
       const res = align(target, words(heard)), seen = new Set(okIdx || []);
       const result = target.map((_, i) => !!(res[i] && res[i].ok) || seen.has(i));
       const pct = percent(result.filter(Boolean).length, target.length);
@@ -89,6 +91,7 @@ async function shadow(p, btn, live, row) {
       live.textContent = "";
       live.append(el("span", "chip " + grade(pct), pct + "%"), " ",
         next.retired ? "Read well four times in a row: this sentence leaves the list." : pct >= 90 ? "Well said. It comes back on " + dayName(next.due) + "." : "Heard: “" + heard + "”. It comes back tomorrow; listen and try again now if you like.");
+      const mine = clipButtons(p.text, 0.9); if (mine) live.append(" ", mine);
       renderDueChip();
       if (first) renderGame({ anchor: btn, tune: pct >= 90 ? "perfect" : "ok" });
     },

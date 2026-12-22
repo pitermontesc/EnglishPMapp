@@ -13,7 +13,8 @@
     "deploy:web": "sh scripts/deploy-pages.sh",
     "mac:install": "sh scripts/build-mac.sh",
     "test": "vitest run",
-    "test:e2e": "vite build && node tests/e2e/session.mjs && node tests/e2e/features.mjs && node tests/e2e/sync.mjs && node tests/e2e/fixes.mjs && node tests/e2e/extras.mjs",
+    "test:e2e": "vite build && node tests/e2e/session.mjs && node tests/e2e/features.mjs && node tests/e2e/sync.mjs && node tests/e2e/fixes.mjs && node tests/e2e/extras.mjs && node tests/e2e/more.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs",
     "audio": "node scripts/make-audio.mjs",
     "ui-icons": "node scripts/make-ui-icons.mjs"
   },
@@ -35,6 +36,7 @@
     "@capacitor/cli": "^9.0.0",
     "jsdom": "^31.0.1",
     "kokoro-js": "^1.2.1",
+    "lighthouse": "13.7.0",
     "lucide-static": "^1.85.0",
     "puppeteer-core": "^25.19.0",
     "sharp": "^0.35.5",

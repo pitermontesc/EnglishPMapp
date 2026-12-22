@@ -17,6 +17,12 @@ export const XP = {
   sprintCap: 50,    // most XP a day from Sound Sprint (3 per word right first time, 1 on the second try)
   dictationCap: 30, // most XP a day from Dictation (4 per sentence written perfectly, 2 at 80% or better)
   shadow: 5,        // a sentence practiced in Review (listen, then repeat it)
+  talk: 20,         // a conversation finished (up to talkMax a day)
+  talkMax: 2,
+  corrected: 4,     // a mistake from the notebook said right in Review
+  listen: 5,        // a listening question answered right
+  own: 3,           // a sentence of your own text read aloud (up to ownCap a day)
+  ownCap: 30,
 };
 
 // XP for one reading of a sentence.
@@ -58,6 +64,10 @@ export function sessionXp(s, lesson) {
   xp += Math.min(XP.sprintCap, Number(s.sprint && s.sprint.xp) || 0);
   xp += Math.min(XP.dictationCap, Number(s.dictation && s.dictation.xp) || 0);
   xp += (s.shadowed || []).length * XP.shadow;
+  xp += Math.min(XP.talkMax, (s.talks || []).length) * XP.talk;
+  xp += (s.corrected || []).length * XP.corrected;
+  xp += (Number(s.listen && s.listen.right) || 0) * XP.listen;
+  xp += Math.min(XP.ownCap, (s.own || []).length * XP.own);
   xp += questXp(s);
   return xp;
 }
@@ -178,7 +188,7 @@ export function heatmapOf(xpByDay, today, goal, weeks = 12) {
 // sessions: the saved days; lessonOf(id): the story a session was read from (or undefined).
 export function statsOf(sessions, lessonOf, words, vocab, today, goal) {
   const xpByDay = {};
-  let total = 0, sentences = 0, perfect = 0, stories = 0, flawless = 0, drillsRight = 0, speaks = 0, fixed = 0, reviews = 0, sprintBest = 0, sprintPlays = 0, dictRight = 0, shadowed = 0;
+  let total = 0, sentences = 0, perfect = 0, stories = 0, flawless = 0, drillsRight = 0, speaks = 0, fixed = 0, reviews = 0, sprintBest = 0, sprintPlays = 0, dictRight = 0, shadowed = 0, talks = 0, corrected = 0, listenRight = 0;
   for (const s of sessions) {
     const L = lessonOf ? lessonOf(s.lesson) : undefined, xp = sessionXp(s, L);
     xpByDay[s.date] = (xpByDay[s.date] || 0) + xp; total += xp;
@@ -193,13 +203,14 @@ export function statsOf(sessions, lessonOf, words, vocab, today, goal) {
     fixed += (s.fixed || []).length; reviews += (s.reviews || []).length;
     if (s.sprint) { sprintBest = Math.max(sprintBest, Number(s.sprint.best) || 0); sprintPlays += Number(s.sprint.plays) || 0; }
     dictRight += Number(s.dictation && s.dictation.right) || 0; shadowed += (s.shadowed || []).length;
+    talks += (s.talks || []).length; corrected += (s.corrected || []).length; listenRight += Number(s.listen && s.listen.right) || 0;
   }
   // A practiced day: any XP, or a sentence read (history saved by older versions has reads without XP).
   const practiced = [...new Set([...Object.keys(xpByDay).filter((d) => xpByDay[d] > 0), ...sessions.filter((s) => s.accuracy != null).map((s) => s.date)])];
   const goalDays = practiced.filter((d) => xpByDay[d] >= goal).length;
   return {
     xpByDay, total, today: xpByDay[today] || 0, goal, level: levelOf(total),
-    sentences, perfect, stories, flawless, drillsRight, speaks, fixed, reviews, goalDays, sprintBest, sprintPlays, dictRight, shadowed,
+    sentences, perfect, stories, flawless, drillsRight, speaks, fixed, reviews, goalDays, sprintBest, sprintPlays, dictRight, shadowed, talks, corrected, listenRight,
     best: bestStreak(practiced), days: practiced.length,
     hardWords: Object.keys(words || {}).length, vocab: Object.keys(vocab || {}).length,
   };
@@ -226,6 +237,9 @@ export function badgesOf(st, streakNow) {
     { id: "memory", icon: "cards", title: "Memory keeper", desc: "Review 25 vocabulary cards", have: st.reviews, n: 25 },
     { id: "ear", icon: "pencil", title: "Sharp ear", desc: "Write 20 sentences right in Dictation", have: st.dictRight, n: 20 },
     { id: "echo", icon: "wave", title: "Echo", desc: "Practice 10 sentences in Review", have: st.shadowed, n: 10 },
+    { id: "talk5", icon: "talk", title: "Chatterbox", desc: "Finish 5 conversations", have: st.talks, n: 5 },
+    { id: "fixed10", icon: "notebook", title: "Self-corrector", desc: "Say 10 mistakes from your notebook right", have: st.corrected, n: 10 },
+    { id: "listen15", icon: "headphones", title: "Good listener", desc: "Answer 15 listening questions right", have: st.listenRight, n: 15 },
     { id: "sprint1000", icon: "gamepad", title: "Echo master", desc: "Score 1,000 in one round of Sound Sprint", have: st.sprintBest, n: 1000 },
     { id: "xp1000", icon: "rocket", title: "Liftoff", desc: "Earn 1,000 XP", have: st.total, n: 1000 },
   ];

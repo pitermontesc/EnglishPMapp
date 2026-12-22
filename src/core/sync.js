@@ -5,7 +5,7 @@
 import { accuracy } from "./text.js";
 import { mergeTallyOf } from "./tally.js";
 
-export const SYNC_COLLECTIONS = ["lessons", "sessions", "words", "vocab", "phrases"];
+export const SYNC_COLLECTIONS = ["lessons", "sessions", "words", "vocab", "phrases", "mistakes"];
 
 // Stories bundled with the app are on every device already, so they are not sent.
 export function syncable(col, doc) { return !(col === "lessons" && doc && doc.source === "bundled"); }
@@ -29,7 +29,7 @@ export function mergeSession(a, ta, b, tb) {
   const missed = Array.from(new Set([...(older.missed || []), ...(newer.missed || [])]));
   const union = (k) => Array.from(new Set([...(older[k] || []), ...(newer[k] || [])]));
   const out = Object.assign({}, older, newer, { reads, drills, missed, speak: newer.speak || older.speak || "",
-    fixed: union("fixed"), reviews: union("reviews"), shadowed: union("shadowed"), bonus: Math.max(Number(older.bonus) || 0, Number(newer.bonus) || 0) });
+    fixed: union("fixed"), reviews: union("reviews"), shadowed: union("shadowed"), talks: union("talks"), corrected: union("corrected"), own: union("own"), bonus: Math.max(Number(older.bonus) || 0, Number(newer.bonus) || 0) });
   // Quests claimed, the chest and the best combo (only on sessions that have them).
   if (older.claimed || newer.claimed) out.claimed = union("claimed");
   if (older.chest || newer.chest) out.chest = true;
@@ -38,6 +38,11 @@ export function mergeSession(a, ta, b, tb) {
   for (const k of ["sprint", "dictation"]) {
     const t = mergeTallyOf(older, newer, k);
     if (t) { out[k] = t.totals; out[k + "By"] = t.by; }
+  }
+  // Listening answers on the same story: keep the side that answered more.
+  if (older.listen || newer.listen) {
+    const n = (l) => (l && l.answers ? Object.keys(l.answers).length : -1);
+    out.listen = n(older.listen) > n(newer.listen) ? older.listen : newer.listen;
   }
   out.accuracy = accuracy(reads);
   if (older.updatedAt && (!newer.updatedAt || older.updatedAt > newer.updatedAt)) out.updatedAt = older.updatedAt;
