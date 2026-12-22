@@ -38,7 +38,17 @@ const TALK = ["Nice. Did anything block you?", "Got it. What will you do today?"
 const { check, section, finish } = createReport();
 const server = await startServer(4323);
 const base = server.base;
-const { page, pageErrors, h, close } = await openBrowser({ lesson: LESSON, feedback: FEEDBACK, talk: TALK, listen: LISTEN });
+const TALK_FEEDBACK = [
+  "You kept the update short and clear, and you answered every question.\n",
+  "Corrections:\n",
+  "I am agree with the plan -> I agree with the plan (agree ya es verbo: no lleva am)\n",
+  "nothing blocks me right now -> nothing is blocking me right now (presente continuo para ahora)\n",
+  "Upgrade: I fixed the login bug -> I tracked down and fixed the login bug; nothing blocks me -> I'm all clear\n",
+  "Consejo: en un standup empieza por el resultado: I fixed the login bug, then explain how.\n",
+  "@@FIXES ", JSON.stringify([{ said: "I am agree with the plan", fix: "I agree with the plan", why: "agree ya es verbo: no lleva am" }, { said: "nothing blocks me right now", fix: "nothing is blocking me right now", why: "presente continuo para ahora" }]),
+];
+const { page, pageErrors, h, close } = await openBrowser({ lesson: LESSON, feedback: FEEDBACK, talk: TALK, listen: LISTEN, talkFeedback: TALK_FEEDBACK });
+if (process.env.SHOTS) await page.setViewport({ width: 1100, height: 1000, deviceScaleFactor: 2 });
 const { text, waitText, say, readIdle, pause, claude } = h;
 const stored = (col) => page.evaluate((c) => JSON.parse(localStorage.getItem("de:" + c) || "{}"), col);
 const today = () => page.evaluate(() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); });
@@ -46,7 +56,7 @@ const sessionNow = async () => (await stored("sessions"))[await today()] || {};
 const go = async (tab) => { await page.goto(base + "#" + tab); await page.waitForSelector("#view-" + tab + ".on"); };
 // Clicks a button by its label inside a container (the label may be inside a span after the icon).
 // SHOTS=<dir> saves a picture of each new card, for a look at the design.
-const shot = async (name, sel) => { if (!process.env.SHOTS) return; const e = await page.$(sel); if (e) await e.screenshot({ path: join(process.env.SHOTS, name + ".png") }).catch(() => {}); };
+const shot = async (name, sel) => { if (!process.env.SHOTS) return; await pause(700); await page.evaluate(() => document.querySelectorAll(".toast, .xp-pop, canvas.burst").forEach((t) => t.remove())); const e = await page.$(sel); if (e) await e.screenshot({ path: join(process.env.SHOTS, name + ".png") }).catch(() => {}); };
 const press = (sel, label) => page.evaluate((s, l) => { const b = [...document.querySelectorAll(s)].find((x) => x.textContent.trim() === l); if (!b) throw new Error("no button " + l + " in " + s); b.scrollIntoView({ block: "center" }); b.click(); }, sel, label);
 
 try {
@@ -73,6 +83,8 @@ try {
   check("then the model voice says the sentence", true);
   await page.waitForFunction(() => [...document.querySelectorAll(".sent:nth-child(1) .clip-btns button")].map((b) => b.textContent.trim()).join(",") === "Hear yourself,Compare", { timeout: 5000 });
   check("and the buttons go back to Hear yourself and Compare", true);
+  if (process.env.SHOTS) { await page.$eval(".topbar", (e) => { e.style.position = "relative"; }); await page.evaluate(() => { document.querySelector(".sent:nth-child(1)").click(); document.querySelector(".sent:nth-child(1)").scrollIntoView({ block: "center" }); }); await pause(400); }
+  await shot("hear-yourself", ".sent:nth-child(1)");
   await go("settings");
   check("Settings offers the recording, on by default on the web", !(await page.$eval("#set-record-wrap", (e) => e.hidden)) && (await page.$eval("#set-record", (e) => e.checked)));
 
@@ -113,6 +125,8 @@ try {
 
   section("5. A conversation with Claude");
   await go("play");
+  await page.$eval(".topbar", (e) => { e.style.position = "relative"; });
+  await shot("talk-lobby", "#talk");
   check("the scenes are listed, with today's story too", (await page.$$("#talk-scenes .talk-scene")).length === 8 && /Today's story/.test(await text("#talk-scenes")));
   await page.evaluate(() => { window.__spoken.length = 0; });
   await press("#talk-scenes .talk-scene", "Daily standupDaily standup");
@@ -134,8 +148,8 @@ try {
   await page.waitForSelector("#talk-done:not([hidden])");
   await waitText("#talk-saved", /mistake notebook/, 10000);
   await shot("talk-done", "#talk");
-  check("Finish shows Claude's feedback without the hidden list", /I am agree -> I agree/.test(await text("#talk-feedback")) && !/@@FIXES/.test(await text("#talk-feedback")));
-  check("its correction joins the notebook", Object.keys(await stored("mistakes")).length === 3 && Object.values(await stored("mistakes")).some((m) => m.source === "talk:Daily standup"));
+  check("Finish shows Claude's feedback without the hidden list", /I am agree with the plan -> I agree with the plan/.test(await text("#talk-feedback")) && !/@@FIXES/.test(await text("#talk-feedback")));
+  check("its corrections join the notebook", Object.keys(await stored("mistakes")).length === 4 && Object.values(await stored("mistakes")).some((m) => m.source === "talk:Daily standup"));
   check("the conversation counts for today", ((await sessionNow()).talks || []).length === 1);
   await page.click("#talk-back");
   check("back in the lobby: 1 conversation and its XP", (await text("#talk-n")) === "1" && (await text("#talk-xp")) === "20/40");
@@ -184,6 +198,9 @@ try {
   await go("settings");
   check("Story difficulty: automatic, now at C1", (await page.$eval("#set-level", (s) => s.value)) === "auto" && /Now: C1 \(standard\)/.test(await text("#level-hint")) && (await page.$$("#set-level option")).length === 5);
   await page.select("#set-level", "2");
+  await page.$eval(".topbar", (e) => { e.style.position = "relative"; });
+  await shot("level", "#set-level-card");
+  await shot("record", "#set-record-wrap");
   check("a fixed level says so", /Every new story is written at C1\+/.test(await text("#level-hint")));
   await go("today");
   await page.evaluate(() => { window.__spoken.length = 0; });
@@ -204,6 +221,11 @@ try {
   check("the next story is asked for at the chosen level", /rich C1 prose/.test(next) && /exactly 8 C2-level words/.test(next) && /14 to 24 words each/.test(next));
   check("and asks Claude to use the right versions from the notebook", /use these correct forms the learner is practicing: .*I agree/.test(next) && /the customers were happy/.test(next));
 
+  if (process.env.SHOTS) {
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await go("play"); await pause(500);
+    await shot("phone-talk", "#talk");
+  }
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 } catch (e) {
   check("the drill ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | "));
