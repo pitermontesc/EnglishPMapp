@@ -68,7 +68,8 @@ function micState(state) {
   b.classList.toggle("rec", state === "rec"); b.classList.toggle("closing", state === "closing");
   if (state === "rec") setButton(b, "mic", "Listening…");
   else if (state === "closing") setButton(b, "dots", "Checking…");
-  else setButton(b, "mic", "Waiting");
+  else setButton(b, "mic", "Mic off");
+  b.disabled = state !== "rec" && state !== "closing"; // it only listens on the learner's turn
 }
 
 function show(item, i, n) {
@@ -152,6 +153,7 @@ function start() {
   app.endFlow(); app.stopAudio();
   round = { queue, at: 0, right: 0, paused: false };
   $("hands-run").hidden = false; $("hands-go").hidden = true; $("hands-ctl").hidden = false;
+  $("hands-pos").textContent = "Starting…"; $("hands-text").textContent = ""; $("hands-live").textContent = "";
   setButton($("hands-pause"), "pause", "Pause");
   micState("idle");
   holdScreen(); mediaKeys(true);

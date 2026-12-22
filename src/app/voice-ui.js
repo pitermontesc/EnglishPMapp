@@ -5,7 +5,7 @@ import { app } from "./ctx.js";
 import { getSetting } from "../platform/storage.js";
 import { canRecord } from "../platform/voice-rec.js";
 import { modelAudio } from "../platform/tts.js";
-import { pitchTrack, profile, compareMelody } from "../core/pitch.js";
+import { pitchTrack, profile, compareMelody, bridge } from "../core/pitch.js";
 import { el, setButton } from "../ui/dom.js";
 
 const clips = new Map(); // sentence text → Promise<{ url, blob } | null>
@@ -107,7 +107,7 @@ async function showMelody(text, panel) {
   const key = el("p", "melody-key small");
   key.append(el("span", "mk-model", "Model"), " ", el("span", "mk-you", "You"), " ", el("span", "chip " + (cmp.score >= 70 ? "good" : cmp.score >= 40 ? "mark" : "miss"), "Melody match " + cmp.score + "%"));
   panel.append(key, canvas, el("p", "small melody-tip", cmp.tip));
-  requestAnimationFrame(() => drawMelody(canvas, model, you));
+  requestAnimationFrame(() => drawMelody(canvas, bridge(model), bridge(you)));
 }
 
 // "Hear yourself", "Compare" (your voice, then the model) and, when the model voice is a recording, "Melody"

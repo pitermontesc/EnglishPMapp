@@ -1464,7 +1464,7 @@ button.sp-quit:hover:not(:disabled) { color: var(--head); }
 .clip-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; vertical-align: middle; }
 .clip-btns button { font-family: var(--font-ui); letter-spacing: 0; }
 .clip-btns button.playing { border-color: var(--accent); color: var(--accent-text); }
-.melody { display: block; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .02); }
+.melody { display: block; flex: 1 0 100%; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .02); }
 .melody-plot { display: block; width: 100%; height: 110px; }
 .melody-key { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
 .melody-key .mk-model::before, .melody-key .mk-you::before { content: ""; display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--muted); }

@@ -180,7 +180,7 @@ export function wireTalk() {
   $("talk-quit").onclick = quitTalk;
   $("talk-mic").onclick = answer;
   const own = $("talk-own-input"); own.maxLength = CUSTOM_MAX;
-  setButton($("talk-own-go"), "talk", "Start");
+  setButton($("talk-own-go"), "send", "Start");
   $("talk-own-go").onclick = startOwn;
   own.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); startOwn(); } });
   setButton($("talk-finish"), "flag", "Finish and get feedback");

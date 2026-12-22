@@ -84,7 +84,7 @@ try {
   await page.waitForFunction(() => !document.getElementById("talk-lobby").hidden, { timeout: 5000 });
   const mine = await page.$$eval("#talk-mine .talk-scene", (bs) => bs.map((b) => b.textContent));
   check("it is kept to play again, below the situations", (await page.$$eval("#talk-scenes .talk-scene", (bs) => bs.filter((b) => /Negotiate/.test(b.textContent)).length)) === 0 && mine.length === 1 && /Negotiate a delivery date/.test(mine[0]) && /Your situation/.test(mine[0]), mine.join("|"));
-  await shot("talk-own", "#talk-lobby");
+  await shot("talk-own", ".talk-own");
   await page.click("#talk-mine .talk-mine-row button.icon");
   check("and can be removed", (await page.$$("#talk-mine .talk-scene")).length === 0 && !(await stored("settings")).talkMine.length);
 
@@ -112,10 +112,12 @@ try {
   section("4. Pause and stop");
   await h.clearSpoken();
   await page.click("#hands-go");
-  await page.waitForFunction(() => window.__spoken.length >= 1);
+  check("a new round starts clean", !/Round complete/.test(await text("#hands-pos")) && !/of 4 right/.test(await text("#hands-text")));
+  await page.waitForFunction(() => document.getElementById("hands-text").textContent.length > 0);
   await page.click("#hands-pause");
   check("Pause stops the voice and says so", /Resume/.test(await text("#hands-pause")) && /Paused/.test(await text("#hands-live")));
   const before = (await h.spoken()).length;
+  await shot("hands-run", "#hands");
   await pause(600);
   check("nothing more is said while paused", (await h.spoken()).length === before);
   await say(LESSON.sentences[0]);
@@ -146,7 +148,8 @@ function wav(path) {
   return path;
 }
 {
-  const voice = wav(join(mkdtempSync(join(tmpdir(), "de-voice-")), "voice.wav"));
+  // MELODY_WAV=<file> plays a real recording instead (used for the manual's picture).
+  const voice = process.env.MELODY_WAV || wav(join(mkdtempSync(join(tmpdir(), "de-voice-")), "voice.wav"));
   const { page, pageErrors, h, close } = await openBrowser({ lesson: LESSON, bundled: true, clips: true }, { audioFile: voice });
   try {
     section("5. Melody of a recording");
@@ -154,9 +157,9 @@ function wav(path) {
     await page.evaluate(() => localStorage.setItem("de:settings", JSON.stringify({ handsFree: false, season: "off", pause: "short" })));
     await page.reload({ waitUntil: "networkidle0" });
     await page.waitForFunction(() => document.querySelectorAll(".sent").length > 0, { timeout: 20000 });
-    const first = await page.$eval(".sent:nth-child(1)", (e) => e.dataset.text || e.textContent.trim());
+    const first = await page.$eval(".sent:nth-child(1) .sent-text", (e) => e.textContent.trim());
     await h.say(first.replace(/[^\w\s']/g, ""));
-    await page.evaluate(() => { window.__wordMs = 150; }); // a take long enough to record the voice
+    await page.evaluate((slow) => { window.__wordMs = slow ? 420 : 150; }, !!process.env.MELODY_WAV); // a take long enough to record the voice
     await page.click("#r-read");
     await h.readIdle();
     await page.waitForSelector(".sent:nth-child(1) .clip-btns", { timeout: 5000 });
@@ -167,7 +170,7 @@ function wav(path) {
     await page.waitForFunction(() => { const p = document.querySelector(".sent:nth-child(1) .melody"); return p && !p.hidden && !/Working out/.test(p.textContent); }, { timeout: 15000 });
     const panel = await page.$eval(".sent:nth-child(1) .melody", (p) => ({ text: p.textContent, canvas: !!p.querySelector("canvas"), seen: p.offsetParent !== null && p.querySelector("canvas") && p.querySelector("canvas").width > 0 }));
     check("Melody shows both curves, a match and a tip", panel.canvas && panel.seen && /Model You Melody match \d+%/.test(panel.text) && /melody|voice/i.test(panel.text.split("%")[1] || ""), panel.text);
-    if (process.env.SHOTS) { await page.setViewport({ width: 1100, height: 1000, deviceScaleFactor: 2 }); await page.evaluate(() => document.querySelectorAll(".toast, .xp-pop, canvas.burst").forEach((t) => t.remove())); const e = await page.$(".sent:nth-child(1)"); if (e) await e.screenshot({ path: join(process.env.SHOTS, "melody.png") }).catch(() => {}); }
+    if (process.env.SHOTS) { await page.setViewport({ width: 1100, height: 1000, deviceScaleFactor: 2 }); await page.evaluate(() => document.querySelectorAll(".toast, .xp-pop, canvas.burst, .buddy").forEach((t) => t.remove())); await page.evaluate(() => { document.getElementById("reader").style.visibility = "hidden"; }); const e = await page.$(".sent:nth-child(1)"); if (e) await e.screenshot({ path: join(process.env.SHOTS, "melody.png") }).catch(() => {}); }
     check("no errors in the page", pageErrors.length === 0, pageErrors.join(" | "));
   } catch (e) {
     check("the melody drill ran to the end", false, String(e && e.stack || e));

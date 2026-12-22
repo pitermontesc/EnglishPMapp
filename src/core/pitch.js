@@ -69,6 +69,18 @@ export function profile(track, points = 60) {
   return out;
 }
 
+// Bridges gaps of up to `max` points (a consonant between two voiced sounds), so a curve reads as one line;
+// longer gaps (pauses) stay open.
+export function bridge(p, max = 3) {
+  const out = p.slice();
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] != null) continue;
+    let j = i; while (j < out.length && out[j] == null) j++;
+    if (i > 0 && j < out.length && j - i <= max) for (let k = i; k < j; k++) out[k] = out[i - 1] + (out[j] - out[i - 1]) * (k - i + 1) / (j - i + 1);
+    i = j;
+  }
+  return out;
+}
 // Fills the gaps of a profile by straight lines between the known points (ends take the nearest value).
 export function fill(p) {
   const out = p.slice(), known = out.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);

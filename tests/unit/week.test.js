@@ -1,7 +1,7 @@
 // The weekly review, intonation, situations of the learner's own and the hands-free round.
 import { describe, it, expect } from "vitest";
 import { weekFacts, weeklyPrompt, hasWeek, reviewWeek } from "../../src/core/weekly.js";
-import { pitchTrack, profile, compareMelody, fill, downsample } from "../../src/core/pitch.js";
+import { pitchTrack, profile, compareMelody, fill, bridge, downsample } from "../../src/core/pitch.js";
 import { customScene, turnPrompt } from "../../src/core/roleplay.js";
 import { roundQueue, ROUND, spokenVerdict } from "../../src/core/handsfree.js";
 
@@ -56,6 +56,7 @@ describe("intonation", () => {
     expect(profile(pitchTrack(new Float32Array(48000), 48000))).toBeNull();
     expect(compareMelody(null, [1, 2])).toBeNull();
     expect(fill([null, 1, null, 3, null])).toEqual([1, 1, 2, 3, 3]);
+    expect(bridge([1, null, 3, null, null, null, null, 4], 2)).toEqual([1, 2, 3, null, null, null, null, 4]);
   });
 });
 
