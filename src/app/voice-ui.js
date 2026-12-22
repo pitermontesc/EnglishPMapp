@@ -10,8 +10,8 @@ const clips = new Map(); // sentence text → Promise<{ url } | null>
 const MAX = 40;
 let playing = null; // { audio, done }
 
-// Whether takes record the voice: Settings → Reading. On by default on the web; in the Mac app the recognizer
-// owns the microphone, so it starts off there.
+// Whether takes record the voice: Settings → Reading. On by default on the web; in the apps (Apple and Android)
+// the native recognizer owns the microphone and a second recorder can cut it off, so it starts off there.
 export const recordOn = () => canRecord() && getSetting("recordVoice", app.PLATFORM === "web");
 
 export function keepClip(text, blobPromise) {

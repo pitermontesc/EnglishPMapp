@@ -129,6 +129,8 @@ a { color: var(--accent); }
   padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); }
+/* A phone held sideways is too short for this bar and the reading bar both stuck on screen: the top bar scrolls away. */
+@media (max-height: 500px) { .topbar { position: static; } }
 
 /* Sentences */
 .sentences { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }

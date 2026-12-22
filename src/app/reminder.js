@@ -1,4 +1,4 @@
-// The daily reminder (Settings → Daily reminder). In the Mac app it schedules local notifications for the
+// The daily reminder (Settings → Daily reminder). In the apps it schedules local notifications for the
 // next two weeks (core/remind.js) and takes today's off once the learner practices. In a browser it can only
 // notify while the app's tab is open: at the chosen time, if today has no practice yet.
 // Permission is asked only when the learner turns the reminder on.

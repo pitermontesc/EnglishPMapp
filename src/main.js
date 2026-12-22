@@ -46,7 +46,7 @@ import { renderListen, stopListen, wireListen } from "./app/listen-ui.js";
 import { renderOwn, wireOwn } from "./app/own-ui.js";
 
 let TODAY = dateKey(new Date()); // moves to the new day when the app stays open past midnight (see checkDay)
-const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the iOS build running on Apple Silicon)
+const PLATFORM = Capacitor.getPlatform(); // "web", "ios" (iPhone, iPad, and the Mac app: the iOS build on Apple Silicon) or "android"
 
 // ---------- state ----------
 let sample = null;

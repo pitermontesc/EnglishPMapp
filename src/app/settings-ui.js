@@ -30,7 +30,7 @@ export function renderSettings() {
   $("set-record-wrap").hidden = !canRecord() || !dict;
   $("set-record").checked = recordOn();
   $("record-hint").textContent = "After each reading, Hear yourself plays your voice and Compare plays it and then the model voice. Recordings stay in memory only while the app is open: nothing is saved or sent." +
-    (app.PLATFORM === "web" ? "" : " In the Mac app it starts off: turn it on to try it, and turn it off again if the microphone starts cutting you off.");
+    (app.PLATFORM === "web" ? "" : " In the app it starts off: turn it on to try it, and turn it off again if the microphone starts cutting you off.");
   $("set-buddy").checked = getSetting("buddy", true);
   $("set-buddy-kind").value = getSetting("buddyKind", "ravncito"); $("set-buddy-kind").disabled = !$("set-buddy").checked;
   fillCountry();
@@ -43,7 +43,9 @@ export function renderSettings() {
   $("set-sounds").checked = getSetting("sounds", true);
   const chip = $("ai-chip"); chip.textContent = app.sample ? "Connected" : "No API key"; chip.className = "chip " + (app.sample ? "good" : "mark");
   const info = $("dev-info"); info.textContent = "";
-  const platformName = { web: "Web browser", ios: "Mac app" }[app.PLATFORM] || app.PLATFORM;
+  // The iOS build runs on iPhone, iPad and (Designed for iPad) on the Mac.
+  const ios = /iPhone/.test(navigator.userAgent) ? "iPhone app" : "iPad or Mac app";
+  const platformName = { web: "Web browser", ios, android: "Android app" }[app.PLATFORM] || app.PLATFORM;
   [
     "Platform: " + platformName,
     "Microphone (speech recognition): " + (dict ? "available" : "not available"),
@@ -68,7 +70,7 @@ export function wireSettings() {
     const on = $("set-remind").checked, time = $("set-remind-time").value || "19:00";
     if (on && !reminderSetting().on && !(await askPermission())) {
       $("set-remind").checked = false;
-      $("remind-msg").textContent = app.PLATFORM === "web" ? "This browser does not allow notifications for the app. Allow them in the site settings, then try again." : "Notifications are off for Daily English. Turn them on in System Settings, Notifications, then try again.";
+      $("remind-msg").textContent = app.PLATFORM === "web" ? "This browser does not allow notifications for the app. Allow them in the site settings, then try again." : app.PLATFORM === "android" ? "Notifications are off for Daily English. Turn them on in Settings, Apps, Daily English, Notifications, then try again." : "Notifications are off for Daily English. Turn them on in System Settings, Notifications, then try again.";
       return;
     }
     setSettings({ reminder: { on, time } });
@@ -130,6 +132,6 @@ function renderReminder() {
   $("remind-card").hidden = !canRemind();
   $("set-remind").checked = r.on; $("set-remind-time").value = r.time; $("set-remind-time").disabled = !r.on;
   $("remind-hint").textContent = app.PLATFORM === "web"
-    ? "In a browser the reminder can only appear while this tab is open. The Mac app reminds you even when it is closed."
+    ? "In a browser the reminder can only appear while this tab is open. The app for Mac, iPhone or Android reminds you even when it is closed."
     : "A notification at this time on days you have not practiced yet. Practicing earlier takes that day's reminder away.";
 }

@@ -1,9 +1,15 @@
 // Speech-to-text with one interface for every platform:
 //   start() / stop(), and callbacks onFinal({text}), onPartial({text}), onState({state:"idle", reason}),
-//   onLevel({level}) with the microphone level 0..1 about 15 times a second (Mac app only).
-// The Mac app uses Apple's speech recognizer; the web build uses Chrome's Web Speech API.
+//   onLevel({level}) with the microphone level 0..1 about 15 times a second (the apps only).
+// The Apple apps (iPhone, iPad, Mac) use Apple's speech recognizer, the Android app Google's (SpeechRecognizer),
+// and the web build Chrome's Web Speech API.
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { SpeechRecognition } from "@capgo/capacitor-speech-recognition";
+
+// Android's recognizer ends a session at the first pause, unlike Apple's. On Android 13+ a segmented session
+// keeps it listening across pauses for up to this long; the app still ends each take itself (app/mic.js).
+// Where the recognizer ignores it, the session ends at the pause and app/mic.js reopens it for sentences.
+const ANDROID_KEEP_LISTENING_MS = 120000;
 
 // Microphone log: timestamped recognizer events of the last takes, kept in memory only, so the
 // learner can copy it from Settings when something goes wrong. A VITE_DIAG=1 test build also
@@ -89,7 +95,8 @@ async function nativeDictation() {
           partialResults: true,
           popup: false,
           addPunctuation: false,
-          contextualStrings: opts.phrases || [],
+          contextualStrings: opts.phrases || [], // Apple only: Android ignores them
+          ...(Capacitor.getPlatform() === "android" ? { keepListeningMs: ANDROID_KEEP_LISTENING_MS } : {}),
         });
         diag("native start: plugin start resolved");
       } catch (e) { active = false; diag("native start failed", e && e.code, e && e.message); throw { code: (e && e.code) || "unavailable" }; }

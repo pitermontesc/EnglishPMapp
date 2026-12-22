@@ -1,5 +1,5 @@
 // Text-to-speech. Texts of the bundled stories have clips recorded with a neural voice
-// (scripts/make-audio.mjs); everything else uses the native voices in the Mac app and
+// (scripts/make-audio.mjs); everything else uses the native voices in the apps (Apple and Android) and
 // the browser's voices on the web, and so does any clip that fails to load or play.
 // speak() resolves when the voice finishes ("end"), is interrupted ("cancelled"),
 // or cannot play ("error" / "unavailable"), so callers can chain sentences.
