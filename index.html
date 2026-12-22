@@ -493,7 +493,7 @@
         </select>
       </label>
       <p class="hint">If the microphone still cuts you off, keep Long and press Stop yourself when you finish.</p>
-      <label class="check"><input type="checkbox" id="set-expect"> <span>Tell the recognizer which words to expect (Mac app)</span></label>
+      <label class="check"><input type="checkbox" id="set-expect"> <span>Tell the recognizer which words to expect (iPhone, iPad and Mac)</span></label>
       <p class="hint">On: words said softly, like the last one in a sentence, are recognized more easily. Off: stricter, so small pronunciation slips show up in red.</p>
       <div id="set-record-wrap">
         <label class="check"><input type="checkbox" id="set-record"> <span>Record my voice so I can hear myself</span></label>
@@ -576,7 +576,7 @@
     </div>
     <div class="card" id="sync-card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="sync">Sync between devices</h3><span class="chip" id="sync-chip">Off</span></div>
-      <p class="hint">Keep the same progress on the web and in the Mac app. It is saved in a secret gist on your GitHub account. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Daily%20English%20sync" target="_blank" rel="noopener">Create a token</a> with the gist permission, paste it here, and do the same on your other device.</p>
+      <p class="hint">Keep the same progress on the web, on your phone and in the Mac app. It is saved in a secret gist on your GitHub account. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Daily%20English%20sync" target="_blank" rel="noopener">Create a token</a> with the gist permission, paste it here, and do the same on your other device.</p>
       <label class="field"><span>GitHub token</span><input type="password" id="sync-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_..."></label>
       <div class="row"><button class="primary" id="sync-save">Connect</button><button id="sync-now">Sync now</button><button id="sync-off">Disconnect</button></div>
       <p class="small" id="sync-msg" role="status"></p>

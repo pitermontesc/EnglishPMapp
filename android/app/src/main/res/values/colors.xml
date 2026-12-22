@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's page color, so nothing flashes white behind the web view or the system bars. -->
+    <color name="app_background">#0E0E0E</color>
+</resources>

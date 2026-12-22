@@ -22,7 +22,9 @@ export async function initMic() {
   return dict;
 }
 export function micHelp() {
-  if (app.PLATFORM === "web") return "Reading aloud needs speech recognition: open the app in Google Chrome, or use the Mac app.";
+  if (app.PLATFORM === "web") return "Reading aloud needs speech recognition: open the app in Google Chrome, or use the app for Mac, iPhone or Android.";
+  // Android has no recognizer of its own: it borrows Google's (the Google app or Speech Recognition & Synthesis).
+  if (app.PLATFORM === "android") return "Speech recognition is not available on this phone. Check that the Google app (or Speech Recognition & Synthesis by Google) is installed and enabled.";
   return "Speech recognition is not available on this device. Check that dictation is enabled in the system settings.";
 }
 // One recording at a time. o = { key, btn, live, done(text, how, okIdx, ms, clip), target?, onLive?(text), onEmpty?(),

@@ -3,12 +3,14 @@
 App de práctica diaria de inglés: lectura en voz alta con evaluación de pronunciación,
 vocabulario con repaso espaciado, ejercicios y feedback al hablar.
 
-Por ahora funciona en dos sitios:
+Funciona en cuatro sitios:
 
 | Plataforma | Cómo se ejecuta |
 |---|---|
 | **Chrome** (web) | https://pitermontesc.github.io/EnglishPMapp/ · se puede instalar como app desde Chrome. |
 | **Mac** (Apple Silicon) | App nativa: el proyecto de Xcode en `ios/` corre en Mac como "Designed for iPad". |
+| **iPhone** | El mismo proyecto de `ios/`, instalado por cable con `npm run iphone:install`. |
+| **Android** | El proyecto de `android/`; GitHub Actions compila el APK (este Mac no tiene Java ni el SDK de Android). |
 
 ## Qué hay en la app
 
@@ -36,7 +38,8 @@ Por ahora funciona en dos sitios:
 ## Requisitos
 
 - Node.js 20 o superior
-- **Mac:** Xcode (App Store). La primera vez: `sudo xcode-select -s /Applications/Xcode.app`.
+- **Mac e iPhone:** Xcode (App Store). La primera vez: `sudo xcode-select -s /Applications/Xcode.app`.
+- **Android:** nada en el Mac; el APK se compila en GitHub Actions.
 
 ## Empezar
 
@@ -76,11 +79,59 @@ La firma usa tu *Personal Team* (seleccionado en Xcode → target App → Signin
 Con una cuenta gratuita, Apple caduca la firma a los 7 días: si la app deja de abrir, vuelve a
 ejecutar `npm run mac:install`.
 
+### iPhone
+
+```bash
+npm run iphone:install
+```
+
+Compila la app para iPhone y la instala en el primer iPhone conectado al Mac (reemplaza la versión anterior
+y conserva sus datos). No la abre: para abrirla al terminar, `OPEN=1 npm run iphone:install`. Con varios iPhone
+conectados se elige uno con `IPHONE="<nombre o UDID>"`.
+
+La primera vez, en el iPhone:
+
+1. Conéctalo por cable, desbloquéalo y pulsa **Confiar en este ordenador**.
+2. Ajustes → Privacidad y seguridad → **Modo de desarrollador** → activado (el iPhone se reinicia).
+3. Después de la primera instalación: Ajustes → General → **VPN y gestión de dispositivos** → tu Apple ID → Confiar.
+
+La firma es la misma que la del Mac (tu *Personal Team*, firma automática): Xcode añade el iPhone al perfil
+la primera vez. Con una cuenta gratuita la app deja de abrir a los 7 días: vuelve a ejecutar `npm run iphone:install`.
+
+### Android
+
+Cada cambio en `main` que toca la app lanza el workflow **Android** (`.github/workflows/android.yml`): compila la
+web, la copia al proyecto de `android/` y genera un APK de depuración. El APK queda como artefacto del run y, en
+`main`, reemplaza `DailyEnglish.apk` en la release **android-latest**, así que el enlace de descarga no cambia:
+
+https://github.com/pitermontesc/EnglishPMapp/releases/download/android-latest/DailyEnglish.apk
+
+Ábrelo en el teléfono Android, descárgalo y ábrelo; Android pide permiso para instalar apps de esa fuente
+(el navegador o la app de archivos). También se puede lanzar a mano desde la pestaña Actions (*Run workflow*).
+
+**Actualizar sin perder los datos.** Android solo instala un APK encima de otro si los dos están firmados con
+la misma clave. Sin configurar nada, cada run firma con una clave de depuración nueva y hay que desinstalar la
+app antes de instalar la siguiente (y se pierde el progreso, salvo que esté sincronizado con el gist). Para fijar
+la clave, una sola vez, en el Mac (no hace falta Java):
+
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -days 10000 -subj "/CN=Android Debug/O=Android/C=US" -keyout key.pem -out cert.pem
+openssl pkcs12 -export -inkey key.pem -in cert.pem -name androiddebugkey -passout pass:android \
+  -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -out debug.keystore
+base64 -i debug.keystore | pbcopy && rm key.pem cert.pem debug.keystore
+```
+
+y pega el texto copiado en GitHub → Settings → Secrets and variables → Actions → **New repository secret**,
+con el nombre `ANDROID_DEBUG_KEYSTORE`. Desde ese momento todos los APK se instalan encima del anterior.
+
+Para compilar en un ordenador con Android Studio: `npm run sync:android` y abrir la carpeta `android/`.
+
 ### Después de cambiar el código
 
 ```bash
-npm run sync         # compila la web y copia los cambios a la app de Mac
-npm run deploy:web   # publica los cambios en la web
+npm run sync          # compila la web y copia los cambios a la app de Mac y de iPhone
+npm run sync:android  # lo mismo para el proyecto de Android (lo hace también el workflow)
+npm run deploy:web    # publica los cambios en la web
 ```
 
 ## Claude (historias, coaching y feedback)
@@ -148,13 +199,13 @@ No publiques la versión web con una clave escrita en el código: cada persona p
 
 ## Cómo funciona cada pieza
 
-| Función | Chrome | Mac |
-|---|---|---|
-| Datos (lecciones, sesiones, palabras, vocabulario) | `localStorage` | Capacitor Preferences |
-| Micrófono (voz → texto) | Web Speech API de Chrome | Reconocimiento de Apple: `@capgo/capacitor-speech-recognition` |
-| Voz (texto → voz) | Audios grabados con Kokoro; si no hay, `speechSynthesis` | Audios grabados con Kokoro; si no hay, voces del sistema (`@capacitor-community/text-to-speech`) |
-| Claude | `@anthropic-ai/sdk` | igual |
-| Copia de seguridad | descarga de archivo | menú Compartir |
+| Función | Chrome | Mac e iPhone | Android |
+|---|---|---|---|
+| Datos (lecciones, sesiones, palabras, vocabulario) | `localStorage` | Capacitor Preferences | igual |
+| Micrófono (voz → texto) | Web Speech API de Chrome | Reconocimiento de Apple: `@capgo/capacitor-speech-recognition` | El mismo plugin con el reconocedor de Google (`SpeechRecognizer`), en sesión segmentada para que no se corte en cada pausa (Android 13+) |
+| Voz (texto → voz) | Audios grabados con Kokoro; si no hay, `speechSynthesis` | Audios grabados con Kokoro; si no hay, voces del sistema (`@capacitor-community/text-to-speech`) | igual, con el motor de voz del teléfono |
+| Claude | `@anthropic-ai/sdk` | igual | igual |
+| Copia de seguridad | descarga de archivo | menú Compartir | menú Compartir |
 
 Los datos viven en cada dispositivo. Para pasar el progreso a otro: Settings → **Export backup**,
 y en el otro dispositivo **Import backup**.
@@ -207,14 +258,16 @@ public/audio/              audios grabados de las historias incluidas
 public/                    manifest PWA, service worker, iconos web
 assets/                    imágenes fuente de iconos y splash (npm run icons)
 scripts/make-icons.mjs     dibuja los iconos
-ios/                       proyecto de Xcode (app de Mac) generado por Capacitor
+ios/                       proyecto de Xcode (app de Mac y de iPhone) generado por Capacitor
+android/                   proyecto de Android generado por Capacitor (permisos en app/src/main/AndroidManifest.xml)
+scripts/build-mac.sh, scripts/build-iphone.sh  compilan e instalan la app de Mac y la de iPhone
 artifact/index.html        versión original que corre dentro de Claude (artifact)
 ```
 
 ## Iconos
 
 ```bash
-npm run icons      # regenera el icono de la app y el splash para web y Mac desde scripts/make-icons.mjs
+npm run icons      # regenera el icono de la app y el splash para web, Apple y Android desde scripts/make-icons.mjs
 npm run ui-icons   # regenera los iconos de la interfaz desde Lucide (scripts/make-ui-icons.mjs)
 ```
 
@@ -222,13 +275,6 @@ npm run ui-icons   # regenera los iconos de la interfaz desde Lucide (scripts/ma
 
 `com.pitermontes.dailyenglish` (en `capacitor.config.json` y en el proyecto de Xcode). Para publicar en la
 App Store haría falta una cuenta de desarrollador de Apple de pago.
-
-## Más adelante: iPhone y Android
-
-El código ya está preparado para móviles. El mismo proyecto de `ios/` se puede ejecutar en un iPhone desde Xcode.
-Para Android: `npm install @capacitor/android && npx cap add android`, y luego añadir el permiso
-`RECORD_AUDIO` y la consulta `android.speech.RecognitionService` en `AndroidManifest.xml`
-(están en el historial de git, en el primer commit).
 
 ## Versión dentro de Claude
 
