@@ -4,7 +4,7 @@
 #   https://github.com/pitermontesc/EnglishPMapp/releases/download/android-latest/DailyEnglish.apk
 # Signing: the APK installs over the previous one only when both were signed with the same key. Put a
 # keystore in the ANDROID_DEBUG_KEYSTORE secret (base64; README → Android) to keep the key fixed; without it
-# each run signs with a new throwaway debug key, and the old app must be uninstalled before installing.
+# each run signs with a new throwaway debug key (main refuses to publish such an APK; other branches warn).
 name: Android
 on:
   push:
@@ -54,6 +54,9 @@ jobs:
             echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
             echo "Signing with the keystore from ANDROID_DEBUG_KEYSTORE."
             keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 "SHA256:"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "::error::No ANDROID_DEBUG_KEYSTORE secret: the published APK must be signed with the fixed key, or it will not install over the previous one."
+            exit 1
           else
             echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: this APK is signed with a new debug key and will not install over an earlier one."
           fi
