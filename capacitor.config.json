@@ -2,10 +2,16 @@
   "appId": "com.pitermontes.dailyenglish",
   "appName": "Daily English",
   "webDir": "dist",
+  "backgroundColor": "#0e0e0e",
   "ios": {
     "contentInset": "never"
   },
   "android": {
     "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
   }
 }

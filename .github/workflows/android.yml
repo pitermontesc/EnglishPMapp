@@ -1,0 +1,83 @@
+# Builds the Android app (a debug-signed APK, for sideloading) on GitHub: this Mac has no Java or Android SDK.
+# Every run keeps the APK as a workflow artifact; on main it also replaces DailyEnglish.apk in the
+# "android-latest" release, so the phone can always download the newest one from the same link:
+#   https://github.com/pitermontesc/EnglishPMapp/releases/download/android-latest/DailyEnglish.apk
+# Signing: the APK installs over the previous one only when both were signed with the same key. Put a
+# keystore in the ANDROID_DEBUG_KEYSTORE secret (base64; README → Android) to keep the key fixed; without it
+# each run signs with a new throwaway debug key, and the old app must be uninstalled before installing.
+name: Android
+on:
+  push:
+    branches: [main, android]
+    paths:
+      - "android/**"
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "vite.config.js"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the web app and copy it into the Android project
+        run: |
+          npm run build
+          npx cap sync android
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Use the fixed signing key, when there is one
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+            echo "Signing with the keystore from ANDROID_DEBUG_KEYSTORE."
+          else
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: this APK is signed with a new debug key and will not install over an earlier one."
+          fi
+      - name: Build the APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../DailyEnglish.apk
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DailyEnglish-apk
+          path: DailyEnglish.apk
+          if-no-files-found: error
+      - name: Publish it in the android-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view android-latest >/dev/null 2>&1; then
+            gh release create android-latest --target "$GITHUB_SHA" --prerelease \
+              --title "Daily English for Android" \
+              --notes "The newest Android build of Daily English, replaced on every change to main. Download DailyEnglish.apk on the phone and open it to install (allow installing from this source when Android asks)."
+          fi
+          gh release upload android-latest DailyEnglish.apk --clobber
