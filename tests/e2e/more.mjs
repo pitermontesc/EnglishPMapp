@@ -93,7 +93,7 @@ try {
   await say("Last year we launch a new checkout and the customers was happy");
   await page.$eval("#speak-rec", (b) => b.scrollIntoView({ block: "center" }));
   await page.click("#speak-rec"); // no Stop: a pause ends the take by itself
-  await page.waitForFunction(() => document.getElementById("speak-text").textContent.includes("checkout"), { timeout: 12000 });
+  await page.waitForFunction(() => document.getElementById("speak-text").textContent.includes("checkout"), { timeout: 20000 });
   check("Speak freely stops by itself after a pause", (await text("#speak-rec")) === "Start speaking");
   await page.click("#speak-fb");
   await waitText("#speak-feedback", /mistake notebook/, 15000);

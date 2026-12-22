@@ -844,8 +844,9 @@ function wireSpeak() {
   const btn = $("speak-rec");
   btn.classList.add("pill"); setButton(btn, "mic", "Start speaking");
   $("speak-fb").classList.add("pill");
-  // The take ends by itself after a pause of about 3 s (more with the Long pause setting), or 8 s with nothing said.
-  btn.onclick = () => toggleRec({ key: "speak", btn, live: $("speak-live"), free: 3000, done: (t) => { session.speak = ((session.speak || "") + " " + t).trim(); $("speak-text").textContent = session.speak; updateAIButtons(); saveSession(); renderPlan(); renderGame({ anchor: btn, tune: "perfect" }); } });
+  // The take ends by itself after a pause of 5 s (8 s with the Long pause setting, the default): room to think
+  // mid-answer. With nothing said it closes after 12 s (about 19 s with Long).
+  btn.onclick = () => toggleRec({ key: "speak", btn, live: $("speak-live"), free: 5000, quiet: 12000, done: (t) => { session.speak = ((session.speak || "") + " " + t).trim(); $("speak-text").textContent = session.speak; updateAIButtons(); saveSession(); renderPlan(); renderGame({ anchor: btn, tune: "perfect" }); } });
   $("speak-fb").onclick = () => {
     if (!sample || !session.speak || feedbacking) return;
     feedbacking = true;
