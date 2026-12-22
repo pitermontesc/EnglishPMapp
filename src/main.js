@@ -44,6 +44,8 @@ import { LISTEN_SPEC } from "./core/listen.js";
 import { talk, showTalkLobby, renderTalkLobby, wireTalk } from "./app/talk-ui.js";
 import { renderListen, stopListen, wireListen } from "./app/listen-ui.js";
 import { renderOwn, wireOwn } from "./app/own-ui.js";
+import { renderWeekly, wireWeekly } from "./app/weekly-ui.js";
+import { renderHands, wireHands } from "./app/handsfree-ui.js";
 
 let TODAY = dateKey(new Date()); // moves to the new day when the app stays open past midnight (see checkDay)
 const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the iOS build running on Apple Silicon)
@@ -51,7 +53,7 @@ const PLATFORM = Capacitor.getPlatform(); // "web" or "ios" (the Mac app is the 
 // ---------- state ----------
 let sample = null;
 let lesson = null, lessonIsToday = false;
-const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 }, sprintBy: {}, dictation: { xp: 0, best: 0, plays: 0, right: 0 }, dictationBy: {}, shadowed: [], talks: [], corrected: [], own: [], listen: null });
+const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 }, sprintBy: {}, dictation: { xp: 0, best: 0, plays: 0, right: 0 }, dictationBy: {}, shadowed: [], talks: [], rounds: [], corrected: [], own: [], listen: null });
 let session = newSession();
 let allSessions = [], troub = {}, vocabDocs = {};
 let booted = false; // true once the first story is on screen
@@ -669,7 +671,7 @@ function goToCard(id) {
 }
 function saveSession() {
   if (!lesson) return;
-  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, sprintBy: session.sprintBy || {}, dictation: session.dictation, dictationBy: session.dictationBy || {}, shadowed: session.shadowed || [], talks: session.talks || [], corrected: session.corrected || [], own: session.own || [], listen: session.listen || null, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
+  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, sprintBy: session.sprintBy || {}, dictation: session.dictation, dictationBy: session.dictationBy || {}, shadowed: session.shadowed || [], talks: session.talks || [], rounds: session.rounds || [], corrected: session.corrected || [], own: session.own || [], listen: session.listen || null, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
   let found = false; allSessions = allSessions.map((s) => { if (s.date === TODAY) { found = true; return body; } return s; }); if (!found) allSessions.push(body);
   save("sessions", TODAY, body);
 }
@@ -890,7 +892,7 @@ function storySig(L) { return L && Array.isArray(L.sentences) ? audioKey(L.sente
 function dayCarried(prev, prevLesson) {
   return Object.assign(newSession(), { fixed: prev.fixed || [], reviews: prev.reviews || [], claimed: prev.claimed || [], chest: !!prev.chest,
     combo: prev.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.sprint), sprintBy: prev.sprintBy || {},
-    dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.dictation), dictationBy: prev.dictationBy || {}, shadowed: prev.shadowed || [], talks: prev.talks || [], corrected: prev.corrected || [], own: prev.own || [], bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) + (Number(prev.listen && prev.listen.right) || 0) * XP.listen }); // listening answers belong to the old story: their XP stays as bonus
+    dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.dictation), dictationBy: prev.dictationBy || {}, shadowed: prev.shadowed || [], talks: prev.talks || [], rounds: prev.rounds || [], corrected: prev.corrected || [], own: prev.own || [], bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) + (Number(prev.listen && prev.listen.right) || 0) * XP.listen }); // listening answers belong to the old story: their XP stays as bonus
 }
 function lessonOf(id) { return (lesson && lesson.date === id) ? lesson : store.get("lessons", id) || undefined; }
 function gameStats() { return statsOf(allSessions, lessonOf, troub, vocabDocs, TODAY, goal()); }
@@ -1065,9 +1067,9 @@ function route() {
   if (h !== "today") { if (rec) stopRec("cancel"); endFlow(); }
   if (h === "settings") { renderSettings(); renderSync(); }
   if (h === "review") { renderHard(); renderPhrases(); renderMistakes(); }
-  if (h === "progress") renderInsights();
+  if (h === "progress") { renderInsights(); renderWeekly(); }
   if (h === "play" && !dz) showDictLobby();
-  if (h === "play") { if (!talk) showTalkLobby(); else renderTalkLobby(); renderListen(); renderOwn(); }
+  if (h === "play") { if (!talk) showTalkLobby(); else renderTalkLobby(); renderListen(); renderOwn(); renderHands(); }
   if (h !== "play" && changed) stopListen();
   if (statusKey === "nokey") $("status").hidden = h === "settings";
 }
@@ -1115,7 +1117,7 @@ function loadFromStore() {
   session = !mine ? newSession()
     : (mine.lesson === lesson.date && (!mine.sig || mine.sig === storySig(lesson)))
       ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint), sprintBy: mine.sprintBy || {},
-        dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.dictation), dictationBy: mine.dictationBy || {}, shadowed: mine.shadowed || [], talks: mine.talks || [], corrected: mine.corrected || [], own: mine.own || [], listen: mine.listen || null }
+        dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.dictation), dictationBy: mine.dictationBy || {}, shadowed: mine.shadowed || [], talks: mine.talks || [], rounds: mine.rounds || [], corrected: mine.corrected || [], own: mine.own || [], listen: mine.listen || null }
       : dayCarried(mine, lessonOf(mine.lesson)); // today's reads were on another story: keep what the day earned
   loadPhrases(); loadMistakes();
   renderLesson(); seedVocab(); renderDue(); renderHard(); renderPhrases(); renderProgress();
@@ -1141,7 +1143,7 @@ async function init() {
   $("done-fix").onclick = () => goToCard("fix-card");
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
-  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame(); wireTalk(); wireListen(); wireOwn();
+  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame(); wireTalk(); wireListen(); wireOwn(); wireWeekly(); wireHands();
   dressUp();
   $("hol-word").onclick = () => { const w = $("hol-en").textContent; if (w) say(w); };
   mountBuddy($("buddy")); setBuddyKind(getSetting("buddyKind", "ravncito")); showBuddy(getSetting("buddy", true));

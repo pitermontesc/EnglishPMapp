@@ -29,6 +29,14 @@ export function notePhraseFor(L, idx, pct, missed) {
   renderPhrases();
 }
 export const duePhraseList = () => duePhrases(Object.values(phrases), app.TODAY);
+// A try from outside the list (the hands-free round): moves the sentence along like a Repeat would.
+export function gradePhraseFor(p, pct) {
+  if (!p || !phrases[p.id]) return;
+  const next = gradePhrase(phrases[p.id], pct, app.TODAY);
+  phrases[p.id] = next; app.save("phrases", p.id, next);
+  if (!(app.session.shadowed || []).includes(p.id)) { app.session.shadowed = (app.session.shadowed || []).concat(p.id); app.saveSession(); }
+  if (!(rec && /^ph/.test(rec.key || ""))) renderPhrases();
+}
 
 // The sentence with its words: the ones missed before underlined; after a take, each word right or wrong.
 function sentenceLine(p, result) {

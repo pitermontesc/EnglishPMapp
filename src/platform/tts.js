@@ -49,6 +49,11 @@ function clipUrl(k) {
   }
   return blobs.get(k);
 }
+// The recorded model voice of a text as raw audio (for the intonation curve), or null when it has no clip.
+export function modelAudio(text) {
+  const k = clipKey(text);
+  return k ? clipUrl(k).then((url) => fetch(url)).then((r) => r.arrayBuffer()) : null;
+}
 // Loads the clip ahead of time, so it starts at once when it is played.
 export function preload(text) { const k = clipKey(text); if (k) clipUrl(k).catch(() => {}); }
 

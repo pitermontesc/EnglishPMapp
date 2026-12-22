@@ -1462,6 +1462,12 @@ button.sp-quit:hover:not(:disabled) { color: var(--head); }
 .clip-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; vertical-align: middle; }
 .clip-btns button { font-family: var(--font-ui); letter-spacing: 0; }
 .clip-btns button.playing { border-color: var(--accent); color: var(--accent-text); }
+.melody { display: block; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .02); }
+.melody-plot { display: block; width: 100%; height: 110px; }
+.melody-key { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+.melody-key .mk-model::before, .melody-key .mk-you::before { content: ""; display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--muted); }
+.melody-key .mk-you::before { background: var(--accent); }
+.melody-tip { margin: 6px 0 0; color: var(--ink); }
 
 /* The mistake notebook (Review). */
 .mistake { border-top: 1px solid var(--line); padding: 14px 0; display: flex; flex-direction: column; gap: 8px; }
@@ -1482,6 +1488,18 @@ button.sp-quit:hover:not(:disabled) { color: var(--head); }
 button.talk-scene { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; text-align: left; border-radius: 12px; min-height: 64px; }
 .ts-t { font-weight: 700; color: var(--head); }
 .ts-es { font-size: 12px; color: var(--muted); }
+.talk-own { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.talk-own .hint { margin: 2px 0 8px; }
+.talk-own-row { gap: 8px; flex-wrap: nowrap; }
+.talk-own-row input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: rgba(255, 255, 255, .04); border: 1px solid var(--line-2); border-radius: var(--r-control); padding: 8px 10px; min-height: 44px; }
+.talk-own-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.talk-own-row input::placeholder { color: #8a8a8a; }
+.talk-own-row button { flex: none; }
+#talk-own-msg:empty { display: none; }
+.talk-mine { display: grid; gap: 8px; margin-top: 10px; }
+.talk-mine:empty { display: none; }
+.talk-mine-row { display: flex; gap: 6px; align-items: stretch; }
+.talk-mine-row .talk-scene { flex: 1; min-height: 52px; }
 .talk .sp-top { justify-content: flex-start; gap: 14px; }
 .talk-title { color: var(--head); }
 .talk-log { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; padding: 12px 2px; scroll-behavior: smooth; }
@@ -1516,3 +1534,11 @@ button.talk-scene { display: flex; flex-direction: column; align-items: flex-sta
 /* The views sit in one main landmark; each has a heading for screen readers only. */
 main.views { display: flex; flex-direction: column; gap: 20px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* The hands-free round (Play). */
+.hands-run { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.hands-run .hint { margin: 0; }
+.hands-text { margin: 0; font-family: var(--font-story); font-size: 22px; line-height: 1.4; color: var(--head); }
+#hands-ctl { gap: 8px; }
+/* The weekly review (Progress). */
+.weekly-text { white-space: pre-wrap; }

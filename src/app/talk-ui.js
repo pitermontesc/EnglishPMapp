@@ -3,7 +3,8 @@
 // go to the mistake notebook. Scenes and requests are in core/roleplay.js.
 import { app } from "./ctx.js";
 import * as G from "../game-ui.js";
-import { SCENES, TURNS, sceneOf, storyScene, turnPrompt, talkFeedbackPrompt, cleanLine } from "../core/roleplay.js";
+import { SCENES, TURNS, sceneOf, storyScene, customScene, CUSTOM_MAX, turnPrompt, talkFeedbackPrompt, cleanLine } from "../core/roleplay.js";
+import { getSetting, setSettings } from "../platform/storage.js";
 import { splitFeedback, visibleFeedback } from "../core/mistakes.js";
 import { XP } from "../core/game.js";
 import { $, el, es, setButton, revealCard } from "../ui/dom.js";
@@ -14,7 +15,9 @@ import { noteMistakesFor } from "./mistakes-ui.js";
 export let talk = null; // the conversation going on: { scene, history, busy, seq }
 const MIN_TURNS = 2;    // answers needed before feedback
 
-const scenes = () => { const s = storyScene(app.lesson); return s ? SCENES.concat([s]) : SCENES.slice(); };
+const MINE_MAX = 6; // situations of the learner's own kept on this device, newest first
+const mine = () => (getSetting("talkMine", []) || []).map(customScene).filter(Boolean);
+const scenes = () => { const s = storyScene(app.lesson); return s ? SCENES.concat([s]) : SCENES.slice(); }; // the grid; the learner's own are listed below it
 const youTurns = () => (talk ? talk.history.filter((t) => t.by === "you").length : 0);
 
 export function renderTalkLobby() {
@@ -30,8 +33,31 @@ export function renderTalkLobby() {
     b.onclick = () => startTalk(s.id);
     box.appendChild(b);
   });
+  renderMine(can);
   $("talk-need").hidden = can;
   $("talk-need").textContent = !app.sample ? "Conversations need your Anthropic API key (Settings)." : micHelp();
+}
+// The learner's own situations: one per line, each to play again or to remove.
+function renderMine(can) {
+  const box = $("talk-mine"); box.textContent = "";
+  mine().forEach((s) => {
+    const row = el("div", "talk-mine-row");
+    const b = el("button", "talk-scene mine"); b.append(el("span", "ts-t", s.title), el("span", "ts-es", "Your situation"));
+    b.title = s.text; b.disabled = !can; b.onclick = () => startTalk(s.id);
+    const x = el("button", "icon quiet"); setButton(x, "close"); x.setAttribute("aria-label", "Remove “" + s.title + "”"); x.title = "Remove";
+    x.onclick = () => { setSettings({ talkMine: (getSetting("talkMine", []) || []).filter((t) => customScene(t).id !== s.id) }); renderTalkLobby(); };
+    row.append(b, x); box.appendChild(row);
+  });
+  $("talk-own-input").disabled = !can; $("talk-own-go").disabled = !can;
+}
+function startOwn() {
+  const input = $("talk-own-input"), s = customScene(input.value);
+  if (!s) { $("talk-own-msg").textContent = "Describe the situation in a few words, in English or Spanish."; input.focus(); return; }
+  $("talk-own-msg").textContent = "";
+  const kept = (getSetting("talkMine", []) || []).filter((t) => customScene(t) && customScene(t).id !== s.id);
+  setSettings({ talkMine: [s.text].concat(kept).slice(0, MINE_MAX) });
+  input.value = "";
+  startTalk(s.id);
 }
 export function showTalkLobby() {
   renderTalkLobby();
@@ -62,7 +88,7 @@ function setMic(state) {
 }
 
 function startTalk(id) {
-  const scene = sceneOf(id) || scenes().find((s) => s.id === id);
+  const scene = sceneOf(id) || scenes().concat(mine()).find((s) => s.id === id);
   if (!scene || !app.sample) return;
   talk = { scene, history: [], busy: false, over: false, seq: 0 };
   $("talk-title").textContent = scene.title;
@@ -153,6 +179,10 @@ export function wireTalk() {
   setButton($("talk-quit"), "close", "Exit");
   $("talk-quit").onclick = quitTalk;
   $("talk-mic").onclick = answer;
+  const own = $("talk-own-input"); own.maxLength = CUSTOM_MAX;
+  setButton($("talk-own-go"), "talk", "Start");
+  $("talk-own-go").onclick = startOwn;
+  own.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); startOwn(); } });
   setButton($("talk-finish"), "flag", "Finish and get feedback");
   $("talk-finish").onclick = () => { if (talk) { talk.over = true; finishTalk(); } };
   $("talk-again").onclick = () => { showTalkLobby(); revealCard($("talk")); };

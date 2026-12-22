@@ -19,6 +19,8 @@ export const XP = {
   shadow: 5,        // a sentence practiced in Review (listen, then repeat it)
   talk: 20,         // a conversation finished (up to talkMax a day)
   talkMax: 2,
+  round: 10,        // a hands-free round finished (up to roundMax a day)
+  roundMax: 2,
   corrected: 4,     // a mistake from the notebook said right in Review
   listen: 5,        // a listening question answered right
   own: 3,           // a sentence of your own text read aloud (up to ownCap a day)
@@ -65,6 +67,7 @@ export function sessionXp(s, lesson) {
   xp += Math.min(XP.dictationCap, Number(s.dictation && s.dictation.xp) || 0);
   xp += (s.shadowed || []).length * XP.shadow;
   xp += Math.min(XP.talkMax, (s.talks || []).length) * XP.talk;
+  xp += Math.min(XP.roundMax, (s.rounds || []).length) * XP.round;
   xp += (s.corrected || []).length * XP.corrected;
   xp += (Number(s.listen && s.listen.right) || 0) * XP.listen;
   xp += Math.min(XP.ownCap, (s.own || []).length * XP.own);

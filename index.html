@@ -255,6 +255,24 @@
         <div class="res-actions"><button class="primary cta" id="sp-again"></button><button id="sp-back">Back</button></div>
       </div>
     </div>
+    <div class="card hands" id="hands">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="walk">Hands-free round</h3><span class="chip" id="hands-chip">Nothing to practice yet</span></div>
+      <h2>Practice without looking at the screen</h2>
+      <p class="hint">For the car or a walk, with headphones on. The app says a sentence, you repeat it, it tells you how it went and goes on by itself: up to <span id="hands-round-n">8</span> sentences from your mistake notebook, your sentences to practice and today's story. Pause with the button, <kbd>Space</kbd> or your headphones' play/pause.</p>
+      <div class="sp-stats">
+        <div class="res-stat acc"><b id="hands-n">0</b><span>rounds today</span></div>
+        <div class="res-stat xp"><b id="hands-xp">0/20</b><span>XP today</span></div>
+      </div>
+      <div class="hands-run" id="hands-run" hidden>
+        <p class="small hint" id="hands-pos"></p>
+        <p class="hands-text" id="hands-text" aria-live="polite"></p>
+        <div class="row"><button class="mic" id="hands-mic" aria-label="Microphone: press to finish your answer now"></button></div>
+        <div class="live" id="hands-live" aria-live="polite"></div>
+      </div>
+      <div class="row"><button class="primary cta" id="hands-go"></button></div>
+      <div class="row" id="hands-ctl" hidden><button class="pill" id="hands-pause"></button><button class="pill quiet" id="hands-stop"></button></div>
+      <p class="small ai-need" id="hands-need" hidden></p>
+    </div>
     <div class="card talk" id="talk">
       <div id="talk-lobby">
         <h3 data-icon="talk">Conversation</h3>
@@ -265,6 +283,13 @@
           <div class="res-stat xp"><b id="talk-xp">0/40</b><span>XP today</span></div>
         </div>
         <div class="talk-scenes" id="talk-scenes"></div>
+        <div class="talk-own">
+          <label class="ts-t" for="talk-own-input">Your own situation</label>
+          <p class="small hint">Describe any situation and Claude plays the other person: a client, your boss, a landlord…</p>
+          <div class="row talk-own-row"><input id="talk-own-input" type="text" autocomplete="off" placeholder="e.g. Negotiate a delivery date with a client who wants it sooner"><button class="primary pill" id="talk-own-go"></button></div>
+          <p class="small live" id="talk-own-msg" aria-live="polite"></p>
+          <div class="talk-mine" id="talk-mine"></div>
+        </div>
         <p class="small ai-need" id="talk-need" hidden></p>
       </div>
       <div id="talk-game" hidden>
@@ -401,6 +426,14 @@
         <div class="heat" id="heat" role="img" aria-label="Practice over the last 12 weeks"></div>
         <p class="hint">Each square is a day. Orange: twice your goal or more.</p>
       </div>
+    </div>
+    <div class="card weekly-card" id="weekly-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="weekly">Weekly review</h3><span class="chip" id="weekly-chip">Not written yet</span></div>
+      <p class="hint" id="weekly-hint">Claude looks at your last seven days (your mistakes, sounds, reading and conversations) and tells you what repeats, what got better and what to practice this week. A new one every Monday.</p>
+      <div class="feedback weekly-text" id="weekly-text" hidden></div>
+      <p class="small hint" id="weekly-meta" hidden></p>
+      <div class="row"><button class="primary pill" id="weekly-go"></button></div>
+      <p class="small ai-need" id="weekly-need" hidden></p>
     </div>
     <div class="card badges-card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="award">Badges</h3><span class="chip" id="badge-chip">0 of 21</span></div>

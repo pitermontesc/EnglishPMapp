@@ -22,6 +22,19 @@ export function storyScene(L) {
   return { id: "story", title: "Today's story", es: "La historia de hoy", role: "a friend having coffee with the learner. You both just read a short story called \"" + ((L && L.title) || topic) + "\" (topic: " + topic + "). Ask what they thought about it and share a related experience", first: "" };
 }
 
+// A situation the learner describes ("negotiate a delivery date with a client who wants it sooner"):
+// Claude decides who it is from the description and starts. Returns null for text too short to play.
+export const CUSTOM_MAX = 240;
+export function customScene(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim().slice(0, CUSTOM_MAX);
+  if (t.length < 8) return null;
+  const title = t.length > 48 ? t.slice(0, 46).replace(/\s+\S*$/, "") + "…" : t;
+  let h = 0; for (const c of t.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return { id: "custom-" + (h >>> 0).toString(36), title: title.charAt(0).toUpperCase() + title.slice(1), es: "Tu situación", text: t,
+    role: "the other person in this situation, as the learner described it: \"" + t.replace(/"/g, "'") + "\". Work out from the description who you are (a client, a boss, a landlord…) and play that person realistically, with their own goals; if the learner is in a negotiation or a difficult conversation, do not give in too easily",
+    first: "" };
+}
+
 const who = (t) => (t.by === "you" ? "Learner" : "You");
 function transcript(history) {
   return (history || []).map((t) => who(t) + ": " + t.text).join("\n");

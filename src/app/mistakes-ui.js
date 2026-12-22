@@ -25,7 +25,16 @@ export function noteMistakesFor(fixes, source) {
   if (fresh.length) renderMistakes();
   return fresh.length;
 }
+export const allMistakes = () => Object.values(book);
 export const dueMistakeList = () => dueMistakes(Object.values(book), app.TODAY);
+// A try from outside the notebook (the hands-free round): moves the mistake along like Say it right would.
+export function gradeMistakeFor(m, pct) {
+  const cur = m && book[m.id]; if (!cur) return;
+  const next = gradeMistake(cur, pct, app.TODAY);
+  book[m.id] = next; app.save("mistakes", m.id, next);
+  if (pct >= GOOD && !(app.session.corrected || []).includes(m.id)) { app.session.corrected = (app.session.corrected || []).concat(m.id); app.saveSession(); }
+  renderMistakes();
+}
 // The right versions still being learned, for the story request (Claude can use them naturally).
 export const openFixes = (n = 4) => Object.values(book).filter((m) => !m.retired).sort((a, b) => (a.added < b.added ? 1 : -1)).slice(0, n).map((m) => m.fix);
 

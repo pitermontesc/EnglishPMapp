@@ -97,6 +97,7 @@ export function standIns(cfg) {
     else if (prompt.includes("pronunciation coach")) parts = [JSON.stringify(cfg.coach)];
     else if (prompt.includes("role-play conversation is over")) parts = cfg.talkFeedback || ["Good job.\nCorrections:\nI am agree -> I agree (agree es verbo)\n@@FIXES ", JSON.stringify([{ said: "I am agree", fix: "I agree", why: "agree es verbo" }])];
     else if (prompt.includes("You are role-playing")) { window.__talkTurn = (window.__talkTurn || 0) + 1; parts = [(cfg.talk || [])[window.__talkTurn - 1] || "That sounds great. What happened next?"]; }
+    else if (prompt.includes("Write their weekly review")) parts = cfg.weekly || ["Your week: you practiced.\n", "This week:\n1. Repasa tu cuaderno."];
     else if (prompt.includes("Write listening comprehension questions")) parts = [JSON.stringify({ listen: cfg.listen || [] })];
     else if (prompt.includes("giving feedback")) parts = cfg.feedback;
     else parts = ["(unexpected prompt)"];
@@ -147,7 +148,7 @@ export async function openBrowser(cfg, opts = {}) {
   const profile = mkdtempSync(join(tmpdir(), "de-e2e-"));
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile, args: ["--no-first-run", "--no-default-browser-check", "--window-size=1100,1000",
     // A fake microphone for the voice recording (Hear yourself): Chrome feeds it a tone, and never asks.
-    "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", ...(process.env.CI ? ["--no-sandbox"] : [])], defaultViewport: { width: 1100, height: 1000 } });
+    "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", ...(opts.audioFile ? ["--use-file-for-fake-audio-capture=" + opts.audioFile, "--disable-features=AudioServiceSandbox"] : []) /* the sandboxed audio service cannot read the file */, ...(process.env.CI ? ["--no-sandbox"] : [])], defaultViewport: { width: 1100, height: 1000 } });
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));
