@@ -26,7 +26,8 @@ export function micHelp() {
   return "Speech recognition is not available on this device. Check that dictation is enabled in the system settings.";
 }
 // One recording at a time. o = { key, btn, live, done(text, how, okIdx, ms, clip), target?, onLive?(text), onEmpty?(),
-// onRecState?(state) with state "rec" | "closing" | "idle", record? }. With record (and Settings → Reading allowing it)
+// onRecState?(state) with state "rec" | "closing" | "idle", record?, quiet?, short? }. quiet: ms of silence before a take
+// where nothing was said gives up (default 10 s); short: a single word, so the take closes soon after any speech. With record (and Settings → Reading allowing it)
 // the learner's voice is recorded too: clip is a Promise of the recording (or null), for Hear yourself (app/voice-ui.js).
 // With a target sentence the take stops by itself: right after its last word is heard,
 // or after a short silence once the learner has started speaking.
@@ -41,7 +42,7 @@ export function startRec(o) {
   else { rec.label = o.btn.innerHTML; o.btn.textContent = "Stop"; o.btn.classList.add("rec"); }
   if (o.live) { o.live.textContent = "Listening…"; o.live.classList.remove("idle"); o.live.classList.add("listening"); }
   if (o.target) {
-    rec.timers.quiet = setTimeout(() => stopWhenQuiet("quiet"), 10000 * pauseFactor()); // nothing said at all
+    rec.timers.quiet = setTimeout(() => stopWhenQuiet("quiet"), (o.quiet || 10000) * pauseFactor()); // nothing said at all
     rec.timers.max = setTimeout(() => stopRec("auto", "max time for this sentence"), (10000 + o.target.length * 1200) * pauseFactor());
   }
   setBuddy("listen");
@@ -88,7 +89,8 @@ export function onHeard() {
   if (n > (rec.n || 0)) { rec.n = n; rec.t1 = now; }
   if (!rec.spoke) { rec.spoke = true; clearTimeout(rec.timers.quiet); }
   clearTimeout(rec.timers.silence);
-  const wait = silenceWait(p.finished, p.coverage, pauseFactor());
+  const full = silenceWait(p.finished, p.coverage, pauseFactor());
+  const wait = rec.short ? Math.min(full, 1500 * pauseFactor()) : full; // one word: no need to wait for the rest of a sentence
   diag("app heard", text, { finished: p.finished, coverage: +p.coverage.toFixed(2), wait });
   rec.timers.silence = setTimeout(() => stopWhenQuiet("silence"), wait);
 }

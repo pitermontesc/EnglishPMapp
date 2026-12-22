@@ -120,9 +120,7 @@ try {
   check("Claude's coaching tip appears (in Spanish)", true);
   check("the word shows what was heard", /heard as “celebrate”/.test(await text("#fix-list")));
   await say("celebrated");
-  await clickText("#fix-list button", "Say it");
-  await new Promise((r) => setTimeout(r, 400));
-  await clickText("#fix-list button", "Stop");
+  await clickText("#fix-list button", "Say it"); // the take stops by itself once the word is heard
   await waitText("#fix-list", /Well done/);
   check("saying the word correctly is confirmed", true);
   p = await plan();

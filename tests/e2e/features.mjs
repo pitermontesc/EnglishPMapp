@@ -248,12 +248,15 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     const rowBtn = (w, label) => page.evaluate((w, l) => { const r = [...document.querySelectorAll("#fix-list .wordrow")].find((x) => x.querySelector(".vword").textContent === w); [...r.querySelectorAll("button")].find((b) => b.textContent.trim() === l).click(); }, w, label);
     await clearSpoken(); await rowBtn("cryptic", "Listen"); await pause(150);
     check("Listen says the word slowly", (await spoken()).some((u) => u.text === "cryptic" && u.rate === 0.8));
-    await say("critic"); await rowBtn("cryptic", "Say it"); await pause(300); await rowBtn("cryptic", "Stop");
-    await waitText("#fix-list", /Heard “critic”/);
-    check("a wrong try asks to listen and retry", true);
-    await say("cryptic"); await rowBtn("cryptic", "Say it"); await pause(300); await rowBtn("cryptic", "Stop");
-    await waitText("#fix-list", /Understood: “cryptic”/);
-    check("a right try is confirmed", true);
+    await say("critic"); await rowBtn("cryptic", "Say it");
+    await waitText("#fix-list", /Heard “critic”/, 8000);
+    check("a wrong try stops by itself and asks to listen and retry", true);
+    await say("cryptic"); await rowBtn("cryptic", "Say it");
+    await waitText("#fix-list", /Understood: “cryptic”/, 5000);
+    check("a right try stops by itself and is confirmed", true);
+    await rowBtn("cryptic", "Say it"); // nothing is said this time
+    await waitText("#fix-list", /Nothing was heard/, 12000);
+    check("with nothing said, the microphone closes by itself after a few seconds", await page.evaluate(() => [...document.querySelectorAll("#fix-list button")].some((b) => b.textContent.trim() === "Say it")));
 
     section("B15. Vocabulary and pronunciation focus");
     await clearSpoken();

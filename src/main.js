@@ -685,7 +685,8 @@ function wordRow(t) {
   const b2 = el("button", "primary pill"); setButton(b2, "mic", "Say it");
   const live = el("div", "live");
   b2.onclick = () => {
-    toggleRec({ key: "w" + t.word, btn: b2, live, done: (text) => {
+    // The take stops by itself: right after the word is heard, or after a few seconds with nothing said.
+    toggleRec({ key: "w" + t.word, btn: b2, live, target: [t.word], quiet: 5000, short: true, done: (text) => {
       const ok = words(text).indexOf(t.word) >= 0;
       const first = ok && !(session.fixed || []).includes(t.word);
       if (ok) { t.hits = (t.hits || 0) + 1; saveWord(t.word); }
