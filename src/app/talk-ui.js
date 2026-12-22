@@ -114,7 +114,7 @@ function askNext(last) {
   const wait = { by: "bot", text: "" }; me.history.push(wait);
   renderLog();
   const live = $("talk-log").lastChild.querySelector(".bb-text"); live.textContent = "…";
-  app.sample.ask(turnPrompt(me.scene, me.history.filter((t) => t !== wait), last), { effort: "low", onText: (u) => { if (talk === me && me.seq === seq) live.textContent = cleanLine(u.text) || "…"; } })
+  app.sample.ask(turnPrompt(me.scene, me.history.filter((t) => t !== wait), last), { effort: "low", skills: ["conversation", "workplace"], onText: (u) => { if (talk === me && me.seq === seq) live.textContent = cleanLine(u.text) || "…"; } })
     .then((text) => {
       if (talk !== me || me.seq !== seq) return;
       me.history.pop(); me.busy = false;
@@ -154,7 +154,7 @@ function finishTalk() {
   const out = $("talk-feedback"); out.textContent = "Claude is reading your conversation…";
   $("talk-saved").textContent = "";
   const id = me.scene.id + "@" + Date.now();
-  app.sample.ask(talkFeedbackPrompt(me.scene, me.history), { effort: "low", onText: (u) => { out.textContent = visibleFeedback(u.text); } })
+  app.sample.ask(talkFeedbackPrompt(me.scene, me.history), { effort: "low", skills: ["grammar", "vocabulary"], onText: (u) => { out.textContent = visibleFeedback(u.text); } })
     .then((full) => {
       const fb = splitFeedback(full);
       out.textContent = fb.shown;

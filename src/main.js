@@ -36,15 +36,19 @@ import { dz, showDictLobby, wireDictationGame } from "./app/dictation-ui.js";
 import { wpm } from "./core/pace.js";
 import { startReminder, syncReminder } from "./app/reminder.js";
 import { keepClip, clipButtons, stopClip } from "./app/voice-ui.js";
-import { loadMistakes, noteMistakesFor, renderMistakes, openFixes } from "./app/mistakes-ui.js";
+import { loadMistakes, noteMistakesFor, renderMistakes, openFixes, allMistakes } from "./app/mistakes-ui.js";
 import { splitFeedback, visibleFeedback, FIXES_MARK } from "./core/mistakes.js";
 import { storyLevel, voiceRate, adaptBeforeStory } from "./app/level-ui.js";
-import { levelPrompt } from "./core/level.js";
+import { levelPrompt, levelInfo } from "./core/level.js";
+import { learnerProfile } from "./core/skills.js";
+import { soundStats } from "./core/sounds.js";
 import { LISTEN_SPEC } from "./core/listen.js";
 import { talk, showTalkLobby, renderTalkLobby, wireTalk } from "./app/talk-ui.js";
 import { renderListen, stopListen, wireListen } from "./app/listen-ui.js";
 import { renderOwn, wireOwn } from "./app/own-ui.js";
 import { renderWeekly, wireWeekly } from "./app/weekly-ui.js";
+import { renderAsk, wireAsk, askAbout } from "./app/ask-ui.js";
+import { wordQuestion } from "./core/ask.js";
 import { renderHands, wireHands } from "./app/handsfree-ui.js";
 
 let TODAY = dateKey(new Date()); // moves to the new day when the app stays open past midnight (see checkDay)
@@ -747,7 +751,7 @@ function coach() {
     '"examples" (array of 3 natural English sentences, C1 level, each using the word), ' +
     '"examplesEs" (array with the Latin American Spanish translation of each example, same order).\n' +
     'Example: {"focus":{"ipa":"/ˈfoʊkəs/","say":"FOU-kes","tip":"...","pair":"folk / fork","examples":["...","...","..."]}}';
-  sample.askJSON(prompt, { effort: "low", onText: () => { if (btn.textContent === "Thinking…") btn.textContent = "Writing tips…"; } }).then((out) => {
+  sample.askJSON(prompt, { effort: "low", skills: ["pronunciation"], onText: () => { if (btn.textContent === "Thinking…") btn.textContent = "Writing tips…"; } }).then((out) => {
     need.forEach((w) => { const c = out && out[w]; if (c && typeof c === "object") { troub[w].coach = { ipa: String(c.ipa || ""), say: String(c.say || ""), tip: String(c.tip || ""), pair: String(c.pair || ""), examples: Array.isArray(c.examples) ? c.examples.slice(0, 3).map(String) : [], examplesEs: Array.isArray(c.examplesEs) ? c.examplesEs.slice(0, 3).map(String) : [] }; saveWord(w); } });
     coaching = false;
     renderFix(); renderHard(); renderProgress();
@@ -779,6 +783,7 @@ function vocabCard(v, withGrade) {
   if (v.exampleEs) body.appendChild(es("div", "small hint", v.exampleEs));
   const ctl = el("div", "row");
   const b = el("button", "pill"); listenButton(b, v.word + ". " + (v.example || ""), 0.9); ctl.appendChild(b);
+  if (sample) { const q = el("button", "pill quiet v-ask"); setButton(q, "ask", "Ask"); q.title = "Ask Claude how to use this word"; q.onclick = () => askAbout(wordQuestion(v.word)); body.appendChild(el("div", "row")).appendChild(q); }
   if (withGrade) {
     body.hidden = true;
     const show = el("button", "primary", "Show meaning"); ctl.appendChild(show);
@@ -863,7 +868,7 @@ function wireSpeak() {
       "5) One line in Spanish starting with \"Consejo:\" with the single most useful tip for next time, with a short English example.\n" +
       "Then, on a new line, write " + FIXES_MARK + " followed by a JSON array with the same corrections as objects {\"said\",\"fix\",\"why\"} (why in Spanish), or [] if there are none.";
     // The corrections after the marker go to the mistake notebook (Review); the marker itself is never shown.
-    sample.ask(prompt, { effort: "low", onText: (u) => { out.textContent = visibleFeedback(u.text); } })
+    sample.ask(prompt, { effort: "low", skills: ["grammar", "vocabulary"], onText: (u) => { out.textContent = visibleFeedback(u.text); } })
       .then((full) => {
         feedbacking = false; b.disabled = false;
         const fb = splitFeedback(full);
@@ -1014,7 +1019,7 @@ function makeLesson() {
     for (const [k, t] of steps) if (u.text.indexOf('"' + k + '"') >= 0) label = t;
     if (b.textContent !== label) b.textContent = label;
   };
-  sample.askJSON(prompt, { effort: "medium", onText }).then((L) => {
+  sample.askJSON(prompt, { effort: "medium", skills: ["vocabulary", "pronunciation", "workplace"], onText }).then((L) => {
     if (!L || !Array.isArray(L.sentences) || !L.sentences.length) throw { code: "invalid_json" };
     const before = lesson, prev = session;
     L.date = TODAY; L.source = "app"; lesson = L; lessonIsToday = true; status("");
@@ -1033,8 +1038,18 @@ function makeLesson() {
 }
 
 // ---------- settings ----------
+// What Claude is told about the learner with every request that uses skills (core/skills.js).
+function learnerNow() {
+  const n = storyLevel();
+  return learnerProfile({
+    level: levelInfo(n).name + " (" + levelInfo(n).label + ")",
+    mistakes: allMistakes().filter((m) => !m.retired).sort((a, b) => (a.added < b.added ? 1 : -1)),
+    hardWords: hardList().map((t) => t.word),
+    sounds: soundStats(allSessions, lessonOf, TODAY, 6).filter((s) => s.said >= 10),
+  });
+}
 function refreshAI() {
-  sample = createAI(getSetting("apiKey", ""), getSetting("model", DEFAULT_MODEL));
+  sample = createAI(getSetting("apiKey", ""), getSetting("model", DEFAULT_MODEL), { profile: learnerNow });
   if (sample) (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => warmUp());
 }
 
@@ -1066,7 +1081,7 @@ function route() {
   document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (h !== "today") { if (rec) stopRec("cancel"); endFlow(); }
   if (h === "settings") { renderSettings(); renderSync(); }
-  if (h === "review") { renderHard(); renderPhrases(); renderMistakes(); }
+  if (h === "review") { renderHard(); renderPhrases(); renderMistakes(); renderAsk(); }
   if (h === "progress") { renderInsights(); renderWeekly(); }
   if (h === "play" && !dz) showDictLobby();
   if (h === "play") { if (!talk) showTalkLobby(); else renderTalkLobby(); renderListen(); renderOwn(); renderHands(); }
@@ -1143,7 +1158,7 @@ async function init() {
   $("done-fix").onclick = () => goToCard("fix-card");
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();
-  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame(); wireTalk(); wireListen(); wireOwn(); wireWeekly(); wireHands();
+  wireStatus(); wireReader(); wireSpeak(); wireSettings(); wireSync(); wireResults(); wireSprint(); wireDictationGame(); wireTalk(); wireListen(); wireOwn(); wireWeekly(); wireHands(); wireAsk();
   dressUp();
   $("hol-word").onclick = () => { const w = $("hol-en").textContent; if (w) say(w); };
   mountBuddy($("buddy")); setBuddyKind(getSetting("buddyKind", "ravncito")); showBuddy(getSetting("buddy", true));

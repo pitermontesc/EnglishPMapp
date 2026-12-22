@@ -35,7 +35,7 @@ function write() {
   $("weekly-meta").hidden = true;
   go.disabled = true; setButton(go, "dots", "Writing…");
   let failed = "";
-  app.sample.ask(weeklyPrompt(f), { effort: "low", onText: (u) => { out.textContent = u.text; } })
+  app.sample.ask(weeklyPrompt(f), { effort: "low", skills: ["grammar", "pronunciation"], onText: (u) => { out.textContent = u.text; } })
     .then((text) => { setSettings({ weekReview: { week: reviewWeek(app.TODAY), from: f.from, to: f.to, text: String(text).trim() } }); })
     .catch((e) => { failed = app.aiError(e, "The weekly review"); })
     .finally(() => {

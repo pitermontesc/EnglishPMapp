@@ -20,14 +20,14 @@ const SECTION = {
   brain: "brain", gem: "gem", rocket: "rocket", bookcheck: "book-check", lock: "lock", goal: "goal", volume: "volume-2",
   gift: "gift", clock: "clock", quest: "list-checks", library: "library", party: "party-popper", gamepad: "gamepad-2", turtle: "turtle",
   headphones: "headphones", notebook: "notebook-pen", talk: "messages-square", filetext: "file-text", gauge: "gauge", ear: "ear",
-  weekly: "calendar-check", walk: "footprints", melody: "activity",
+  weekly: "calendar-check", walk: "footprints", melody: "activity", ask: "message-circle-question", globe: "globe",
 };
 const BUTTON = {
   mic: "mic", stop: "square", speaker: "volume-2", play: "play", pause: "pause",
   prev: "chevron-left", next: "chevron-right", dots: "ellipsis",
   arrow: "arrow-right", gift: "gift", check: "check", gamepad: "gamepad-2", turtle: "turtle", skip: "skip-forward", close: "x",
   ear: "ear", compare: "audio-lines", headphones: "headphones", eye: "eye", send: "send-horizontal", flag: "flag",
-  sparkles: "sparkles", melody: "activity", walk: "footprints",
+  sparkles: "sparkles", melody: "activity", walk: "footprints", ask: "message-circle-question", search: "search", plus: "plus",
 };
 
 const inner = (name) => {

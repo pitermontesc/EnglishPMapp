@@ -1,8 +1,11 @@
 // Claude, called with the learner's own Anthropic API key (kept on the device).
 // Replaces the artifact's `sample` capability: ask(prompt, {onText}) streams text,
-// askJSON(prompt) returns a parsed JSON object.
+// askJSON(prompt) returns a parsed JSON object, chat(messages) returns { text, sources } for the Ask section.
+// Requests that name skills (opts.skills) get them, with the learner profile, as the system prompt.
 // The SDK is most of the app's code, so it loads only when Claude is first needed (or warmed up
 // in the background once a key is saved): the app itself starts without waiting for it.
+import { systemBlocks } from "../core/skills.js";
+
 let sdkLoad = null;
 function loadSDK() {
   if (!sdkLoad) sdkLoad = import("@anthropic-ai/sdk").then((m) => m.default).catch((e) => { sdkLoad = null; throw e; });
@@ -29,46 +32,100 @@ export const DEFAULT_MODEL = "claude-opus-5-5";
 // Models that accept server-side refusal fallbacks.
 const FALLBACK_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5"];
 
-export function createAI(apiKey, model) {
+// Web search, when a request asks for it: Claude decides whether to search (up to 3 times a request) and cites
+// what it used. Each search is billed on the learner's own Anthropic account.
+export const SEARCH_TOOL = { type: "web_search_20260209", name: "web_search", max_uses: 3 };
+
+// The request body. messages: a prompt string or a list of { role, content }. opts: effort, skills (array of skill
+// names: the skills and the learner profile become the system prompt; leave it out for no system prompt), search.
+export function requestParams(model, messages, opts = {}, profile = "") {
+  const p = {
+    model,
+    max_tokens: 64000,
+    output_config: { effort: opts.effort || "low" },
+    messages: typeof messages === "string" ? [{ role: "user", content: messages }] : messages,
+  };
+  if (Array.isArray(opts.skills)) p.system = systemBlocks(opts.skills, profile);
+  if (opts.search) p.tools = [SEARCH_TOOL];
+  if (FALLBACK_MODELS.includes(model)) {
+    p.betas = ["server-side-fallback-2026-07-01"];
+    p.fallbacks = "default";
+  }
+  return p;
+}
+
+// What a finished reply says: the text after the last web search (what Claude wrote before searching is only
+// "let me check"), the pages it cited (or, if it cited none, the first results it found) and how many searches ran.
+export function replyOf(content) {
+  const blocks = content || [];
+  let from = 0;
+  blocks.forEach((b, i) => { if (b && b.type === "web_search_tool_result") from = i + 1; });
+  const texts = blocks.slice(from).filter((b) => b && b.type === "text");
+  const sources = [], seen = new Set();
+  const add = (url, title) => { if (url && !seen.has(url) && /^https?:\/\//.test(url)) { seen.add(url); sources.push({ url, title: title || url }); } };
+  texts.forEach((b) => (b.citations || []).forEach((c) => { if (c && c.type === "web_search_result_location") add(c.url, c.title); }));
+  if (!sources.length) blocks.forEach((b) => { if (b && b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.slice(0, 3).forEach((r) => add(r.url, r.title)); });
+  const searched = blocks.filter((b) => b && b.type === "server_tool_use" && b.name === "web_search").length;
+  return { text: texts.map((b) => b.text).join(""), sources: sources.slice(0, 6), searched };
+}
+
+// profile: a function returning the learner profile text (core/skills.js), read at each request.
+export function createAI(apiKey, model, { profile } = {}) {
   if (!apiKey) return null;
   const chosen = model || DEFAULT_MODEL;
+  let client = null;
 
-  function params(prompt, effort) {
-    const p = {
-      model: chosen,
-      max_tokens: 64000,
-      output_config: { effort },
-      messages: [{ role: "user", content: prompt }],
-    };
-    if (FALLBACK_MODELS.includes(chosen)) {
-      p.betas = ["server-side-fallback-2026-07-01"];
-      p.fallbacks = "default";
+  // One request, streamed. A long turn with web search may pause (stop_reason "pause_turn"): it is sent back as
+  // is and continues, a few times at most. onText gets the text so far; after a search it starts over, with the
+  // answer. onSearch is told when a search starts.
+  async function run(messages, opts, Anthropic) {
+    if (!client) client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true }); // the browser flag lets a page or app web view call the API
+    const convo = typeof messages === "string" ? [{ role: "user", content: messages }] : messages.slice();
+    const who = Array.isArray(opts.skills) && profile ? String(profile() || "") : "";
+    let content = [], acc = "";
+    for (let turn = 0; turn < 4; turn++) {
+      const stream = client.beta.messages.stream(requestParams(chosen, convo, opts, who));
+      stream.on("streamEvent", (ev) => {
+        if (ev.type !== "content_block_start") return;
+        const t = ev.content_block && ev.content_block.type;
+        if (t === "server_tool_use" && opts.onSearch) opts.onSearch();
+        if (t === "web_search_tool_result") acc = "";
+      });
+      stream.on("text", (delta) => { acc += delta; if (opts.onText) opts.onText({ text: acc }); });
+      const msg = await stream.finalMessage();
+      if (msg.stop_reason === "refusal") throw { code: "refusal" };
+      content = content.concat(msg.content);
+      if (msg.stop_reason !== "pause_turn") break;
+      convo.push({ role: "assistant", content: msg.content });
     }
-    return p;
+    return replyOf(content);
   }
 
-  let client = null;
-  async function ask(prompt, opts = {}) {
+  // Like run(), but if web search is not allowed for this key (the organization turned it off), answers without
+  // it and says so (searchOff).
+  async function go(messages, opts = {}) {
     let Anthropic;
     try { Anthropic = await loadSDK(); } catch (e) { throw { code: "offline" }; }
     try {
-      // The browser flag is required to call the API directly from a page or app web view.
-      if (!client) client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-      const stream = client.beta.messages.stream(params(prompt, opts.effort || "low"));
-      if (opts.onText) stream.on("text", (_delta, snapshot) => opts.onText({ text: snapshot }));
-      const msg = await stream.finalMessage();
-      if (msg.stop_reason === "refusal") throw { code: "refusal" };
-      return msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+      return await run(messages, opts, Anthropic);
     } catch (e) {
+      if (opts.search && e instanceof Anthropic.APIError && (e.status === 400 || e.status === 403)) {
+        try { return Object.assign(await run(messages, Object.assign({}, opts, { search: false }), Anthropic), { searchOff: true }); } catch (e2) { throw toAppError(e2, Anthropic); }
+      }
       throw toAppError(e, Anthropic);
     }
   }
 
-  async function askJSON(prompt, opts = {}) {
-    return parseJSONReply(await ask(prompt, { effort: opts.effort || "medium", onText: opts.onText }));
+  async function ask(prompt, opts = {}) {
+    return (await go(prompt, opts)).text;
   }
+  async function askJSON(prompt, opts = {}) {
+    return parseJSONReply(await ask(prompt, Object.assign({}, opts, { effort: opts.effort || "medium" })));
+  }
+  // A conversation (the Ask section): returns { text, sources, searched, searchOff }.
+  function chat(messages, opts = {}) { return go(messages, opts); }
 
-  return { ask, askJSON, model: chosen };
+  return { ask, askJSON, chat, model: chosen };
 }
 
 // The JSON object in a reply, even when Claude wraps it in a sentence or a code fence.

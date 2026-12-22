@@ -9,6 +9,8 @@ import { $, el, es, setButton } from "../ui/dom.js";
 import { dict, rec, startRec, stopRec, expectedPhrases, micHelp } from "./mic.js";
 import { renderGame } from "./rewards-ui.js";
 import { keepClip, clipButtons } from "./voice-ui.js";
+import { askAbout } from "./ask-ui.js";
+import { mistakeQuestion } from "../core/ask.js";
 
 let book = {}; // id → record, as saved in the "mistakes" collection
 const SHOWN = 6;
@@ -74,6 +76,7 @@ function mistakeRow(m) {
     const listen = el("button", "pill"); app.listenButton(listen, m.fix, 0.9);
     const tools = el("div", "row"); tools.appendChild(listen);
     const mine = heard != null ? clipButtons(m.fix, 0.9) : null; if (mine) tools.appendChild(mine);
+    if (app.sample) { const why = el("button", "pill quiet mk-ask"); setButton(why, "ask", "Ask Claude why"); why.onclick = () => askAbout(mistakeQuestion(m)); tools.appendChild(why); }
     answer.appendChild(tools);
     answer.hidden = false;
   };

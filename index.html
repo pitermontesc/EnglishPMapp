@@ -374,6 +374,21 @@
 
   <section class="view" id="view-review">
     <h2 class="sr-only">Review</h2>
+    <div class="card ask-card" id="ask-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="ask">Ask about English</h3><span class="chip" id="ask-chip">Web search on</span></div>
+      <p class="hint">Ask anything: a grammar rule, the difference between two words, how to say something at work, how a word sounds. In English or in Spanish. Claude knows your level and your mistakes, looks things up in dictionaries on the web when it is not sure, and lists the pages it used.</p>
+      <div class="ask-thread" id="ask-thread" hidden></div>
+      <textarea class="ask-input" id="ask-input" rows="2" autocomplete="off" aria-label="Your question"></textarea>
+      <div class="row ask-row">
+        <button class="primary pill" id="ask-go"></button>
+        <button class="pill quiet" id="ask-new" hidden></button>
+        <label class="ask-web small"><input type="checkbox" id="ask-web" checked> Search the web when needed</label>
+      </div>
+      <p class="small live" id="ask-msg" aria-live="polite"></p>
+      <p class="small hint">Each web search costs about one cent on your Anthropic account, and Claude searches only when it needs to.</p>
+      <p class="small ai-need" id="ask-need" hidden></p>
+      <details class="ask-history" id="ask-history-box" hidden><summary>Earlier questions</summary><div id="ask-history"></div></details>
+    </div>
     <div class="card" id="phrase-card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="wave">Sentences to practice</h3><span class="chip" id="phrase-chip">0 due</span></div>
       <p class="hint">Sentences you read below 90% come back here. Listen, then press Repeat: the voice says the sentence again and the microphone opens right after it, so you say it while the sound is still fresh. Read well, a sentence comes back after 3, 7 and 14 days, then leaves the list.</p>

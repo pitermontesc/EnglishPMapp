@@ -1544,3 +1544,28 @@ main.views { display: flex; flex-direction: column; gap: 20px; }
 #hands-ctl { gap: 8px; }
 /* The weekly review (Progress). */
 .weekly-text { white-space: pre-wrap; }
+
+/* Ask about English (Review) */
+.ask-input { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 10px; font: inherit; font-size: 16px; line-height: 1.45; color: var(--ink); background: rgba(255, 255, 255, .04); border: 1px solid var(--line-2); border-radius: var(--r-control); padding: 10px 12px; min-height: 64px; resize: vertical; }
+.ask-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ask-input::placeholder { color: #8a8a8a; }
+.ask-row { gap: 8px; align-items: center; }
+.ask-web { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; min-height: 44px; }
+.ask-web input { width: 18px; height: 18px; accent-color: var(--accent); }
+#ask-msg:empty { display: none; }
+.ask-thread { display: flex; flex-direction: column; gap: 18px; margin: 6px 0 16px; }
+.ask-turn { display: flex; flex-direction: column; gap: 8px; }
+.ask-q { margin: 0; align-self: flex-end; max-width: 85%; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 14px 14px 4px 14px; padding: 8px 12px; overflow-wrap: anywhere; }
+.ask-a { overflow-wrap: anywhere; }
+.ask-sources { padding-left: 15px; }
+.ask-sources .ask-src-k { margin: 0 0 4px; color: var(--muted); font-weight: 500; }
+.ask-sources ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.ask-sources a { color: var(--accent-text); overflow-wrap: anywhere; }
+.ask-try { align-self: flex-start; margin-left: 15px; }
+.ask-history { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.ask-history summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); }
+.ask-history[open] summary { margin-bottom: 8px; }
+.ask-past { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 2px; color: var(--ink); font: inherit; cursor: pointer; min-height: 44px; }
+.ask-past span:first-child { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ask-past span:last-child { flex: none; }
+.ask-past:hover span:first-child { color: var(--accent-text); }

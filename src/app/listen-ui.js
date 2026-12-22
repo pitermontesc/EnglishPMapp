@@ -89,7 +89,7 @@ function getQuestions() {
   const lesson = L();
   if (!lesson || !app.sample || asking === lesson) return;
   asking = lesson; renderListen();
-  app.sample.askJSON(questionsPrompt(lesson), { effort: "low" }).then((out) => {
+  app.sample.askJSON(questionsPrompt(lesson), { effort: "low", skills: [] }).then((out) => {
     const qs = cleanQuestions(out && out.listen);
     if (!qs.length) throw { code: "invalid_json" };
     lesson.listen = qs;

@@ -81,14 +81,35 @@ export function standIns(cfg) {
     const headers = new Headers(req ? req.headers : undefined);
     new Headers((init && init.headers) || undefined).forEach((v, k) => headers.set(k, v));
     const body = JSON.parse(init && init.body ? (typeof init.body === "string" ? init.body : await new Response(init.body).text()) : await req.clone().text());
-    const prompt = body.messages[0].content;
+    // The question is the last user message (a follow-up in Ask sends the earlier ones first).
+    const lastUser = body.messages.filter((m) => m.role === "user").pop();
+    const prompt = typeof lastUser.content === "string" ? lastUser.content : lastUser.content.map((b) => b.text || "").join("");
     const key = headers.get("x-api-key") || (headers.get("authorization") || "").replace(/^Bearer /, "");
     const next = window.__claudeNext.shift() || {};
-    window.__claude.push({ model: body.model, prompt, stream: body.stream, effort: body.output_config && body.output_config.effort, key, beta: headers.get("anthropic-beta") || "", fallbacks: body.fallbacks, outcome: Object.keys(next)[0] || "ok" });
+    window.__claude.push({ model: body.model, prompt, stream: body.stream, effort: body.output_config && body.output_config.effort, key, beta: headers.get("anthropic-beta") || "", fallbacks: body.fallbacks, outcome: Object.keys(next)[0] || "ok",
+      system: (body.system || []).map((b) => b.text).join("\n"), cached: !!(body.system && body.system[0] && body.system[0].cache_control), tools: body.tools || null, turns: body.messages.length });
     const json = (status, obj, extra) => new Response(JSON.stringify(obj), { status, headers: Object.assign({ "content-type": "application/json", "x-should-retry": "false" }, extra) });
     if (window.__badKeys.includes(key)) return json(401, { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } });
     if (next.offline || window.__offline) throw new TypeError("Failed to fetch");
     if (next.status) return json(next.status, { type: "error", error: { type: next.errorType || "api_error", message: "scripted failure" } });
+    // A question in Ask with web search on: a sentence, the search and its results, then the cited answer.
+    if (prompt.includes("The learner asks in the Ask section") && body.tools && !next.text) {
+      const a = cfg.ask || {}, ans = a.answer || ["Usa since con un momento y for con un periodo.\n\n• I've worked here since 2019.\n", "Pruébalo: I've lived here for ten years."];
+      const url = a.url || "https://dictionary.cambridge.org/grammar/british-grammar/for-or-since", title = a.title || "For or since? - Cambridge Grammar";
+      const evs = [], ev = (type, data) => evs.push("event: " + type + "\ndata: " + JSON.stringify(Object.assign({ type }, data)) + "\n\n");
+      ev("message_start", { message: { id: "msg_ask", type: "message", role: "assistant", model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 50, output_tokens: 1 } } });
+      ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } }); ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: "Let me check a dictionary." } }); ev("content_block_stop", { index: 0 });
+      ev("content_block_start", { index: 1, content_block: { type: "server_tool_use", id: "srvtoolu_1", name: "web_search", input: {} } }); ev("content_block_delta", { index: 1, delta: { type: "input_json_delta", partial_json: '{"query":"for or since"}' } }); ev("content_block_stop", { index: 1 });
+      ev("content_block_start", { index: 2, content_block: { type: "web_search_tool_result", tool_use_id: "srvtoolu_1", content: [{ type: "web_search_result", url, title, encrypted_content: "x", page_age: null }] } }); ev("content_block_stop", { index: 2 });
+      ev("content_block_start", { index: 3, content_block: { type: "text", text: "", citations: [] } });
+      ev("content_block_delta", { index: 3, delta: { type: "citations_delta", citation: { type: "web_search_result_location", url, title, cited_text: "since + a point in time", encrypted_index: "y" } } });
+      ans.forEach((t) => ev("content_block_delta", { index: 3, delta: { type: "text_delta", text: t } }));
+      ev("content_block_stop", { index: 3 });
+      ev("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 100, server_tool_use: { web_search_requests: 1 } } }); ev("message_stop", {});
+      const enc = new TextEncoder();
+      const stream = new ReadableStream({ async start(c) { for (const ch of evs) { c.enqueue(enc.encode(ch)); await new Promise((r) => setTimeout(r, 25)); } c.close(); } });
+      return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream", "request-id": "req_ask" } });
+    }
     let parts;
     if (next.text != null) parts = [next.text];
     else if (prompt.includes("Reply with the single word: ready")) parts = ["ready"];
@@ -100,6 +121,7 @@ export function standIns(cfg) {
     else if (prompt.includes("Write their weekly review")) parts = cfg.weekly || ["Your week: you practiced.\n", "This week:\n1. Repasa tu cuaderno."];
     else if (prompt.includes("Write listening comprehension questions")) parts = [JSON.stringify({ listen: cfg.listen || [] })];
     else if (prompt.includes("giving feedback")) parts = cfg.feedback;
+    else if (prompt.includes("The learner asks in the Ask section")) parts = (cfg.ask && cfg.ask.plain) || ["Sin buscar: usa for con periodos.\n\nPruébalo: I waited for an hour."];
     else parts = ["(unexpected prompt)"];
     const ev = (type, data) => "event: " + type + "\ndata: " + JSON.stringify(Object.assign({ type }, data)) + "\n\n";
     const chunks = [ev("message_start", { message: { id: "msg_test", type: "message", role: "assistant", model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 50, output_tokens: 1 } } }),
