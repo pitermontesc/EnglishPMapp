@@ -11,7 +11,7 @@ import "./styles.css";
 import "./icons.css";
 import { Capacitor } from "@capacitor/core";
 import { openStore, store, getSetting, setSettings } from "./platform/storage.js";
-import { speak, stop as stopSpeech, preload, speakProgress } from "./platform/tts.js";
+import { speak, stop as stopSpeech, preload, speakProgress, setVoicePref } from "./platform/tts.js";
 import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy, setBuddyKind, buddyName } from "./buddy.js";
 import { currentHoliday, holidayColors, holidayGreeting } from "./season.js";
 import { tappedWord, audioKey } from "./core/audiokey.js";
@@ -27,7 +27,7 @@ import { $, el, es, setButton } from "./ui/dom.js";
 import { dict, rec, initMic, expectedPhrases, micHelp, startRec, stopRec, toggleRec } from "./app/mic.js";
 import { closeResults, scheduleResults, cancelResults, renderGame, renderProgress, renderShelf, wireResults } from "./app/rewards-ui.js";
 import { showLobby, sp, wireSprint } from "./app/sprint-ui.js";
-import { renderSettings, wireSettings } from "./app/settings-ui.js";
+import { renderSettings, wireSettings, voiceSetting } from "./app/settings-ui.js";
 import { pulledIn, refreshIfIdle, renderSync, syncMessage, syncNow, syncToken, wireSync } from "./app/sync-ui.js";
 import { dressUp } from "./app/holidays-ui.js";
 import { loadPhrases, notePhraseFor, renderPhrases } from "./app/phrases-ui.js";
@@ -1164,6 +1164,7 @@ async function init() {
   mountBuddy($("buddy")); setBuddyKind(getSetting("buddyKind", "ravncito")); showBuddy(getSetting("buddy", true));
   $("buddy-btn").setAttribute("aria-label", buddyName() + ", your reading buddy. Tap for a tip.");
   G.unlockAudio(); G.setSounds(getSetting("sounds", true)); G.setQuiet(() => !!rec);
+  setVoicePref(voiceSetting());
   $("buddy-btn").onclick = buddyTip;
   refreshAI();
   await initMic();
@@ -1187,6 +1188,12 @@ async function init() {
 
   if (PLATFORM === "web" && "serviceWorker" in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
+    // The natural voice needs the page served by the service worker (sw.js isolates it). The first time the
+    // worker takes over, reload once right away, before the learner has started anything.
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      let again = false; try { again = sessionStorage.getItem("de:isolate") === "1"; sessionStorage.setItem("de:isolate", "1"); } catch (e) { again = true; }
+      if (!window.crossOriginIsolated && voiceSetting() === "natural" && !again && performance.now() < 15000) location.reload();
+    });
   }
 }
 init().catch((e) => { console.error(e); status("The app could not start: " + ((e && e.message) || "error")); });

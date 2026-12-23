@@ -188,9 +188,25 @@ Cada frase, cada palabra de la historia, cada palabra de vocabulario con su ejem
 del día se graba con [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), una voz neuronal
 abierta que corre en el Mac (voz `af_heart`, inglés de EE. UU.). Los audios quedan en `public/audio/<clave>.m4a`
 (AAC, unos 40 kbps) y `src/lessons/audio.json` lista las claves. La clave sale del texto (`src/core/audiokey.js`),
-así que la app sabe sin más qué textos tienen grabación: los reproduce, a menor velocidad con *Slow voice*, y para el
-resto (historias de Claude, coaching) usa la voz del sistema. Si un audio no carga o no suena, también usa la voz del sistema.
+así que la app sabe sin más qué textos tienen grabación: los reproduce, a menor velocidad con *Slow voice*.
 Cada audio se descarga la primera vez que se usa y luego funciona sin conexión.
+
+El resto (respuestas de Talk y Ask, historias de Claude, coaching) se dice así:
+
+- **Web: la voz natural.** La misma voz Kokoro corre en el navegador (`src/platform/neural.js`, en un worker:
+  `neural-worker.js`). El modelo (unos 90 MB) se descarga una vez de Hugging Face y queda guardado. Va frase por
+  frase: mientras suena una se genera la siguiente. Para que vaya rápido necesita varios hilos, es decir, la página
+  aislada (*cross-origin isolated*). GitHub Pages no manda esas cabeceras, así que las pone `public/sw.js`
+  (`COOP: same-origin`, `COEP: credentialless`) en la página y en el script del worker. Funciona en Chrome, Edge y
+  Firefox. Es la voz por defecto en el navegador de un ordenador; en el móvil hay que elegirla (por la descarga).
+  Mientras carga, o donde no puede correr, habla la voz del sistema.
+- **Voz del sistema: la más natural que haya** (`src/core/voices.js`). Primero las voces de Siri, luego Premium,
+  Enhanced, "Google US English" y por último las compactas. Nunca elige las voces de broma ni las Eloquence.
+  En la app de Mac/iPhone eso suele ser una voz de Siri en vez de Samantha compacta. En Android se queda la del
+  sistema, que ya es buena.
+- **Ajustes → Voice** deja elegir la voz natural, la mejor del dispositivo o una concreta, y escucharla.
+
+Si un audio grabado no carga o no suena, se usa la voz que toque según lo anterior.
 
 El script se puede repetir: solo graba los textos nuevos. La primera vez descarga el modelo (unos 90 MB).
 Después de añadir una historia en `bundled/`, ejecuta `npm run audio` antes de publicar.
@@ -203,7 +219,7 @@ No publiques la versión web con una clave escrita en el código: cada persona p
 |---|---|---|---|
 | Datos (lecciones, sesiones, palabras, vocabulario) | `localStorage` | Capacitor Preferences | igual |
 | Micrófono (voz → texto) | Web Speech API de Chrome | Reconocimiento de Apple: `@capgo/capacitor-speech-recognition` | El mismo plugin con el reconocedor de Google (`SpeechRecognizer`), en sesión segmentada para que no se corte en cada pausa (Android 13+) |
-| Voz (texto → voz) | Audios grabados con Kokoro; si no hay, `speechSynthesis` | Audios grabados con Kokoro; si no hay, voces del sistema (`@capacitor-community/text-to-speech`) | igual, con el motor de voz del teléfono |
+| Voz (texto → voz) | Audios grabados con Kokoro; si no hay, Kokoro en el navegador (voz natural); mientras carga, `speechSynthesis` con la mejor voz | Audios grabados con Kokoro; si no hay, la mejor voz del sistema, p. ej. Siri (`@capacitor-community/text-to-speech`) | igual, con el motor de voz del teléfono |
 | Claude | `@anthropic-ai/sdk` | igual | igual |
 | Copia de seguridad | descarga de archivo | menú Compartir | menú Compartir |
 

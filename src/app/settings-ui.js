@@ -3,7 +3,10 @@ import { app } from "./ctx.js";
 import * as G from "../game-ui.js";
 import { store, getSetting, setSettings } from "../platform/storage.js";
 import { micLog } from "../platform/speech.js";
-import { ttsAvailable } from "../platform/tts.js";
+import { ttsAvailable, setVoicePref, deviceVoices, speak } from "../platform/tts.js";
+import { neuralUsable, neuralState, onNeural } from "../platform/neural.js";
+import { voiceLabel } from "../core/voices.js";
+import { Capacitor } from "@capacitor/core";
 import { showBuddy, redrawBuddy, setBuddyKind, buddyName, reactBuddy } from "../buddy.js";
 import { byId } from "../season.js";
 import { createAI, MODELS, DEFAULT_MODEL } from "../platform/ai.js";
@@ -17,6 +20,60 @@ import { dict } from "./mic.js";
 import { recordOn } from "./voice-ui.js";
 import { renderLevelSetting, wireLevelSetting } from "./level-ui.js";
 import { canRecord } from "../platform/voice-rec.js";
+
+// ---- the voice ----
+// "natural" (the neural voice, web only), "auto" (the best system voice) or a system voice's voiceURI.
+// The natural voice is the default on a computer's browser; phones keep the system voice unless chosen
+// (it downloads about 90 MB), and so do the automated tests.
+const WEB = Capacitor.getPlatform() === "web";
+const MOBILE = typeof navigator !== "undefined" && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+export function voiceSetting() {
+  const v = getSetting("voice", WEB && !MOBILE && !navigator.webdriver ? "natural" : "auto");
+  return v === "natural" && !WEB ? "auto" : v || "auto";
+}
+const SAMPLE = "Hi! This is the voice that reads your stories and answers you when you talk.";
+const APPLE = Capacitor.getPlatform() === "ios" || (WEB && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+function voiceHint() {
+  const h = $("voice-hint"); if (!h) return;
+  const pref = voiceSetting(), n = neuralState();
+  let t;
+  if (pref === "natural") {
+    if (!neuralUsable()) t = "This browser cannot make the natural voice (it works in Chrome, Edge and Firefox; if you just updated the app, reload the page once). The best voice of this device speaks for now.";
+    else if (n.state === "ready") t = "The natural voice is ready: the same voice as the recorded stories, made on this device. Nothing you hear is sent anywhere.";
+    else if (n.state === "failed") t = "The natural voice could not be downloaded. Check the connection and choose it again. The device voice speaks for now.";
+    else t = "Downloading the natural voice" + (n.pct ? ": " + n.pct + "%" : "") + ". It is about 90 MB, only once, and then it works offline. Until it is ready, the device voice speaks.";
+  } else {
+    t = "Recorded stories always use the natural voice; this voice says everything else.";
+    if (APPLE) t += " For a more natural one on a Mac, iPhone or iPad: Settings, Accessibility, Spoken Content (Read & Speak), Voices, English, and download a Siri voice or Ava, Zoe or Evan (Premium). Then choose it here.";
+    else if (Capacitor.getPlatform() === "android") t += " You can add more natural voices in Android Settings, Accessibility, Text-to-speech output.";
+  }
+  h.textContent = t;
+}
+onNeural(() => voiceHint());
+async function renderVoice() {
+  const sel = $("set-voice"), pref = voiceSetting();
+  const voices = await deviceVoices();
+  sel.textContent = "";
+  const add = (parent, value, label) => { const o = el("option", "", label); o.value = value; parent.appendChild(o); };
+  if (WEB) add(sel, "natural", "Natural voice (the same as the recorded stories)");
+  add(sel, "auto", "Best voice on this device" + (voices[0] ? ": " + voiceLabel(voices[0].v) : ""));
+  if (voices.length > 1) {
+    const g = el("optgroup"); g.label = "Voices on this device";
+    voices.forEach((x) => add(g, x.v.voiceURI || x.v.name, voiceLabel(x.v)));
+    sel.appendChild(g);
+  }
+  sel.value = pref;
+  if (sel.value !== pref) sel.value = "auto";
+  voiceHint();
+}
+function wireVoice() {
+  $("set-voice").onchange = () => {
+    const v = $("set-voice").value;
+    setSettings({ voice: v }); setVoicePref(v); voiceHint();
+    speak(SAMPLE, 1);
+  };
+  $("set-voice-test").onclick = () => speak(SAMPLE, 1);
+}
 
 const GOAL_HINT = { 30: "a few sentences", 50: "about 4 sentences", 100: "about 8 sentences", 150: "most of a story" };
 export function renderSettings() {
@@ -41,6 +98,7 @@ export function renderSettings() {
   gs.value = String(app.goal());
   renderLevelSetting();
   $("set-sounds").checked = getSetting("sounds", true);
+  renderVoice();
   const chip = $("ai-chip"); chip.textContent = app.sample ? "Connected" : "No API key"; chip.className = "chip " + (app.sample ? "good" : "mark");
   const info = $("dev-info"); info.textContent = "";
   // The iOS build runs on iPhone, iPad and (Designed for iPad) on the Mac.
@@ -54,6 +112,7 @@ export function renderSettings() {
   ].forEach((t) => info.appendChild(el("li", "", t)));
 }
 export function wireSettings() {
+  wireVoice();
   $("set-goal").onchange = () => { setSettings({ dailyGoal: +$("set-goal").value }); renderGame({ silent: true }); };
   $("set-sounds").onchange = () => { setSettings({ sounds: $("set-sounds").checked }); G.setSounds($("set-sounds").checked); G.chime("badge"); };
   $("set-pause").onchange = () => setSettings({ pause: $("set-pause").value });

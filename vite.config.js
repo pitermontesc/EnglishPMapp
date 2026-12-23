@@ -28,5 +28,6 @@ export default defineConfig({
   base: "./",
   plugins: [bundledKeys()],
   build: { outDir: "dist", target: "es2020", sourcemap: false },
+  worker: { format: "es" }, // the natural voice runs in a module worker (src/platform/neural-worker.js)
   server: { host: true, port: 5173 },
 });

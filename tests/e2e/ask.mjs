@@ -128,7 +128,25 @@ try {
   await waitText("#ask-thread", /Usa since/);
   check("a word card asks how to use the word, in Review", /rollout/.test(await text("#ask-thread .ask-q")));
 
-  section("8. Without an API key");
+  section("8. The voice in Settings");
+  await go("settings");
+  await page.waitForFunction(() => document.querySelectorAll("#set-voice option").length >= 2);
+  const opts = await page.$$eval("#set-voice option", (o) => o.map((x) => x.value + "=" + x.textContent));
+  check("the natural voice and the device's best voice are offered", /^natural=Natural voice/.test(opts[0]) && /^auto=Best voice on this device: Samantha$/.test(opts[1]), opts.join(" | "));
+  check("a browser under test starts on the device voice, with a tip", (await page.$eval("#set-voice", (s) => s.value)) === "auto" && /Recorded stories always use the natural voice/.test(await text("#voice-hint")));
+  await h.clearSpoken();
+  await page.select("#set-voice", "natural");
+  check("choosing the natural voice is remembered and says when it cannot run here", (await settings()).voice === "natural" && /cannot make the natural voice/.test(await text("#voice-hint")), await text("#voice-hint"));
+  await page.waitForFunction(() => window.__spoken.some((s) => /This is the voice that reads your stories/.test(s.text)));
+  check("and a sample is spoken by the device voice meanwhile", true);
+  await h.clearSpoken();
+  await page.click("#set-voice-test");
+  await page.waitForFunction(() => window.__spoken.some((s) => /This is the voice that reads your stories/.test(s.text)));
+  check("Listen to it plays the sample again", true);
+  await page.select("#set-voice", "auto");
+  await go("review");
+
+  section("9. Without an API key");
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("de:settings")); delete s.apiKey; localStorage.setItem("de:settings", JSON.stringify(s)); });
   await page.reload({ waitUntil: "networkidle0" });
   await page.waitForSelector("#view-review.on");

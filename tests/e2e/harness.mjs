@@ -24,8 +24,10 @@ export const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.ap
 //   __noBundled    skips the stories bundled with the app (cfg.bundled turns them back on)
 //   __talkTurn     how many conversation lines the fake Claude has said (cfg.talk lists them)
 //   __noClips      skips the recorded voice clips, so everything goes to the fake voice (cfg.clips turns them on)
+//   __noNeural     keeps the natural (neural) voice off, so the fake voice says everything
 export function standIns(cfg) {
   window.__noBundled = !cfg.bundled; window.__noClips = !cfg.clips;
+  window.__noNeural = true; // never download the natural voice (about 90 MB) in a drill
   window.__say = []; window.__wordMs = 70; window.__micError = "";
   window.__spoken = []; window.__ttsMs = 40;
   window.__claude = []; window.__claudeNext = []; window.__badKeys = ["sk-ant-bad"];
