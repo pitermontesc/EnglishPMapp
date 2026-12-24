@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily English">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Daily English practice: read aloud, pronunciation, vocabulary and exercises.">
+<title>Daily English</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <script type="module" crossorigin src="./assets/index-D4VuXWxP.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cxer_d2A.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <header class="top">
+      <h1 class="brand"><img class="logo" src="./icons/icon-192.png" alt="" width="32" height="32"><span>Daily <span class="brand-accent">English</span></span></h1>
+      <div class="meta"><span id="today-date"></span>
+        <a class="hud" id="hud" href="#progress" aria-label="Your progress">
+          <span class="hud-streak" id="hud-streak" data-icon="flame"><span id="streak">No streak yet</span></span>
+          <span class="hud-goal" id="hud-goal"><span class="ring" aria-hidden="true"></span><span id="hud-xp">0/50 XP</span></span>
+          <span class="hud-level" id="hud-level">Lv 1</span>
+        </a>
+      </div>
+    </header>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#today" data-tab="today" data-icon="book">Today</a>
+      <a href="#play" data-tab="play" data-icon="gamepad">Play</a>
+      <a href="#review" data-tab="review" data-icon="cards">Review</a>
+      <a href="#progress" data-tab="progress" data-icon="chart">Progress</a>
+      <a href="#settings" data-tab="settings" data-icon="sliders">Settings</a>
+    </nav>
+  </div>
+  <div class="note" id="status" role="status" hidden>
+    <span id="status-text"></span>
+    <a id="status-action" hidden></a>
+    <button class="note-x" id="status-close" aria-label="Dismiss">×</button>
+  </div>
+
+  <main class="views" id="main">
+  <section class="view" id="view-today">
+    <h2 class="sr-only">Today</h2>
+    <div class="hol-banner" id="hol-banner" hidden>
+      <span class="hol-art" aria-hidden="true"></span>
+      <div class="hol-body"><p class="hol-k" id="hol-k">Holiday</p><p class="hol-t"><span id="hol-name"></span> <span class="hol-when" id="hol-when"></span></p></div>
+      <button class="hol-word" id="hol-word" title="Hear the holiday word"><span class="hw-en" id="hol-en"></span><span class="hw-es" id="hol-es"></span></button>
+    </div>
+    <div class="goalbar hero" id="goalbar">
+      <a class="hero-flame" id="hero-flame" href="#progress" aria-label="Your streak">
+        <span class="flame-art" aria-hidden="true"><svg viewBox="0 0 64 80"><defs><linearGradient id="fl-o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ea580c"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#fcd34d"/></linearGradient><linearGradient id="fl-i" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fffbeb"/></linearGradient></defs><path class="fl-o" d="M32 2c4 14 18 22 22 38 4 16-6 36-22 38C16 76 6 62 8 46c1-10 7-16 10-20 0 8 4 12 8 12-4-12 0-26 6-36z" fill="url(#fl-o)"/><path class="fl-i" d="M33 34c3 8 11 14 11 24 0 10-6 16-12 16-7 0-12-6-12-14 0-6 4-10 6-12 1 5 3 7 5 7-2-7-1-15 2-21z" fill="url(#fl-i)"/></svg></span>
+        <span class="hf-n" id="hf-n">0</span>
+        <span class="hf-l" id="hf-l">day streak</span>
+      </a>
+      <div class="gb-body">
+        <p class="gb-title" id="gb-title">Today's goal</p>
+        <p class="gb-text" id="gb-text"></p>
+        <div class="gb-meter" aria-hidden="true"><span class="gb-fill" id="gb-fill"></span></div>
+        <div class="gb-row"><span class="gb-count"><b id="gb-xp">0</b> / <span id="gb-goal">50</span> XP</span><ol class="week" id="gb-week" aria-label="This week"></ol></div>
+        <div class="gb-actions">
+          <button class="primary cta" id="hero-cta"></button>
+          <a class="quest-pill" id="hero-quests" href="#today"><span class="qp-ic" data-icon="gift" aria-hidden="true"></span><span id="hero-q-text">Quests 0/3</span><span class="qp-n" id="hero-q-n">0/3</span></a>
+        </div>
+      </div>
+      <a class="gb-level" href="#progress" aria-label="Your level">
+        <span class="lvl-badge" id="gb-lvl">1</span>
+        <span class="gb-lv-body"><span class="gb-lv-title" id="gb-lvl-title">Newcomer</span>
+          <span class="lvl-track" aria-hidden="true"><span class="lvl-fill" id="gb-lvl-fill"></span></span>
+          <span class="gb-lv-text" id="gb-lvl-text">0 / 100 XP to level 2</span></span>
+      </a>
+    </div>
+    <nav class="plan" id="plan" aria-label="Today's plan"></nav>
+    <div class="card story" id="story-card" tabindex="-1">
+      <div class="cover" id="story-cover" hidden></div>
+      <div class="row" style="justify-content:space-between">
+        <h3 id="lesson-kicker" data-icon="book">Today's story</h3>
+        <span class="chip" id="acc-chip">Not read yet</span>
+      </div>
+      <h2 id="lesson-title">Loading your lesson…</h2>
+      <p class="story-news" id="story-news" hidden></p>
+      <div class="story-tools">
+        <p class="legend" id="story-legend" aria-label="Color key">
+          <span><i class="sw ok" aria-hidden="true">word</i>Understood</span>
+          <span><i class="sw miss" aria-hidden="true">word</i>Not understood</span>
+          <span><i class="sw vocab" aria-hidden="true">word</i>New word</span>
+        </p>
+        <div class="row">
+          <button id="make-lesson" class="primary pill" hidden>Create today's story</button>
+          <button class="pill" id="play-story"></button>
+        </div>
+      </div>
+      <ol class="sentences" id="sentences"></ol>
+
+      <div class="story-done" id="story-done" hidden>
+        <div class="done-score" id="done-score"></div>
+        <div class="done-body">
+          <p class="done-title" id="done-title">Story complete</p>
+          <p class="stars done-stars" id="done-stars" aria-hidden="true"><i></i><i></i><i></i></p>
+          <p class="hint" id="done-text"></p>
+          <p class="done-xp" id="done-xp"></p>
+          <div class="row">
+            <button class="primary pill" id="done-fix">Practice the words to fix</button>
+            <button class="pill" id="done-again">Read it again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reader" id="reader" role="toolbar" aria-label="Reading controls">
+        <div class="buddy" id="buddy">
+          <p class="buddy-say" role="status"></p>
+          <canvas aria-hidden="true"></canvas>
+          <button class="buddy-btn" id="buddy-btn" aria-label="Your reading buddy. Tap for a tip."></button>
+        </div>
+        <div class="reader-progress">
+          <span id="reader-pos">Sentence 1 of 1</span>
+          <span class="combo" id="combo" hidden></span>
+          <div class="track" aria-hidden="true"><div class="fill" id="reader-fill"></div></div>
+        </div>
+        <div class="reader-main">
+          <button class="icon" id="r-prev" aria-label="Previous sentence"></button>
+          <button class="pill" id="r-listen"></button>
+          <button class="mic" id="r-read"></button>
+          <button class="icon" id="r-next" aria-label="Next sentence"></button>
+        </div>
+        <div class="reader-opts">
+          <label class="toggle" title="After each sentence, move to the next one and keep listening"><input type="checkbox" id="opt-handsfree"><span>Hands-free</span></label>
+          <label class="toggle" title="Play each sentence before you read it"><input type="checkbox" id="opt-listenfirst"><span>Listen first</span></label>
+          <label class="toggle" title="Play the model voice at three-quarter speed"><input type="checkbox" id="opt-slow"><span>Slow voice</span></label>
+          <label class="toggle" title="Show how to say the hard words above them"><input type="checkbox" id="opt-say"><span>Pronunciation</span></label>
+          <label class="toggle" id="opt-es-wrap" title="Show or hide every Spanish translation and explanation"><input type="checkbox" id="opt-es"><span>Español</span></label>
+        </div>
+        <p class="reader-keys"><kbd>Space</kbd> read or stop · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>L</kbd> listen</p>
+      </div>
+    </div>
+
+    <div class="today-side">
+    <div class="card quest-card" id="quest-card" tabindex="-1">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="quest">Daily quests</h3><span class="chip q-reset" id="quest-reset"></span></div>
+      <ol class="quests" id="quests"></ol>
+      <div class="chest" id="chest">
+        <span class="chest-art" id="chest-art" aria-hidden="true"><svg viewBox="0 0 72 64"><defs><linearGradient id="ch-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient><linearGradient id="ch-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><g class="ch-glow"><circle cx="36" cy="30" r="22" fill="#fde68a" opacity=".55"/></g><rect x="8" y="30" width="56" height="30" rx="5" fill="url(#ch-b)"/><rect x="8" y="30" width="56" height="7" fill="url(#ch-g)"/><rect x="20" y="30" width="6" height="30" fill="url(#ch-g)" opacity=".9"/><rect x="46" y="30" width="6" height="30" fill="url(#ch-g)" opacity=".9"/><g class="ch-lid"><path d="M8 30v-6c0-9 8-16 28-16s28 7 28 16v6z" fill="url(#ch-b)"/><path d="M20 30V13.5M52 30V13.5" stroke="url(#ch-g)" stroke-width="6"/><rect x="8" y="26" width="56" height="5" rx="2" fill="url(#ch-g)"/><rect x="31" y="24" width="10" height="12" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/></g></svg></span>
+        <div class="chest-body"><p class="chest-t" id="chest-t">Daily chest</p><p class="chest-x" id="chest-x">Claim all 3 quests to open it.</p></div>
+        <button class="primary" id="chest-open" hidden>Open</button>
+      </div>
+    </div>
+    <a class="card sprint-promo" id="sprint-promo" href="#play">
+      <span class="spp-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="spp-body"><span class="spp-k">Sound Sprint</span><span class="spp-t">Say 10 words the way they sound</span><span class="spp-x" id="spp-x">Best score: none yet</span></span>
+      <span class="spp-go">Play</span>
+    </a>
+    <div class="card" id="fix-card" tabindex="-1">
+      <div class="row" style="justify-content:space-between">
+        <h3 data-icon="target">Words to fix</h3>
+        <button id="coach-btn" class="primary pill" disabled>Coach me on these words</button>
+      </div>
+      <p class="small ai-need" id="coach-need" hidden>Coaching needs your Anthropic API key. <a href="#settings">Open Settings</a></p>
+      <p class="hint empty" id="fix-empty" data-icon="target">Words that were not understood while you read will appear here, with the sound, the usual mistake and examples.</p>
+      <div id="fix-list"></div>
+    </div>
+
+    <div class="card" id="focus-card" hidden>
+      <h3 data-icon="wave">Sound of the day</h3>
+      <h2 id="focus-title"></h2>
+      <p class="hint" id="focus-tip"></p>
+      <div class="grid" id="focus-items"></div>
+    </div>
+
+    <div class="card">
+      <h3 data-icon="sparkles">New words</h3>
+      <div class="grid" id="vocab"></div>
+    </div>
+
+    <div class="card" id="drill-card" tabindex="-1">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="pencil">Exercises</h3><span class="chip" id="drill-chip">0 answered</span></div>
+      <div id="drills"></div>
+    </div>
+
+    <div class="card" id="speak-card" tabindex="-1">
+      <h3 data-icon="chat">Speak freely</h3>
+      <p class="sent-text" id="speak-prompt"></p>
+      <p class="small es" id="speak-es" lang="es" hidden></p>
+      <p class="hint">Answer aloud for about a minute without reading. The microphone stops by itself when you stay quiet for several seconds; press Start speaking again to add more. Then ask for feedback on grammar and word choice.</p>
+      <div class="row">
+        <button id="speak-rec">Start speaking</button>
+        <button id="speak-fb" class="primary" disabled>Get feedback</button>
+      </div>
+      <p class="small ai-need" id="speak-need" hidden>Feedback needs your Anthropic API key. <a href="#settings">Open Settings</a></p>
+      <div class="live" id="speak-live"></div>
+      <div class="transcript" id="speak-text"></div>
+      <div class="feedback" id="speak-feedback" hidden></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-play">
+    <h2 class="sr-only">Play</h2>
+    <div class="card sprint" id="sprint">
+      <div class="sp-lobby" id="sp-lobby">
+        <div class="sp-hero">
+          <span class="sp-logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <div class="sp-intro">
+            <h3 data-icon="gamepad">Sound Sprint</h3>
+            <h2>Say each word the way it sounds</h2>
+            <p class="hint">Ten words from your stories, each with its sounds: the syllables (the loud one in capitals) and the IPA. Listen, press Say it, and say the word. Right on the first try scores the most, and words in a row multiply your points up to ×3. Three hearts: a word missed twice costs one.</p>
+          </div>
+        </div>
+        <div class="sp-stats">
+          <div class="res-stat xp"><b id="sp-best">0</b><span>best score</span></div>
+          <div class="res-stat acc"><b id="sp-plays">0</b><span>rounds today</span></div>
+          <div class="res-stat perf"><b id="sp-xp">0/50</b><span>XP today</span></div>
+        </div>
+        <p class="sp-sources" id="sp-sources"></p>
+        <button class="primary cta sp-start" id="sp-start"></button>
+        <p class="small ai-need" id="sp-need" hidden></p>
+      </div>
+
+      <div class="sp-game" id="sp-game" hidden>
+        <div class="sp-top">
+          <button class="sp-quit" id="sp-quit" aria-label="Exit the round" title="Exit the round (Esc)"></button>
+          <span class="sp-hearts" id="sp-hearts" aria-label="Hearts"><i></i><i></i><i></i></span>
+          <ol class="sp-dots" id="sp-dots" aria-label="Words"></ol>
+          <span class="sp-score" aria-live="polite"><b id="sp-score">0</b><em id="sp-mult">×1</em></span>
+        </div>
+        <div class="sp-card" id="sp-card">
+          <p class="sp-from" id="sp-from"></p>
+          <p class="sp-word" id="sp-word"></p>
+          <p class="sp-say" id="sp-say" aria-label="How to say it"></p>
+          <p class="sp-ipa" id="sp-ipa"></p>
+          <p class="sp-es es" id="sp-es" lang="es"></p>
+          <p class="sp-heard" id="sp-heard" aria-live="polite"></p>
+        </div>
+        <div class="sp-controls">
+          <button class="pill" id="sp-listen"></button>
+          <button class="icon" id="sp-slow" aria-label="Listen slowly" title="Listen slowly"></button>
+          <button class="mic" id="sp-mic"></button>
+          <button class="icon" id="sp-skip" aria-label="Skip this word" title="Skip this word"></button>
+        </div>
+        <p class="reader-keys"><kbd>Space</kbd> say it or stop · <kbd>L</kbd> listen · <kbd>S</kbd> slowly · <kbd>→</kbd> skip · <kbd>Esc</kbd> exit</p>
+      </div>
+
+      <div class="sp-end" id="sp-end" hidden>
+        <p class="res-k">Sound Sprint</p>
+        <h2 id="sp-end-title">Round complete</h2>
+        <p class="sp-final" id="sp-final">0</p>
+        <p class="hint" id="sp-end-text"></p>
+        <div class="res-stats">
+          <div class="res-stat acc"><b id="sp-right">0/10</b><span>said right</span></div>
+          <div class="res-stat combo"><b id="sp-combo">0</b><span>in a row</span></div>
+          <div class="res-stat xp"><b id="sp-gain">+0</b><span>XP</span></div>
+          <div class="res-stat perf"><b id="sp-left">0</b><span>hearts left</span></div>
+        </div>
+        <div class="sp-review" id="sp-review"></div>
+        <div class="res-actions"><button class="primary cta" id="sp-again"></button><button id="sp-back">Back</button></div>
+      </div>
+    </div>
+    <div class="card hands" id="hands">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="walk">Hands-free round</h3><span class="chip" id="hands-chip">Nothing to practice yet</span></div>
+      <h2>Practice without looking at the screen</h2>
+      <p class="hint">For the car or a walk, with headphones on. The app says a sentence, you repeat it, it tells you how it went and goes on by itself: up to <span id="hands-round-n">8</span> sentences from your mistake notebook, your sentences to practice and today's story. Pause with the button, <kbd>Space</kbd> or your headphones' play/pause.</p>
+      <div class="sp-stats">
+        <div class="res-stat acc"><b id="hands-n">0</b><span>rounds today</span></div>
+        <div class="res-stat xp"><b id="hands-xp">0/20</b><span>XP today</span></div>
+      </div>
+      <div class="hands-run" id="hands-run" hidden>
+        <p class="small hint" id="hands-pos"></p>
+        <p class="hands-text" id="hands-text" aria-live="polite"></p>
+        <div class="row"><button class="mic" id="hands-mic" aria-label="Microphone: press to finish your answer now"></button></div>
+        <div class="live" id="hands-live" aria-live="polite"></div>
+      </div>
+      <div class="row"><button class="primary cta" id="hands-go"></button></div>
+      <div class="row" id="hands-ctl" hidden><button class="pill" id="hands-pause"></button><button class="pill quiet" id="hands-stop"></button></div>
+      <p class="small ai-need" id="hands-need" hidden></p>
+    </div>
+    <div class="card talk" id="talk">
+      <div id="talk-lobby">
+        <h3 data-icon="talk">Conversation</h3>
+        <h2>Talk with Claude in a real situation</h2>
+        <p class="hint">Pick a situation. Claude plays the other person and says each line aloud; press Answer and reply in your own words: a short pause sends it (or press Done). After six answers (or when you press Finish) Claude tells you what to fix, and each correction goes to your mistake notebook in Review.</p>
+        <div class="sp-stats">
+          <div class="res-stat acc"><b id="talk-n">0</b><span>conversations today</span></div>
+          <div class="res-stat xp"><b id="talk-xp">0/40</b><span>XP today</span></div>
+        </div>
+        <div class="talk-scenes" id="talk-scenes"></div>
+        <div class="talk-own">
+          <label class="ts-t" for="talk-own-input">Your own situation</label>
+          <p class="small hint">Describe any situation and Claude plays the other person: a client, your boss, a landlord…</p>
+          <div class="row talk-own-row"><input id="talk-own-input" type="text" autocomplete="off" placeholder="e.g. Negotiate a delivery date with a client who wants it sooner"><button class="primary pill" id="talk-own-go"></button></div>
+          <p class="small live" id="talk-own-msg" aria-live="polite"></p>
+          <div class="talk-mine" id="talk-mine"></div>
+        </div>
+        <p class="small ai-need" id="talk-need" hidden></p>
+      </div>
+      <div id="talk-game" hidden>
+        <div class="sp-top">
+          <button class="sp-quit" id="talk-quit" aria-label="Exit the conversation" title="Exit the conversation (Esc)"></button>
+          <b class="talk-title" id="talk-title"></b>
+          <span class="small hint" id="talk-pos"></span>
+        </div>
+        <div class="talk-log" id="talk-log" aria-live="polite"></div>
+        <div class="live" id="talk-live"></div>
+        <div class="row talk-ctl"><button class="mic" id="talk-mic"></button><button class="pill" id="talk-finish"></button></div>
+        <p class="reader-keys"><kbd>Space</kbd> answer or done · <kbd>Esc</kbd> exit</p>
+      </div>
+      <div id="talk-done" hidden>
+        <p class="res-k">Conversation</p>
+        <h2 id="talk-done-title"></h2>
+        <div class="feedback" id="talk-feedback"></div>
+        <p class="small fb-saved" id="talk-saved"></p>
+        <div class="res-actions"><button class="primary cta" id="talk-again"></button><button id="talk-back">Back</button></div>
+      </div>
+    </div>
+    <div class="card listen" id="listen">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="headphones">Listening</h3><span class="chip" id="ls-chip">No questions yet</span></div>
+      <h2>Hear the story, then answer</h2>
+      <p class="hint">Today's story without its text: listen once or twice (the turtle plays it slowly), then answer the questions. Show the text at the end to check. <span id="ls-xp"></span></p>
+      <p class="ls-title" id="ls-title"></p>
+      <div class="row"><button class="primary pill" id="ls-play"></button><button class="icon" id="ls-slow" aria-label="Play the story slowly" title="Play the story slowly"></button><button class="pill quiet" id="ls-show"></button></div>
+      <div class="ls-text" id="ls-text" hidden></div>
+      <div id="ls-qs"></div>
+      <button class="pill" id="ls-get" hidden></button>
+      <p class="small ai-need" id="ls-need" hidden>This story has no listening questions. Claude can write them with your Anthropic API key (Settings).</p>
+      <p class="small" id="ls-msg" role="status"></p>
+    </div>
+    <div class="card dictation" id="dictation">
+      <div id="dz-lobby">
+        <h3 data-icon="pencil">Dictation</h3>
+        <h2>Listen and write what you hear</h2>
+        <p class="hint">Five sentences from your stories. Listen as many times as you need (the turtle plays it slowly), write the sentence and press Check. Capitals and punctuation do not matter; a word with a small spelling slip counts half.</p>
+        <div class="sp-stats">
+          <div class="res-stat acc"><b id="dz-plays">0</b><span>rounds today</span></div>
+          <div class="res-stat perf"><b id="dz-right">0</b><span>sentences right today</span></div>
+          <div class="res-stat xp"><b id="dz-xp">0/30</b><span>XP today</span></div>
+        </div>
+        <button class="primary cta" id="dz-start"></button>
+        <p class="small ai-need" id="dz-need" hidden>Dictation needs a story with a few sentences first.</p>
+      </div>
+      <div id="dz-game" hidden>
+        <div class="sp-top">
+          <button class="sp-quit" id="dz-quit" aria-label="Exit the round" title="Exit the round (Esc)"></button>
+          <ol class="sp-dots" id="dz-dots" aria-label="Sentences"></ol>
+          <span class="small hint" id="dz-pos"></span>
+        </div>
+        <p class="sp-from" id="dz-from"></p>
+        <div class="row dz-ctl"><button class="pill" id="dz-listen"></button><button class="icon" id="dz-slow" aria-label="Listen slowly" title="Listen slowly"></button></div>
+        <label class="field"><span>What you heard</span><textarea id="dz-input" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en"></textarea></label>
+        <div class="row"><button class="primary" id="dz-check"></button><button class="primary" id="dz-next" hidden></button></div>
+        <div class="dz-result" id="dz-result" aria-live="polite"></div>
+        <p class="reader-keys"><kbd>Enter</kbd> check, then next · <kbd>Esc</kbd> exit</p>
+      </div>
+      <div class="sp-end" id="dz-end" hidden>
+        <p class="res-k">Dictation</p>
+        <h2 id="dz-end-title">Round complete</h2>
+        <p class="sp-final" id="dz-final">0%</p>
+        <div class="res-stats">
+          <div class="res-stat acc"><b id="dz-end-right">0/5</b><span>written right</span></div>
+          <div class="res-stat xp"><b id="dz-gain">+0</b><span>XP</span></div>
+        </div>
+        <div class="sp-review" id="dz-review"></div>
+        <div class="res-actions"><button class="primary cta" id="dz-again"></button><button id="dz-back">Back</button></div>
+      </div>
+    </div>
+    <div class="card own" id="own">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="filetext">Your own text</h3><span class="chip" id="own-chip">Paste a text</span></div>
+      <h2>Practice what you need to say</h2>
+      <p class="hint">Paste an email, a presentation or what you will say in a meeting. It is split into sentences: listen to each one, read it aloud and see which words were not understood. The text stays on this device. <span id="own-xp"></span></p>
+      <label class="field"><span>Your text (in English)</span><textarea id="own-input" rows="5" autocomplete="off" spellcheck="true" lang="en" placeholder="Hi team, quick update on the release…"></textarea></label>
+      <div class="row"><button class="primary" id="own-go"></button><button id="own-clear">Clear</button><span class="small hint" id="own-count"></span></div>
+      <p class="small" id="own-msg" role="status"></p>
+      <div id="own-reading" hidden><ol class="own-list" id="own-list"></ol></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-review">
+    <h2 class="sr-only">Review</h2>
+    <div class="card ask-card" id="ask-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="ask">Ask about English</h3><span class="chip" id="ask-chip">Web search on</span></div>
+      <p class="hint">Ask anything: a grammar rule, the difference between two words, how to say something at work, how a word sounds. In English or in Spanish. Claude knows your level and your mistakes, looks things up in dictionaries on the web when it is not sure, and lists the pages it used.</p>
+      <div class="ask-thread" id="ask-thread" hidden></div>
+      <textarea class="ask-input" id="ask-input" rows="2" autocomplete="off" aria-label="Your question"></textarea>
+      <div class="row ask-row">
+        <button class="primary pill" id="ask-go"></button>
+        <button class="pill quiet" id="ask-new" hidden></button>
+        <label class="ask-web small"><input type="checkbox" id="ask-web" checked> Search the web when needed</label>
+      </div>
+      <p class="small live" id="ask-msg" aria-live="polite"></p>
+      <p class="small hint">Each web search costs about one cent on your Anthropic account, and Claude searches only when it needs to.</p>
+      <p class="small ai-need" id="ask-need" hidden></p>
+      <details class="ask-history" id="ask-history-box" hidden><summary>Earlier questions</summary><div id="ask-history"></div></details>
+    </div>
+    <div class="card" id="phrase-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="wave">Sentences to practice</h3><span class="chip" id="phrase-chip">0 due</span></div>
+      <p class="hint">Sentences you read below 90% come back here. Listen, then press Repeat: the voice says the sentence again and the microphone opens right after it, so you say it while the sound is still fresh. Read well, a sentence comes back after 3, 7 and 14 days, then leaves the list.</p>
+      <p class="hint empty" id="phrase-empty" data-icon="check">No sentences to practice today. Sentences you read below 90% show up here the next day.</p>
+      <div id="phrase-list"></div>
+      <p class="small hint" id="phrase-more" hidden></p>
+    </div>
+    <div class="card" id="mistake-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="notebook">Your mistake notebook</h3><span class="chip" id="mistake-chip">0 due</span></div>
+      <p class="hint">The corrections from Speak freely and from conversations. Read what you said and why it was not right, then say the right version aloud before you look at it. Said right three times in a row, a mistake leaves the notebook.</p>
+      <p class="hint empty" id="mistake-empty" data-icon="notebook"></p>
+      <div id="mistake-list"></div>
+      <p class="small hint" id="mistake-more" hidden></p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="cards">Vocabulary due today</h3><span class="chip" id="due-chip">0 due</span></div>
+      <p class="hint empty" id="due-empty" data-icon="leaf">Nothing is due. New words from each lesson come back after 1, 3, 7, 14 and 30 days.</p>
+      <div class="grid" id="due-list"></div>
+    </div>
+    <div class="card">
+      <h3 data-icon="target">Your difficult words</h3>
+      <p class="hint empty" id="hard-empty" data-icon="check">No difficult words yet. They are collected from your readings.</p>
+      <div id="hard-list"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-progress">
+    <h2 class="sr-only">Progress</h2>
+    <div class="rewards">
+      <div class="card level-card">
+        <div class="lv-head">
+          <span class="lvl-badge big" id="pg-lvl">1</span>
+          <div>
+            <h3 data-icon="trophy">Level</h3>
+            <h2 id="pg-lvl-title">Newcomer</h2>
+            <p class="hint" id="pg-lvl-text">0 / 100 XP to level 2</p>
+          </div>
+        </div>
+        <span class="lvl-track" aria-hidden="true"><span class="lvl-fill" id="pg-lvl-fill"></span></span>
+        <p class="small" id="pg-total">0 XP in total</p>
+      </div>
+      <div class="card streak-card">
+        <div class="row" style="justify-content:space-between"><h3 data-icon="flame">Streak</h3><span class="chip" id="pg-best">Best: 0 days</span></div>
+        <p class="streak-big"><span id="pg-streak">0</span> <span class="hint" id="pg-streak-l">days in a row</span></p>
+        <ol class="week big" id="pg-week" aria-label="This week"></ol>
+        <p class="hint" id="pg-streak-text"></p>
+      </div>
+      <div class="card heat-card">
+        <div class="row" style="justify-content:space-between"><h3 data-icon="calendar">Last 12 weeks</h3><span class="heat-key" aria-hidden="true">Less <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i> More</span></div>
+        <div class="heat" id="heat" role="img" aria-label="Practice over the last 12 weeks"></div>
+        <p class="hint">Each square is a day. Orange: twice your goal or more.</p>
+      </div>
+    </div>
+    <div class="card weekly-card" id="weekly-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="weekly">Weekly review</h3><span class="chip" id="weekly-chip">Not written yet</span></div>
+      <p class="hint" id="weekly-hint">Claude looks at your last seven days (your mistakes, sounds, reading and conversations) and tells you what repeats, what got better and what to practice this week. A new one every Monday.</p>
+      <div class="feedback weekly-text" id="weekly-text" hidden></div>
+      <p class="small hint" id="weekly-meta" hidden></p>
+      <div class="row"><button class="primary pill" id="weekly-go"></button></div>
+      <p class="small ai-need" id="weekly-need" hidden></p>
+    </div>
+    <div class="card badges-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="award">Badges</h3><span class="chip" id="badge-chip">0 of 21</span></div>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="card stories-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="library">Your stories</h3><span class="chip" id="stories-chip">0 stars</span></div>
+      <p class="hint" id="stories-hint">Every story you finish earns up to 3 stars: 1 for finishing, 2 at 90% understood, 3 when every sentence is read at 100%.</p>
+      <div class="shelf" id="shelf"></div>
+    </div>
+    <div class="card" id="sounds-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="wave">Your sounds</h3><span class="chip" id="sounds-chip">No data yet</span></div>
+      <p class="hint">The sounds Spanish speakers trip on most, and the share of words with each sound that you said right, week by week (last 6 weeks, this week on the right). The weakest comes first: tap a word to hear it.</p>
+      <p class="hint empty" id="sounds-empty" data-icon="chart">Read a few sentences and your sounds appear here.</p>
+      <div class="sounds" id="sounds"></div>
+    </div>
+    <div class="card" id="pace-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="clock">Reading speed</h3><span class="chip" id="pace-chip">No data yet</span></div>
+      <p class="hint" id="pace-text"></p>
+      <p class="hint empty" id="pace-empty" data-icon="clock">Words a minute show up after you read a few full sentences aloud.</p>
+      <div class="pace" id="pace" hidden></div>
+    </div>
+    <div class="stats">
+      <div class="stat" data-icon="flame"><div class="n" id="st-streak">0</div><div class="l">day streak</div></div>
+      <div class="stat" data-icon="calendar"><div class="n" id="st-days">0</div><div class="l">days practiced</div></div>
+      <div class="stat" data-icon="check"><div class="n" id="st-acc">–</div><div class="l">average words understood</div></div>
+      <div class="stat" data-icon="sparkles"><div class="n" id="st-vocab">0</div><div class="l">words in review</div></div>
+    </div>
+    <div class="card">
+      <h3 data-icon="chart">Words understood per day</h3>
+      <p class="hint empty" id="bars-empty" data-icon="chart">Your daily results will appear here after your first reading.</p>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="card">
+      <h3 data-icon="target">Most missed words</h3>
+      <div class="scroll"><table><thead><tr><th>Word</th><th>Sound</th><th class="num">Missed</th><th class="num">Said well</th><th>Last</th></tr></thead><tbody id="miss-table"></tbody></table></div>
+    </div>
+  </section>
+  <section class="view" id="view-settings">
+    <h2 class="sr-only">Settings</h2>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="key">Claude</h3><span class="chip" id="ai-chip"></span></div>
+      <p class="hint">Daily stories, word coaching and speaking feedback are written by Claude with your own Anthropic API key. The key is saved only on this device. Create one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+      <label class="field"><span>API key</span><input type="password" id="set-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label>
+      <label class="field"><span>Model</span><select id="set-model"></select></label>
+      <label class="check"><input type="checkbox" id="set-auto"> <span>Create today's story automatically when I open the app</span></label>
+      <div class="row"><button class="primary" id="set-save">Save</button><button id="set-test">Test connection</button></div>
+      <p class="small" id="set-msg" role="status"></p>
+    </div>
+    <div class="card" id="voice-card">
+      <h3 data-icon="volume">Voice</h3>
+      <label class="field"><span>The voice that reads and answers you</span><select id="set-voice"></select></label>
+      <div class="row"><button id="set-voice-test">Listen to it</button></div>
+      <p class="hint" id="voice-hint" role="status"></p>
+    </div>
+    <div class="card">
+      <h3 data-icon="mic">Reading</h3>
+      <label class="field"><span>Pause before the microphone stops</span>
+        <select id="set-pause">
+          <option value="short">Short: stops quickly when you finish</option>
+          <option value="normal">Normal</option>
+          <option value="long">Long: waits more while you think (default)</option>
+        </select>
+      </label>
+      <p class="hint">If the microphone still cuts you off, keep Long and press Stop yourself when you finish.</p>
+      <label class="check"><input type="checkbox" id="set-expect"> <span>Tell the recognizer which words to expect (iPhone, iPad and Mac)</span></label>
+      <p class="hint">On: words said softly, like the last one in a sentence, are recognized more easily. Off: stricter, so small pronunciation slips show up in red.</p>
+      <div id="set-record-wrap">
+        <label class="check"><input type="checkbox" id="set-record"> <span>Record my voice so I can hear myself</span></label>
+        <p class="hint" id="record-hint">After each reading, Hear yourself plays your voice and Compare plays it and then the model voice. Recordings stay in memory only while the app is open: nothing is saved or sent.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="set-buddy"> <span>Show the reading buddy</span></label>
+      <label class="field"><span>Reading buddy</span>
+        <select id="set-buddy-kind">
+          <option value="ravncito">Ravncito, Ravn's raven</option>
+          <option value="puppy">Toby, the puppy</option>
+          <option value="kitty">Michi, the kitty</option>
+        </select>
+      </label>
+      <p class="hint">Your buddy sits on the reading bar: it listens while you read, reads along with the voice and cheers your results. Tap it for a tip.</p>
+      <label class="field"><span>Holiday theme</span>
+        <select id="set-season">
+          <option value="auto">Automatic: dress up for the next holiday</option>
+          <option value="off">Off</option>
+          <optgroup label="Try a holiday now">
+            <option value="newyear">New Year's Day</option>
+            <option value="valentine">Valentine's Day</option>
+            <option value="stpatrick">St. Patrick's Day</option>
+            <option value="easter">Easter</option>
+            <option value="july4">Independence Day (July 4)</option>
+            <option value="halloween">Halloween</option>
+            <option value="thanksgiving">Thanksgiving</option>
+            <option value="christmas">Christmas</option>
+          </optgroup>
+          <optgroup label="Special event">
+            <option value="premiere">Superhero premiere (December 16, 2026)</option>
+            <option value="birthday-mariangel">Mariangel's 11th birthday (December 21, 2026)</option>
+          </optgroup>
+        </select>
+      </label>
+      <p class="hint" id="season-hint">As a holiday gets close, the app takes its colors, something falls behind the page, lights hang under the top bar and your reading buddy wears a hat in its colors. Today shows a countdown and a holiday word. With reduced motion turned on in your system, nothing falls.</p>
+      <label class="field"><span>Country for holidays</span>
+        <select id="set-country"></select>
+      </label>
+      <p class="hint" id="country-hint">Adds your country's own holidays, like its independence day. Automatic finds your country from this device's time zone; nothing is sent anywhere. The general holidays stay too.</p>
+      <div class="special" id="special">
+        <h4 data-icon="party">Your special dates</h4>
+        <p class="hint">Birthdays, anniversaries and other family days. On the day the app dresses up for it, with a greeting, colors, words to learn and a story about it; two days before, Today shows a countdown. They come back every year and are saved only on this device.</p>
+        <ul class="special-list" id="special-list"></ul>
+        <p class="hint empty" id="special-empty">No special dates yet.</p>
+        <div class="special-form">
+          <label class="field"><span>Name</span><input id="sd-name" maxlength="40" autocomplete="off" placeholder="Ana, or Mom and Dad"></label>
+          <label class="field"><span>What it is</span><select id="sd-kind"></select></label>
+          <label class="field"><span>Month</span><select id="sd-month"></select></label>
+          <label class="field"><span>Day</span><input id="sd-day" type="number" min="1" max="31" inputmode="numeric" placeholder="10"></label>
+          <label class="field"><span id="sd-year-l">Year of birth (optional)</span><input id="sd-year" type="number" min="1900" max="2200" inputmode="numeric" placeholder="2015"></label>
+          <label class="field"><span>Colors</span><select id="sd-palette"></select></label>
+        </div>
+        <div class="row"><button class="primary" id="sd-add">Add special date</button></div>
+        <p class="small" id="special-msg" role="status"></p>
+      </div>
+      <label class="check"><input type="checkbox" id="set-es"> <span>Show Spanish translations</span></label>
+      <p class="hint">Off: the story, vocabulary, exercises and Speak freely are shown in English only; pronunciation tips stay in Spanish. You can also switch it with Español in the reading bar.</p>
+    </div>
+    <div class="card" id="set-level-card">
+      <h3 data-icon="goal">Goal and rewards</h3>
+      <label class="field"><span>Daily goal</span><select id="set-goal"></select></label>
+      <label class="field"><span>Story difficulty</span><select id="set-level"></select></label>
+      <p class="hint" id="level-hint"></p>
+      <p class="hint">XP comes from every sentence you read (more when it is understood well), the whole story, exercises, words you fix, cards you review and Speak freely. Reaching the goal keeps your streak glowing.</p>
+      <label class="check"><input type="checkbox" id="set-sounds"> <span>Sound effects for XP, goals and badges</span></label>
+      <p class="hint">Short chimes. They never play while the microphone is listening.</p>
+    </div>
+    <div class="card" id="remind-card">
+      <h3 data-icon="clock">Daily reminder</h3>
+      <label class="check"><input type="checkbox" id="set-remind"> <span>Remind me to practice on days I haven't yet</span></label>
+      <label class="field"><span>Time</span><input type="time" id="set-remind-time" value="19:00"></label>
+      <p class="hint" id="remind-hint"></p>
+      <p class="small" id="remind-msg" role="status"></p>
+    </div>
+    <div class="card">
+      <h3 data-icon="database">Your data</h3>
+      <p class="hint">Lessons and progress are saved on this device. To continue on another device, turn on Sync between devices, or export a backup here and import it there.</p>
+      <div class="row"><button id="exp-btn">Export backup</button><button id="imp-btn">Import backup</button><input type="file" id="imp-file" accept="application/json,.json" hidden></div>
+      <p class="small" id="data-msg" role="status"></p>
+    </div>
+    <div class="card" id="sync-card">
+      <div class="row" style="justify-content:space-between"><h3 data-icon="sync">Sync between devices</h3><span class="chip" id="sync-chip">Off</span></div>
+      <p class="hint">Keep the same progress on the web, on your phone and in the Mac app. It is saved in a secret gist on your GitHub account. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Daily%20English%20sync" target="_blank" rel="noopener">Create a token</a> with the gist permission, paste it here, and do the same on your other device.</p>
+      <label class="field"><span>GitHub token</span><input type="password" id="sync-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_..."></label>
+      <div class="row"><button class="primary" id="sync-save">Connect</button><button id="sync-now">Sync now</button><button id="sync-off">Disconnect</button></div>
+      <p class="small" id="sync-msg" role="status"></p>
+      <p class="hint">The token stays only on this device and is not in the backup. A secret gist does not show up in lists or search, but anyone with its link can open it. <a id="sync-link" target="_blank" rel="noopener" hidden>Open your gist</a></p>
+    </div>
+    <div class="card">
+      <h3 data-icon="laptop">This device</h3>
+      <ul class="plain small" id="dev-info"></ul>
+      <details class="trouble">
+        <summary>Troubleshooting: microphone log</summary>
+        <p class="hint">If the microphone cuts you off, read the sentence once more, then come back here and press Copy log. It lists what the recognizer did during your last readings (no audio) and stays on this device.</p>
+        <div class="row"><button id="log-copy">Copy log</button></div>
+        <p class="small" id="log-msg" role="status"></p>
+        <textarea id="log-text" class="log" readonly rows="8" hidden aria-label="Microphone log"></textarea>
+      </details>
+    </div>
+  </section>
+  </main>
+
+</div>
+<div class="results" id="results" hidden>
+  <div class="res-card" role="dialog" aria-modal="true" aria-labelledby="res-title">
+    <button class="res-x" id="res-x" aria-label="Close">×</button>
+    <p class="stars res-stars" id="res-stars" aria-hidden="true"><i></i><i></i><i></i></p>
+    <p class="res-k" id="res-k">Story complete</p>
+    <h2 id="res-title">Great reading!</h2>
+    <p class="hint" id="res-text"></p>
+    <div class="res-stats">
+      <div class="res-stat xp"><b id="res-xp">0</b><span>XP today</span></div>
+      <div class="res-stat acc"><b id="res-acc">0%</b><span>understood</span></div>
+      <div class="res-stat perf"><b id="res-perfect">0</b><span>at 100%</span></div>
+      <div class="res-stat combo"><b id="res-combo">×0</b><span>best combo</span></div>
+    </div>
+    <p class="hint res-pace" id="res-pace" hidden></p>
+    <p class="res-streak" id="res-streak"><span class="rs-ic" data-icon="flame" aria-hidden="true"></span><span id="res-streak-t"></span></p>
+    <div class="res-actions"><button class="primary cta" id="res-next">Continue</button><button id="res-again">Read it again</button></div>
+  </div>
+</div>
+</body>
+</html>
