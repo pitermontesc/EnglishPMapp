@@ -7,6 +7,7 @@ import { startServer, openBrowser, createReport } from "./harness.mjs";
 
 const LESSON = {
   title: "The Careful Rollout", level: "C1 + C2 words", topic: "work",
+  news: { title: "Why teams ship in small steps", url: "https://news.example.com/small-steps", site: "Example News" },
   sentences: ["We shipped the update slowly to a small group first.", "Nobody complained, so we widened the rollout on Tuesday."],
   vocab: [{ word: "rollout", inStory: "rollout", ipa: "/ˈroʊlaʊt/", say: "ROUL-aut", pos: "noun", level: "C1", meaning: "a gradual release", es: "despliegue", example: "The rollout took a week." }],
   focus: { title: "Linking", tip: "Une las palabras.", items: [{ text: "widened the", note: "/ˈwaɪdənd ðə/" }] },
@@ -48,6 +49,8 @@ try {
   check("the story request carries the tutor, vocabulary, pronunciation and workplace skills", !!story && /## Skill: tutor[\s\S]*## Skill: vocabulary[\s\S]*## Skill: pronunciation[\s\S]*## Skill: workplace/.test(story.system) && story.cached, story && story.system.slice(0, 200));
   check("and what the app knows about the learner", !!story && /# About this learner/.test(story.system) && /"I go yesterday" -> "I went yesterday"/.test(story.system) && /Story level now: C1 \(Standard\)/.test(story.system), story && story.system.split("# About this learner")[1]);
   check("the pictures need no skills and no search", !!pics && pics.system === "" && !pics.tools);
+  check("the story is written from this week's news: Claude may search the web", !!story && !!story.tools && story.tools[0].type === "web_search_20260209" && /recent story from technology, science or innovation news/.test(story.prompt) && /"news": \{"title"/.test(story.prompt));
+  check("under the title, a link to the article the search found", (await text("#story-news")) === "Based on the news: Why teams ship in small steps · Example News" && await page.$eval("#story-news a", (a) => a.href === "https://news.example.com/small-steps" && a.target === "_blank"));
 
   section("2. Ask a question");
   await go("review");

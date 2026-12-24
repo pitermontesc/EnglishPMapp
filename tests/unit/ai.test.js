@@ -161,7 +161,10 @@ describe("skills, web search and sources", () => {
   it("falls back to the first results when nothing was cited, and has no sources without a search", () => {
     const blocks = searched().map((b) => (b.type === "text" ? Object.assign({}, b, { citations: null }) : b));
     expect(replyOf(blocks).sources.map((s) => s.title)).toEqual(["For or since? - Cambridge", "B"]);
-    expect(replyOf([{ type: "text", text: "Hi" }])).toEqual({ text: "Hi", sources: [], searched: 0 });
+    expect(replyOf([{ type: "text", text: "Hi" }])).toEqual({ text: "Hi", sources: [], results: [], searched: 0 });
+  });
+  it("lists every page the searches returned, for the story's news link", () => {
+    expect(replyOf(searched()).results.map((s) => s.title)).toEqual(["For or since? - Cambridge", "B"]);
   });
   it("chat streams only the answer once a search is done, and reports the search", async () => {
     sdk.state.reply = { content: searched() };

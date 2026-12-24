@@ -55,7 +55,8 @@ export function requestParams(model, messages, opts = {}, profile = "") {
 }
 
 // What a finished reply says: the text after the last web search (what Claude wrote before searching is only
-// "let me check"), the pages it cited (or, if it cited none, the first results it found) and how many searches ran.
+// "let me check"), the pages it cited (or, if it cited none, the first results it found), every page the searches
+// found (results) and how many searches ran.
 export function replyOf(content) {
   const blocks = content || [];
   let from = 0;
@@ -66,7 +67,9 @@ export function replyOf(content) {
   texts.forEach((b) => (b.citations || []).forEach((c) => { if (c && c.type === "web_search_result_location") add(c.url, c.title); }));
   if (!sources.length) blocks.forEach((b) => { if (b && b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.slice(0, 3).forEach((r) => add(r.url, r.title)); });
   const searched = blocks.filter((b) => b && b.type === "server_tool_use" && b.name === "web_search").length;
-  return { text: texts.map((b) => b.text).join(""), sources: sources.slice(0, 6), searched };
+  const results = [];
+  blocks.forEach((b) => { if (b && b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.forEach((r) => { if (r && r.url) results.push({ url: r.url, title: r.title || r.url }); }); });
+  return { text: texts.map((b) => b.text).join(""), sources: sources.slice(0, 6), results, searched };
 }
 
 // profile: a function returning the learner profile text (core/skills.js), read at each request.
@@ -119,8 +122,11 @@ export function createAI(apiKey, model, { profile } = {}) {
   async function ask(prompt, opts = {}) {
     return (await go(prompt, opts)).text;
   }
+  // opts.onSources(pages) gets every page the searches found (with opts.search), next to the parsed reply.
   async function askJSON(prompt, opts = {}) {
-    return parseJSONReply(await ask(prompt, Object.assign({}, opts, { effort: opts.effort || "medium" })));
+    const r = await go(prompt, Object.assign({}, opts, { effort: opts.effort || "medium" }));
+    if (opts.onSources) opts.onSources(r.results || []);
+    return parseJSONReply(r.text);
   }
   // A conversation (the Ask section): returns { text, sources, searched, searchOff }.
   function chat(messages, opts = {}) { return go(messages, opts); }

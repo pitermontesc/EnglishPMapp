@@ -1,0 +1,310 @@
+{
+  "date": "2026-12-29",
+  "source": "app",
+  "title": "The Computer That Grows While It Thinks",
+  "level": "C1 + C2 words",
+  "topic": "science and technology",
+  "news": {
+    "title": "One-of-a-kind biological computer runs on living bacteria",
+    "url": "https://newatlas.com/computers/biological-computer-living-bacteria/",
+    "site": "New Atlas"
+  },
+  "sentences": [
+    "At midnight, Priya stared at a test matrix so large that running every combination would outlast her entire career.",
+    "Then she read about an audacious experiment: an international team led by McGill University had built a computer from living bacteria.",
+    "Instead of silicon chips, the bacteria swim through a tiny labyrinth of channels molded into transparent silicone.",
+    "At every split, each bacterium picks one route, which decides whether a number is included in the sum or left out.",
+    "The puzzle is called the Subset Sum Problem: which numbers from a list add up to a chosen target?",
+    "With four numbers it is easy, but with a hundred there are more than a nonillion combinations, an intractable mess.",
+    "So how can blind microbes, utterly oblivious to mathematics, possibly explore a myriad of answers at once?",
+    "The secret is that one species can double roughly every nine to twelve minutes, so the explorers proliferate inside the maze.",
+    "Priya smiled, because her own tools test one path at a time, while these tiny testers multiply as they work.",
+    "Then came the twist: the bacteria are no replacement for electronic computers and have solved puzzles with at most seven numbers.",
+    "It handles only a limited set of problems, leaving Priya with a sobering New Year's resolution: choose her paths wisely."
+  ],
+  "sentencesEs": [
+    "A medianoche, Priya miraba fijamente una matriz de pruebas tan grande que ejecutar cada combinación le llevaría más tiempo que toda su carrera.",
+    "Entonces leyó sobre un experimento audaz: un equipo internacional dirigido por la Universidad McGill había construido una computadora con bacterias vivas.",
+    "En lugar de chips de silicio, las bacterias nadan por un diminuto laberinto de canales moldeados en silicona transparente.",
+    "En cada bifurcación, cada bacteria elige una ruta, y eso decide si un número entra en la suma o queda fuera.",
+    "El acertijo se llama el problema de la suma de subconjuntos: ¿qué números de una lista suman un objetivo elegido?",
+    "Con cuatro números es fácil, pero con cien hay más de un quintillón de combinaciones, un lío prácticamente imposible de resolver.",
+    "Entonces, ¿cómo pueden unos microbios ciegos, totalmente ajenos a las matemáticas, explorar una infinidad de respuestas a la vez?",
+    "El secreto es que una especie puede duplicarse aproximadamente cada nueve a doce minutos, así que los exploradores proliferan dentro del laberinto.",
+    "Priya sonrió, porque sus propias herramientas prueban un camino a la vez, mientras que estos diminutos testers se multiplican mientras trabajan.",
+    "Entonces llegó el giro: las bacterias no reemplazan a las computadoras electrónicas y han resuelto acertijos de siete números como máximo.",
+    "Solo sirve para un conjunto limitado de problemas, y eso le dejó a Priya un propósito de Año Nuevo que la hizo reflexionar: elegir bien sus caminos."
+  ],
+  "vocab": [
+    {
+      "word": "audacious",
+      "inStory": "audacious",
+      "ipa": "/ɔˈdeɪʃəs/",
+      "say": "o-DEI-shes",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "🚀",
+      "meaning": "very bold and willing to take risks, often in a surprising way",
+      "es": "audaz, atrevido",
+      "noteEs": "Se usa mucho con planes e ideas: «an audacious plan», «an audacious goal». Ojo con la pronunciación: «au» suena como una «o» abierta y «ci» como «sh»: «o-DEI-shes».",
+      "example": "Automating the whole regression suite in one sprint was an audacious goal.",
+      "exampleEs": "Automatizar toda la batería de regresión en un solo sprint era una meta audaz."
+    },
+    {
+      "word": "labyrinth",
+      "inStory": "labyrinth",
+      "ipa": "/ˈlæbəˌrɪnθ/",
+      "say": "LA-be-rinz",
+      "pos": "noun",
+      "level": "C2",
+      "icon": "🌀",
+      "meaning": "a complicated network of paths where it is easy to get lost",
+      "es": "laberinto",
+      "noteEs": "Es más literario que «maze» y también se usa en sentido figurado: «a labyrinth of rules». El acento va en «LA» y termina en /θ/, como la «z» de España, no en «t».",
+      "example": "New testers often get lost in the labyrinth of legacy settings.",
+      "exampleEs": "Los testers nuevos suelen perderse en el laberinto de configuraciones heredadas."
+    },
+    {
+      "word": "intractable",
+      "inStory": "intractable",
+      "ipa": "/ɪnˈtræktəbəl/",
+      "say": "in-TRAK-te-bel",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "🧩",
+      "meaning": "very difficult or impossible to solve or control",
+      "es": "imposible de resolver, inabordable",
+      "noteEs": "Falso amigo parcial: en español «intratable» suele describir a una persona de mal carácter, pero en inglés se usa sobre todo con problemas: «an intractable problem». En informática describe problemas que crecen demasiado rápido para calcularlos.",
+      "example": "The memory leak seemed intractable until we added better logging.",
+      "exampleEs": "La fuga de memoria parecía imposible de resolver hasta que agregamos mejores logs."
+    },
+    {
+      "word": "oblivious",
+      "inStory": "oblivious",
+      "ipa": "/əˈblɪviəs/",
+      "say": "e-BLI-vi-es",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "🙈",
+      "meaning": "not aware of something that is happening around you",
+      "es": "ajeno, sin darse cuenta",
+      "noteEs": "Va con «to» u «of»: «oblivious to the risk». No significa «olvidadizo» (eso es «forgetful»), sino no darse cuenta de algo.",
+      "example": "The team was oblivious to the bug until a customer reported it.",
+      "exampleEs": "El equipo no se había dado cuenta del bug hasta que un cliente lo reportó."
+    },
+    {
+      "word": "myriad",
+      "inStory": "myriad",
+      "ipa": "/ˈmɪriəd/",
+      "say": "MI-ri-ed",
+      "pos": "noun",
+      "level": "C2",
+      "icon": "✨",
+      "meaning": "a very large number of things",
+      "es": "una infinidad, una miríada",
+      "noteEs": "Se usa como sustantivo («a myriad of options») o como adjetivo sin «of» («myriad options»). La «y» suena como «i» corta: «MI-ri-ed».",
+      "example": "A single checkout page can fail in a myriad of ways.",
+      "exampleEs": "Una sola página de pago puede fallar de infinidad de maneras."
+    },
+    {
+      "word": "proliferate",
+      "inStory": "proliferate",
+      "ipa": "/prəˈlɪfəˌreɪt/",
+      "say": "pre-LI-fe-reit",
+      "pos": "verb",
+      "level": "C2",
+      "icon": "🦠",
+      "meaning": "to increase quickly in number or amount",
+      "es": "proliferar, multiplicarse",
+      "noteEs": "Igual que «proliferar», pero el acento cae en «LI», no al final: «pre-LI-fe-reit». Se usa con células, ideas o herramientas: «startups proliferated».",
+      "example": "Without clear naming rules, duplicate test cases proliferate across the suite.",
+      "exampleEs": "Sin reglas claras de nombres, los casos de prueba duplicados proliferan por toda la batería."
+    },
+    {
+      "word": "sobering",
+      "inStory": "sobering",
+      "ipa": "/ˈsoʊbərɪŋ/",
+      "say": "SOU-be-ring",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "🤔",
+      "meaning": "making you serious and thoughtful about a situation",
+      "es": "aleccionador, que hace reflexionar",
+      "noteEs": "Viene de «sober» (sobrio) y no tiene nada que ver con «soberbio». Combinaciones típicas: «a sobering thought», «a sobering reminder».",
+      "example": "Losing a full day of data was a sobering reminder to check our backups.",
+      "exampleEs": "Perder un día entero de datos fue un recordatorio aleccionador para revisar nuestros respaldos."
+    }
+  ],
+  "focus": {
+    "title": "Short /ɪ/ and long /iː/",
+    "tip": "En español solo hay una i, pero en inglés cambian el significado. La /ɪ/ es corta y relajada, casi una e; la /iː/ es larga, con los labios estirados como al sonreír.",
+    "items": [
+      {
+        "text": "living",
+        "note": "/ˈlɪvɪŋ/ two short, relaxed i"
+      },
+      {
+        "text": "team",
+        "note": "/tiːm/ long, smiling ee"
+      },
+      {
+        "text": "picks vs peaks",
+        "note": "/pɪks/ vs /piːks/ short vs long"
+      },
+      {
+        "text": "easy",
+        "note": "/ˈiːzi/ long ee first"
+      },
+      {
+        "text": "species",
+        "note": "/ˈspiːʃiːz/ two long ee"
+      },
+      {
+        "text": "minutes",
+        "note": "/ˈmɪnɪts/ both short i"
+      }
+    ]
+  },
+  "drills": [
+    {
+      "prompt": "Some flaky tests feel ____: we fix one cause and two new ones appear.",
+      "options": [
+        "intractable",
+        "labyrinth",
+        "proliferate",
+        "myriad"
+      ],
+      "answer": "intractable",
+      "why": "Intractable describes a problem that seems impossible to solve.",
+      "whyEs": "«Intractable» describe un problema que parece no tener solución, como unos tests inestables que no se dejan arreglar. «Labyrinth» y «myriad» son sustantivos y «proliferate» es un verbo, así que no van después de «feel»."
+    },
+    {
+      "prompt": "The developer was completely ____ to the bug until a customer reported it.",
+      "options": [
+        "oblivious",
+        "audacious",
+        "myriad",
+        "labyrinth"
+      ],
+      "answer": "oblivious",
+      "why": "Oblivious to something means not aware of it.",
+      "whyEs": "«Oblivious to» significa no darse cuenta de algo, y encaja con «until a customer reported it». «Audacious» significa audaz, y «myriad» y «labyrinth» no se usan con «to» en este sentido."
+    },
+    {
+      "prompt": "Without good naming rules, duplicate test cases tend to ____ in a large suite.",
+      "options": [
+        "proliferate",
+        "sobering",
+        "intractable",
+        "labyrinth"
+      ],
+      "answer": "proliferate",
+      "why": "Proliferate means to increase quickly in number.",
+      "whyEs": "Después de «tend to» hace falta un verbo, y «proliferate» (multiplicarse) es el único. «Sobering» e «intractable» son adjetivos y «labyrinth» es un sustantivo."
+    },
+    {
+      "prompt": "Losing a whole week of work was a ____ reminder to commit our changes more often.",
+      "options": [
+        "sobering",
+        "myriad",
+        "proliferate",
+        "oblivious"
+      ],
+      "answer": "sobering",
+      "why": "A sobering reminder makes you serious and thoughtful.",
+      "whyEs": "«A sobering reminder» es un recordatorio que te hace reflexionar en serio. «Myriad» habla de cantidad, «proliferate» es un verbo y «oblivious» describe a una persona que no se da cuenta, no a un recordatorio."
+    }
+  ],
+  "speak": "In your testing work, how do you decide which paths to test when you cannot test every combination?",
+  "speakHelpEs": "Explica primero el problema (demasiadas combinaciones), luego tu criterio para elegir y termina con un ejemplo real de tu trabajo. Frases útiles: «I usually start with the riskiest paths…» (Normalmente empiezo por los caminos más riesgosos…), «It's simply not feasible to…» (Simplemente no es factible…), «To cover the most ground, I…» (Para cubrir lo máximo posible, yo…).",
+  "listen": [
+    {
+      "q": "What did the team led by McGill University use to build its computer?",
+      "options": [
+        "Living bacteria",
+        "Silicon chips only",
+        "Tiny robots",
+        "Beams of light"
+      ],
+      "answer": "Living bacteria",
+      "why": "The story says the team built a computer from living bacteria.",
+      "qEs": "¿Qué usó el equipo dirigido por la Universidad McGill para construir su computadora?"
+    },
+    {
+      "q": "How often can one species of bacteria double?",
+      "options": [
+        "Every nine to twelve minutes",
+        "Every hour",
+        "Once a day",
+        "Every few seconds"
+      ],
+      "answer": "Every nine to twelve minutes",
+      "why": "The story says one species can double roughly every nine to twelve minutes.",
+      "qEs": "¿Cada cuánto puede duplicarse una especie de bacteria?"
+    },
+    {
+      "q": "What is the biggest puzzle the bacteria have solved so far?",
+      "options": [
+        "One with at most seven numbers",
+        "One with a hundred numbers",
+        "One with a nonillion numbers",
+        "One with twelve numbers"
+      ],
+      "answer": "One with at most seven numbers",
+      "why": "The twist is that they have solved puzzles with at most seven numbers.",
+      "qEs": "¿Cuál es el acertijo más grande que las bacterias han resuelto hasta ahora?"
+    }
+  ],
+  "scenes": [
+    {
+      "at": 0,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><defs><pattern id=\"g\" width=\"10\" height=\"8\" patternUnits=\"userSpaceOnUse\"><rect x=\"1\" y=\"1\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#7fc8a9\"/></pattern></defs><rect width=\"320\" height=\"180\" fill=\"#1d2440\"/><rect x=\"208\" y=\"18\" width=\"90\" height=\"66\" rx=\"4\" fill=\"#2f3b66\"/><circle cx=\"268\" cy=\"44\" r=\"12\" fill=\"#f4eac2\"><animate attributeName=\"opacity\" values=\"1;.7;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"228\" cy=\"32\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"286\" cy=\"70\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"236\" cy=\"66\" r=\"1.2\" fill=\"#fff\"/><rect y=\"132\" width=\"320\" height=\"48\" fill=\"#5a4636\"/><rect x=\"56\" y=\"56\" width=\"128\" height=\"76\" rx=\"6\" fill=\"#333a4d\"/><rect x=\"63\" y=\"63\" width=\"114\" height=\"62\" rx=\"3\" fill=\"#e9f4ff\"/><rect x=\"67\" y=\"67\" width=\"106\" height=\"54\" fill=\"url(#g)\"/><rect x=\"88\" y=\"76\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#e5707a\"/><rect x=\"128\" y=\"92\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#e5707a\"/><rect x=\"148\" y=\"108\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#f2c14e\"><animate attributeName=\"fill\" values=\"#f2c14e;#e9f4ff;#f2c14e\" dur=\"2s\" repeatCount=\"indefinite\"/></rect><path d=\"M46 132 h148 l-10 7 h-128z\" fill=\"#8a93a8\"/><rect x=\"214\" y=\"118\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#d9e2ec\"/><path d=\"M228 122 q6 0 6 4 q0 4 -6 4\" stroke=\"#d9e2ec\" stroke-width=\"2\" fill=\"none\"/><path d=\"M219 112 q-3 -5 0 -10 M224 112 q-3 -5 0 -10\" stroke=\"#c8d0dc\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\"><animate attributeName=\"opacity\" values=\".2;.9;.2\" dur=\"3s\" repeatCount=\"indefinite\"/></path><path d=\"M244 180 v-36 q0 -16 16 -16 h4 q16 0 16 16 v36z\" fill=\"#3f7cc4\"/><circle cx=\"262\" cy=\"112\" r=\"12\" fill=\"#c68b59\"/><path d=\"M250 112 q0 -16 14 -15 q12 1 11 18 q-4 -10 -14 -11 q-6 2 -11 8z\" fill=\"#2b1d16\"/></svg>",
+      "caption": "Late at night, Priya stares at a huge test matrix on her laptop.",
+      "captionEs": "A altas horas de la noche, Priya mira fijamente una enorme matriz de pruebas en su laptop."
+    },
+    {
+      "at": 3,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#dcebf0\"/><rect x=\"14\" y=\"12\" width=\"292\" height=\"156\" rx=\"14\" fill=\"#a9cbd6\"/><path d=\"M24 90 H90 L150 50 H210 L270 30 H296 M210 50 L270 70 H296 M90 90 L150 130 H210 L270 110 H296 M210 130 L270 150 H296\" stroke=\"#5d8fa0\" stroke-width=\"14\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M24 90 H90 L150 50 H210 L270 30 H296 M210 50 L270 70 H296 M90 90 L150 130 H210 L270 110 H296 M210 130 L270 150 H296\" stroke=\"#f2fbff\" stroke-width=\"9\" fill=\"none\" stroke-linejoin=\"round\"/><g fill=\"#f2c14e\"><circle cx=\"296\" cy=\"30\" r=\"6\"/><circle cx=\"296\" cy=\"70\" r=\"6\"/><circle cx=\"296\" cy=\"110\" r=\"6\"/><circle cx=\"296\" cy=\"150\" r=\"6\"/></g><g><ellipse cx=\"30\" cy=\"90\" rx=\"5\" ry=\"2.6\" fill=\"#3bb273\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;60 0;120 -40;180 -40;240 -60;260 -60\" dur=\"6s\" repeatCount=\"indefinite\"/></g><g><ellipse cx=\"30\" cy=\"90\" rx=\"5\" ry=\"2.6\" fill=\"#2e9e8f\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;60 0;120 40;180 40;240 60;260 60\" dur=\"7s\" repeatCount=\"indefinite\"/></g><g><ellipse cx=\"30\" cy=\"90\" rx=\"5\" ry=\"2.6\" fill=\"#7ac74f\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;60 0;120 -40;180 -40;240 -20;260 -20\" dur=\"5s\" repeatCount=\"indefinite\"/></g></svg>",
+      "caption": "At every split in the maze, each bacterium takes one route.",
+      "captionEs": "En cada bifurcación del laberinto, cada bacteria toma una ruta."
+    },
+    {
+      "at": 7,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#17394a\"/><circle cx=\"160\" cy=\"90\" r=\"78\" fill=\"#2a5a6e\"/><circle cx=\"160\" cy=\"90\" r=\"70\" fill=\"#d8f3e4\"/><g fill=\"#3bb273\"><ellipse cx=\"120\" cy=\"62\" rx=\"9\" ry=\"4.5\" transform=\"rotate(-20 120 62)\"/><ellipse cx=\"196\" cy=\"58\" rx=\"9\" ry=\"4.5\" transform=\"rotate(30 196 58)\"/><ellipse cx=\"110\" cy=\"112\" rx=\"9\" ry=\"4.5\" transform=\"rotate(40 110 112)\"/><ellipse cx=\"204\" cy=\"118\" rx=\"9\" ry=\"4.5\" transform=\"rotate(-35 204 118)\"/><ellipse cx=\"160\" cy=\"138\" rx=\"9\" ry=\"4.5\"/><ellipse cx=\"158\" cy=\"44\" rx=\"9\" ry=\"4.5\" transform=\"rotate(10 158 44)\"/><ellipse cx=\"214\" cy=\"88\" rx=\"9\" ry=\"4.5\" transform=\"rotate(80 214 88)\"/><ellipse cx=\"104\" cy=\"86\" rx=\"9\" ry=\"4.5\" transform=\"rotate(-70 104 86)\"/></g><g fill=\"#2e9e8f\"><g><ellipse cx=\"152\" cy=\"90\" rx=\"9\" ry=\"5\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-7 0;0 0\" dur=\"4s\" repeatCount=\"indefinite\"/></g><g><ellipse cx=\"168\" cy=\"90\" rx=\"9\" ry=\"5\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;7 0;0 0\" dur=\"4s\" repeatCount=\"indefinite\"/></g></g><circle cx=\"160\" cy=\"90\" r=\"70\" fill=\"none\" stroke=\"#9fe0c0\" stroke-width=\"3\"><animate attributeName=\"stroke-opacity\" values=\".3;1;.3\" dur=\"3s\" repeatCount=\"indefinite\"/></circle></svg>",
+      "caption": "The bacteria divide again and again, so more explorers fill the maze.",
+      "captionEs": "Las bacterias se dividen una y otra vez, así que más exploradoras llenan el laberinto."
+    }
+  ],
+  "hard": [
+    {
+      "word": "career",
+      "ipa": "/kəˈrɪr/",
+      "say": "ke-RIR"
+    },
+    {
+      "word": "whether",
+      "ipa": "/ˈwɛðɚ/",
+      "say": "UE-dher"
+    },
+    {
+      "word": "species",
+      "ipa": "/ˈspiʃiz/",
+      "say": "SPI-shiz"
+    },
+    {
+      "word": "mathematics",
+      "ipa": "/ˌmæθəˈmætɪks/",
+      "say": "ma-the-MA-tiks"
+    },
+    {
+      "word": "bacterium",
+      "ipa": "/bækˈtɪriəm/",
+      "say": "bak-TI-ri-em"
+    },
+    {
+      "word": "minutes",
+      "ipa": "/ˈmɪnɪts/",
+      "say": "MI-nits"
+    }
+  ]
+}

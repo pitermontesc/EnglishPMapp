@@ -1,0 +1,314 @@
+{
+  "date": "2026-12-26",
+  "source": "app",
+  "title": "Twenty-Nine Million Songs on Trial",
+  "level": "C1 + C2 words",
+  "topic": "technology and music",
+  "news": {
+    "title": "TIDAL will delete 29 million AI-generated songs from its catalogue",
+    "url": "https://thenextweb.com/news/tidal-delete-29-million-ai-generated-songs",
+    "site": "The Next Web"
+  },
+  "sentences": [
+    "Twenty-nine million songs were about to vanish from Tidal, and Marta wondered if her own guitar recordings were among them.",
+    "According to The Next Web, the streaming service would start deleting wholly AI-generated tracks on December ninth.",
+    "Its platform lead warned of a deluge: forty-three percent of tracks sent in the last ninety days were flagged as AI.",
+    "He added that ninety-six percent of AI songs on Tidal receive zero plays, which made the purge sound painless.",
+    "Tidal also expects to turn away eighty to eighty-five thousand new AI-made tracks every single day.",
+    "But Marta, a senior QA engineer, knew that every automated detector is fallible, no matter how confident it looks.",
+    "Even Tidal's own terms admit the tools can tag tracks erroneously, so who protects the humans caught in the net?",
+    "Can a machine truly discern a tired musician's home recording from a song stitched together by an algorithm?",
+    "In her notebook, she sketched a test plan: feed the detector human tracks of known provenance and count every false positive.",
+    "Tidal lets users ask support to fix a wrong label, yet Marta believed good testing should catch mistakes before anyone complains.",
+    "That night, a free detector flagged two of her own guitar songs as AI, and Marta felt both vindicated and uneasy."
+  ],
+  "sentencesEs": [
+    "Veintinueve millones de canciones estaban a punto de desaparecer de Tidal, y Marta se preguntó si sus propias grabaciones de guitarra estaban entre ellas.",
+    "Según The Next Web, el servicio de streaming empezaría a borrar el nueve de diciembre las pistas generadas por completo con IA.",
+    "Su responsable de plataforma advirtió de una avalancha: el cuarenta y tres por ciento de las pistas enviadas en los últimos noventa días fueron detectadas como IA.",
+    "Añadió que el noventa y seis por ciento de las canciones hechas con IA en Tidal tienen cero reproducciones, lo que hacía que la purga sonara indolora.",
+    "Tidal además espera rechazar entre ochenta y ochenta y cinco mil pistas nuevas hechas con IA cada día.",
+    "Pero Marta, ingeniera senior de QA, sabía que todo detector automático es falible, por muy seguro que parezca.",
+    "Hasta los propios términos de Tidal admiten que las herramientas pueden etiquetar pistas erróneamente, así que ¿quién protege a los humanos que caen en la red?",
+    "¿Puede una máquina distinguir de verdad la grabación casera de un músico cansado de una canción armada por un algoritmo?",
+    "En su cuaderno, esbozó un plan de pruebas: darle al detector pistas humanas de procedencia conocida y contar cada falso positivo.",
+    "Tidal permite a los usuarios pedirle a soporte que corrija una etiqueta equivocada, pero Marta creía que las buenas pruebas deben atrapar los errores antes de que alguien se queje.",
+    "Esa noche, un detector gratuito marcó dos de sus propias canciones de guitarra como IA, y Marta se sintió a la vez reivindicada e inquieta."
+  ],
+  "vocab": [
+    {
+      "word": "deluge",
+      "inStory": "deluge",
+      "ipa": "/ˈdɛljudʒ/",
+      "say": "DEL-yuj",
+      "pos": "noun",
+      "level": "C2",
+      "icon": "🌊",
+      "meaning": "a very large amount of something that arrives at the same time",
+      "es": "avalancha, diluvio",
+      "noteEs": "Literalmente es un diluvio, pero casi siempre se usa en sentido figurado: «a deluge of emails», «a deluge of complaints». La «g» final suena como una «y» fuerte, no como «g» ni «j» española.",
+      "example": "After the outage, the support team faced a deluge of angry messages.",
+      "exampleEs": "Después de la caída del servicio, el equipo de soporte enfrentó una avalancha de mensajes enojados."
+    },
+    {
+      "word": "purge",
+      "inStory": "purge",
+      "ipa": "/pɝdʒ/",
+      "say": "PERJ",
+      "pos": "noun",
+      "level": "C2",
+      "icon": "🧹",
+      "meaning": "a sudden removal of many unwanted people or things",
+      "es": "purga, limpieza masiva",
+      "noteEs": "También es verbo: «purge old data», «purge the cache». Es una sola sílaba: no digas «pur-gue»; termina en un sonido parecido a la «y» fuerte.",
+      "example": "The team ran a purge of old test data before the new release.",
+      "exampleEs": "El equipo hizo una limpieza masiva de datos de prueba viejos antes de la nueva versión."
+    },
+    {
+      "word": "fallible",
+      "inStory": "fallible",
+      "ipa": "/ˈfæləbəl/",
+      "say": "FA-le-bel",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "⚠️",
+      "meaning": "able to make mistakes or be wrong",
+      "es": "falible",
+      "noteEs": "Igual que «falible», pero el acento va en la primera sílaba: «FA-le-bel». Su opuesto, «infallible», es más común en el habla diaria.",
+      "example": "Code reviews exist because every developer is fallible.",
+      "exampleEs": "Las revisiones de código existen porque todo desarrollador es falible."
+    },
+    {
+      "word": "erroneously",
+      "inStory": "erroneously",
+      "ipa": "/ɪˈroʊniəsli/",
+      "say": "i-ROU-ni-es-li",
+      "pos": "adverb",
+      "level": "C2",
+      "icon": "❌",
+      "meaning": "in a wrong or mistaken way",
+      "es": "erróneamente, por error",
+      "noteEs": "Es más formal que «wrongly» o «by mistake» y aparece mucho en reportes técnicos: «the test was erroneously marked as passed». El acento cae en «ROU».",
+      "example": "The dashboard erroneously showed the build as green for two hours.",
+      "exampleEs": "El tablero mostró erróneamente la compilación en verde durante dos horas."
+    },
+    {
+      "word": "discern",
+      "inStory": "discern",
+      "ipa": "/dɪˈsɝn/",
+      "say": "di-SERN",
+      "pos": "verb",
+      "level": "C2",
+      "icon": "🔍",
+      "meaning": "to notice or recognize something that is not easy to see or tell apart",
+      "es": "distinguir, discernir",
+      "noteEs": "Se usa mucho con «from»: «discern X from Y» (distinguir X de Y). La «c» no suena aparte: se dice «di-SERN», no «dis-KERN».",
+      "example": "It is hard to discern a real bug from a flaky test without more logs.",
+      "exampleEs": "Es difícil distinguir un bug real de una prueba inestable sin más logs."
+    },
+    {
+      "word": "provenance",
+      "inStory": "provenance",
+      "ipa": "/ˈprɑvənəns/",
+      "say": "PRA-ve-nens",
+      "pos": "noun",
+      "level": "C2",
+      "icon": "🏷️",
+      "meaning": "the place or person that something originally comes from",
+      "es": "procedencia, origen",
+      "noteEs": "Se usa en arte, datos e inteligencia artificial: «data provenance», «of unknown provenance». Acento en la primera sílaba: «PRA-ve-nens».",
+      "example": "Before training the model, we checked the provenance of every dataset.",
+      "exampleEs": "Antes de entrenar el modelo, verificamos la procedencia de cada conjunto de datos."
+    },
+    {
+      "word": "vindicated",
+      "inStory": "vindicated",
+      "ipa": "/ˈvɪndəˌkeɪtɪd/",
+      "say": "VIN-de-kei-tid",
+      "pos": "adjective",
+      "level": "C2",
+      "icon": "🏆",
+      "meaning": "proved right after other people doubted you",
+      "es": "reivindicado, con la razón",
+      "noteEs": "«Feel vindicated» es sentir que los hechos te dieron la razón. Falso amigo: no significa «vengado» (eso es «avenged»).",
+      "example": "When the bug appeared in production, the tester who reported it felt vindicated.",
+      "exampleEs": "Cuando el bug apareció en producción, la tester que lo había reportado se sintió reivindicada."
+    }
+  ],
+  "focus": {
+    "title": "The three sounds of final -ed: /t/, /d/ and /ɪd/",
+    "tip": "La terminación -ed suena /t/ después de sonidos sordos como ch o k (sketched, stitched), /d/ después de sonidos sonoros (flagged, warned, wondered) y solo agrega una sílaba, /ɪd/, después de t o d (added, generated). El error típico es decir «sket-ched» o «flag-ged» con una sílaba de más.",
+    "items": [
+      {
+        "text": "sketched",
+        "note": "/skɛtʃt/ · one syllable, ends in t"
+      },
+      {
+        "text": "stitched",
+        "note": "/stɪtʃt/ · ch plus t, no vowel"
+      },
+      {
+        "text": "flagged",
+        "note": "/flæɡd/ · g then soft d"
+      },
+      {
+        "text": "warned",
+        "note": "/wɔrnd/ · one syllable, WORND"
+      },
+      {
+        "text": "wondered",
+        "note": "/ˈwʌndɚd/ · two syllables, WAN-derd"
+      },
+      {
+        "text": "added",
+        "note": "/ˈædɪd/ · after d, extra syllable"
+      },
+      {
+        "text": "generated",
+        "note": "/ˈdʒɛnəˌreɪtɪd/ · after t, add -id"
+      }
+    ]
+  },
+  "drills": [
+    {
+      "prompt": "After the release, support received a ____ of complaints about the broken login page.",
+      "options": [
+        "deluge",
+        "provenance",
+        "fallible",
+        "discern"
+      ],
+      "answer": "deluge",
+      "why": "A deluge is a huge amount arriving at once.",
+      "whyEs": "«A deluge of complaints» es una avalancha de quejas. «Provenance» es el origen de algo, «fallible» es un adjetivo y «discern» es un verbo."
+    },
+    {
+      "prompt": "Even the best test automation is ____, so we still review its results by hand.",
+      "options": [
+        "fallible",
+        "deluge",
+        "provenance",
+        "vindicated"
+      ],
+      "answer": "fallible",
+      "why": "Fallible means it can make mistakes.",
+      "whyEs": "«Fallible» significa que puede equivocarse, por eso revisamos a mano. «Deluge» y «provenance» son sustantivos y «vindicated» describe a una persona a la que le dieron la razón."
+    },
+    {
+      "prompt": "The report ____ marked the failing test as passed, so nobody noticed the bug.",
+      "options": [
+        "erroneously",
+        "fallible",
+        "deluge",
+        "provenance"
+      ],
+      "answer": "erroneously",
+      "why": "Erroneously means by mistake, and the gap needs an adverb.",
+      "whyEs": "Antes del verbo «marked» hace falta un adverbio, y «erroneously» (por error) es el único. «Fallible» es adjetivo y «deluge» y «provenance» son sustantivos."
+    },
+    {
+      "prompt": "It was hard to ____ the real error from all the noise in the logs.",
+      "options": [
+        "discern",
+        "provenance",
+        "deluge",
+        "vindicated"
+      ],
+      "answer": "discern",
+      "why": "To discern X from Y is to tell them apart.",
+      "whyEs": "Después de «to» hace falta un verbo, y «discern... from» significa distinguir una cosa de otra. Las demás opciones son sustantivos o un adjetivo."
+    }
+  ],
+  "speak": "If you had to test an AI music detector before launch, how would you measure and reduce its false positives?",
+  "speakHelpEs": "Explica primero qué datos usarías para probarlo, luego cómo medirías los errores y por último qué harías con los resultados. Frases útiles: «I would start by collecting…» (Empezaría por reunir…), «The key metric would be…» (La métrica clave sería…), «To keep false positives low, I would…» (Para mantener bajos los falsos positivos, yo…).",
+  "listen": [
+    {
+      "q": "When does Tidal start deleting the AI-generated tracks?",
+      "options": [
+        "On December ninth",
+        "On January first",
+        "In July",
+        "Next summer"
+      ],
+      "answer": "On December ninth",
+      "why": "The story says the deleting starts on December ninth.",
+      "qEs": "¿Cuándo empieza Tidal a borrar las pistas generadas con IA?"
+    },
+    {
+      "q": "What share of AI songs on Tidal get zero plays?",
+      "options": [
+        "Ninety-six percent",
+        "Forty-three percent",
+        "About half",
+        "Twenty-nine percent"
+      ],
+      "answer": "Ninety-six percent",
+      "why": "Tidal's platform lead said ninety-six percent of AI songs receive zero plays.",
+      "qEs": "¿Qué porcentaje de las canciones hechas con IA en Tidal tiene cero reproducciones?"
+    },
+    {
+      "q": "What happened when Marta checked her own guitar songs?",
+      "options": [
+        "Two were flagged as AI",
+        "All of them passed",
+        "Tidal deleted them",
+        "Support fixed the labels"
+      ],
+      "answer": "Two were flagged as AI",
+      "why": "A free detector flagged two of her own guitar songs as AI.",
+      "qEs": "¿Qué pasó cuando Marta revisó sus propias canciones de guitarra?"
+    }
+  ],
+  "scenes": [
+    {
+      "at": 0,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#1d2b4a\"/><circle cx=\"270\" cy=\"34\" r=\"14\" fill=\"#f4e7b8\"/><rect y=\"146\" width=\"320\" height=\"34\" fill=\"#2c3d63\"/><rect x=\"30\" y=\"128\" width=\"110\" height=\"18\" rx=\"3\" fill=\"#8a5a3c\"/><rect x=\"40\" y=\"146\" width=\"6\" height=\"34\" fill=\"#6b4530\"/><rect x=\"124\" y=\"146\" width=\"6\" height=\"34\" fill=\"#6b4530\"/><rect x=\"80\" y=\"116\" width=\"26\" height=\"12\" rx=\"3\" fill=\"#e8eef9\"/><path d=\"M106 119 q8 2 0 7\" stroke=\"#e8eef9\" stroke-width=\"2.5\" fill=\"none\"/><g><rect x=\"52\" y=\"86\" width=\"22\" height=\"40\" rx=\"8\" fill=\"#e07a5f\"/><circle cx=\"63\" cy=\"74\" r=\"11\" fill=\"#c68b59\"/><path d=\"M52 72 q11 -16 22 0 v-6 q-11 -12 -22 0Z\" fill=\"#3a2418\"/><path d=\"M72 100 L96 112\" stroke=\"#c68b59\" stroke-width=\"5\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;0 -1.5;0 0\" dur=\"4s\" repeatCount=\"indefinite\"/></g><rect x=\"160\" y=\"34\" width=\"84\" height=\"108\" rx=\"12\" fill=\"#0f1626\"/><rect x=\"167\" y=\"44\" width=\"70\" height=\"88\" rx=\"4\" fill=\"#3b5ea8\"/><g fill=\"#9fc3ff\"><rect x=\"173\" y=\"52\" width=\"58\" height=\"9\" rx=\"2\"/><rect x=\"173\" y=\"66\" width=\"58\" height=\"9\" rx=\"2\"/><rect x=\"173\" y=\"80\" width=\"58\" height=\"9\" rx=\"2\"/><rect x=\"173\" y=\"94\" width=\"58\" height=\"9\" rx=\"2\"/><rect x=\"173\" y=\"108\" width=\"58\" height=\"9\" rx=\"2\"/></g><rect x=\"173\" y=\"80\" width=\"58\" height=\"9\" rx=\"2\" fill=\"#ef476f\"><animate attributeName=\"opacity\" values=\"1;0.2;1\" dur=\"2.5s\" repeatCount=\"indefinite\"/></rect><g fill=\"#ffd166\"><g><circle cx=\"256\" cy=\"80\" r=\"5\"/><rect x=\"259\" y=\"58\" width=\"2.5\" height=\"22\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;12 -40\" dur=\"4s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"1;0\" dur=\"4s\" repeatCount=\"indefinite\"/></g><g><circle cx=\"274\" cy=\"104\" r=\"5\"/><rect x=\"277\" y=\"82\" width=\"2.5\" height=\"22\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;12 -40\" dur=\"4s\" begin=\"-2s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"1;0\" dur=\"4s\" begin=\"-2s\" repeatCount=\"indefinite\"/></g></g></svg>",
+      "caption": "Marta reads the news on her phone as songs start to vanish from the list.",
+      "captionEs": "Marta lee la noticia en su teléfono mientras las canciones empiezan a desaparecer de la lista."
+    },
+    {
+      "at": 5,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#eaf2f8\"/><rect y=\"138\" width=\"320\" height=\"42\" fill=\"#c9d6e3\"/><rect x=\"0\" y=\"118\" width=\"320\" height=\"12\" fill=\"#4a5568\"/><g fill=\"#2d3748\"><circle cx=\"20\" cy=\"124\" r=\"4\"/><circle cx=\"80\" cy=\"124\" r=\"4\"/><circle cx=\"140\" cy=\"124\" r=\"4\"/><circle cx=\"200\" cy=\"124\" r=\"4\"/><circle cx=\"260\" cy=\"124\" r=\"4\"/><circle cx=\"310\" cy=\"124\" r=\"4\"/></g><g><g><circle cx=\"20\" cy=\"104\" r=\"14\" fill=\"#1a1a2e\"/><circle cx=\"20\" cy=\"104\" r=\"4\" fill=\"#ffd166\"/></g><g><circle cx=\"100\" cy=\"104\" r=\"14\" fill=\"#1a1a2e\"/><circle cx=\"100\" cy=\"104\" r=\"4\" fill=\"#ffd166\"/></g><g><circle cx=\"180\" cy=\"104\" r=\"14\" fill=\"#1a1a2e\"/><circle cx=\"180\" cy=\"104\" r=\"4\" fill=\"#ffd166\"/></g><g><circle cx=\"260\" cy=\"104\" r=\"14\" fill=\"#1a1a2e\"/><circle cx=\"260\" cy=\"104\" r=\"4\" fill=\"#ffd166\"/></g><g><circle cx=\"-60\" cy=\"104\" r=\"14\" fill=\"#1a1a2e\"/><circle cx=\"-60\" cy=\"104\" r=\"4\" fill=\"#ffd166\"/></g><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;80 0\" dur=\"5s\" repeatCount=\"indefinite\"/></g><rect x=\"120\" y=\"30\" width=\"80\" height=\"80\" rx=\"8\" fill=\"#5a67d8\"/><rect x=\"132\" y=\"42\" width=\"56\" height=\"30\" rx=\"4\" fill=\"#c3dafe\"/><rect x=\"134\" y=\"44\" width=\"4\" height=\"26\" fill=\"#ef476f\"><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;48 0;0 0\" dur=\"3s\" repeatCount=\"indefinite\"/></rect><circle cx=\"145\" cy=\"90\" r=\"7\" fill=\"#06d6a0\"/><circle cx=\"175\" cy=\"90\" r=\"7\" fill=\"#ef476f\"><animate attributeName=\"opacity\" values=\"1;0.25;1\" dur=\"2s\" repeatCount=\"indefinite\"/></circle><rect x=\"120\" y=\"110\" width=\"80\" height=\"8\" fill=\"#434190\"/><g transform=\"translate(250 60)\"><rect x=\"-8\" y=\"0\" width=\"16\" height=\"30\" rx=\"6\" fill=\"#2a9d8f\"/><circle cx=\"0\" cy=\"-10\" r=\"9\" fill=\"#c68b59\"/><path d=\"M-9 -12 q9 -14 18 0 v-5 q-9 -10 -18 0Z\" fill=\"#3a2418\"/><rect x=\"10\" y=\"4\" width=\"18\" height=\"22\" rx=\"2\" fill=\"#fff\" stroke=\"#264653\" stroke-width=\"2\"/><path d=\"M14 11 h10 M14 16 h10 M14 21 h6\" stroke=\"#264653\" stroke-width=\"1.6\"/></g></svg>",
+      "caption": "An automated detector scans track after track, and Marta wonders how often it is wrong.",
+      "captionEs": "Un detector automático revisa pista tras pista, y Marta se pregunta cuántas veces se equivoca."
+    },
+    {
+      "at": 10,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 180\"><rect width=\"320\" height=\"180\" fill=\"#14213d\"/><rect x=\"200\" y=\"20\" width=\"96\" height=\"70\" rx=\"4\" fill=\"#23345e\"/><circle cx=\"260\" cy=\"48\" r=\"13\" fill=\"#f4e7b8\"><animate attributeName=\"r\" values=\"13;14.5;13\" dur=\"6s\" repeatCount=\"indefinite\"/></circle><path d=\"M248 20 v70 M200 55 h96\" stroke=\"#14213d\" stroke-width=\"4\"/><rect y=\"140\" width=\"320\" height=\"40\" fill=\"#3d2c4e\"/><rect x=\"40\" y=\"120\" width=\"150\" height=\"10\" rx=\"3\" fill=\"#8a5a3c\"/><rect x=\"50\" y=\"130\" width=\"6\" height=\"50\" fill=\"#6b4530\"/><rect x=\"174\" y=\"130\" width=\"6\" height=\"50\" fill=\"#6b4530\"/><rect x=\"104\" y=\"82\" width=\"64\" height=\"38\" rx=\"3\" fill=\"#2b2d42\"/><rect x=\"108\" y=\"86\" width=\"56\" height=\"30\" fill=\"#8ecae6\"/><rect x=\"96\" y=\"118\" width=\"80\" height=\"4\" rx=\"2\" fill=\"#4a4e69\"/><g fill=\"#ef476f\"><path d=\"M116 92 v18 M116 92 h10 l-3 4 l3 4 h-10\" stroke=\"#ef476f\" stroke-width=\"2\"/><path d=\"M140 92 v18 M140 92 h10 l-3 4 l3 4 h-10\" stroke=\"#ef476f\" stroke-width=\"2\"/><animate attributeName=\"opacity\" values=\"1;0.3;1\" dur=\"2s\" repeatCount=\"indefinite\"/></g><g><rect x=\"226\" y=\"104\" width=\"24\" height=\"40\" rx=\"9\" fill=\"#e07a5f\"/><circle cx=\"238\" cy=\"92\" r=\"11\" fill=\"#c68b59\"/><path d=\"M227 90 q11 -16 22 0 v-6 q-11 -12 -22 0Z\" fill=\"#3a2418\"/><ellipse cx=\"226\" cy=\"132\" rx=\"16\" ry=\"12\" fill=\"#d4a373\"/><circle cx=\"226\" cy=\"132\" r=\"4\" fill=\"#5c3d2e\"/><rect x=\"200\" y=\"129\" width=\"16\" height=\"4\" fill=\"#5c3d2e\" transform=\"rotate(-20 216 131)\"/><path d=\"M248 114 L230 128\" stroke=\"#c68b59\" stroke-width=\"5\" stroke-linecap=\"round\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;0 -1.5;0 0\" dur=\"5s\" repeatCount=\"indefinite\"/></g></svg>",
+      "caption": "At night, two red flags blink next to Marta's own guitar songs.",
+      "captionEs": "De noche, dos banderas rojas parpadean junto a las propias canciones de guitarra de Marta."
+    }
+  ],
+  "hard": [
+    {
+      "word": "thousand",
+      "ipa": "/ˈθaʊzənd/",
+      "say": "THAU-zend"
+    },
+    {
+      "word": "algorithm",
+      "ipa": "/ˈælɡəˌrɪðəm/",
+      "say": "AL-go-ri-dhem"
+    },
+    {
+      "word": "engineer",
+      "ipa": "/ˌɛndʒəˈnɪr/",
+      "say": "en-ye-NIR"
+    },
+    {
+      "word": "wholly",
+      "ipa": "/ˈhoʊlli/",
+      "say": "HOUL-li"
+    },
+    {
+      "word": "musician's",
+      "ipa": "/mjuˈzɪʃənz/",
+      "say": "myu-ZI-shens"
+    },
+    {
+      "word": "receive",
+      "ipa": "/rɪˈsiv/",
+      "say": "ri-SIV"
+    }
+  ]
+}

@@ -350,6 +350,8 @@ nav.tabs a[aria-current="page"] { background: rgba(255, 255, 255, .1); color: va
 .card { border-radius: var(--radius); background: var(--glass); border: 0; box-shadow: var(--glass-edge); padding: 28px; gap: 14px; }
 h2 { font-family: var(--font-ui); font-weight: 600; font-size: 26px; letter-spacing: -0.035em; line-height: 1.2; color: var(--head); }
 #lesson-title { font-size: 34px; line-height: 1.15; letter-spacing: -0.04em; }
+.story-news { margin: -2px 0 10px; color: var(--muted); font-size: 14px; }
+.story-news a { color: var(--accent-text); overflow-wrap: anywhere; }
 /* Section labels: JetBrains Mono, uppercase, tracked out */
 h3 { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--label); }
 h3[data-icon] { display: inline-flex; align-items: center; gap: 10px; }

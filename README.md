@@ -143,6 +143,10 @@ sin servidor propio. Cada uso se cobra a tu cuenta de la API.
 
 - Modelo por defecto: Claude Opus 5.5 (se puede cambiar a Sonnet 5.5 o Haiku 5.5 en Settings).
 - Con la opción activada, al abrir la app se crea la historia del día si todavía no existe.
+- La historia del día sale de las noticias: Claude busca en la web (hasta tres búsquedas, que se cobran aparte
+  en la API) una noticia reciente y sorprendente de tecnología, ciencia o innovación y la cuenta como un relato
+  con gancho, sin inventar datos. Bajo el título queda el enlace a la noticia, solo si la búsqueda la encontró de
+  verdad (`src/core/news.js`). Si la clave no permite buscar, escribe sobre un hecho real y sorprendente.
 - Sin clave, la app funciona con la historia inicial incluida y con las historias ya guardadas.
 - Cada historia trae ayuda en español: la traducción de la frase que estás leyendo (interruptor **Español**
   en la barra de lectura), una explicación de uso y la traducción del ejemplo de cada palabra, el porqué

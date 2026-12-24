@@ -14,6 +14,7 @@ import { openStore, store, getSetting, setSettings } from "./platform/storage.js
 import { speak, stop as stopSpeech, preload, speakProgress, setVoicePref } from "./platform/tts.js";
 import { mountBuddy, setBuddy, reactBuddy, sayBuddy, showBuddy, buddyState, redrawBuddy, setBuddyKind, buddyName } from "./buddy.js";
 import { currentHoliday, holidayColors, holidayGreeting } from "./season.js";
+import { newsOf } from "./core/news.js";
 import { tappedWord, audioKey } from "./core/audiokey.js";
 import { createAI, warmUp, DEFAULT_MODEL } from "./platform/ai.js";
 import STARTER from "./lessons/starter.json";
@@ -207,12 +208,26 @@ function sceneFigure(s) {
   }
   return f;
 }
+// The news a story is based on, as a link under its title (stories written from the week's news).
+function renderNews() {
+  const p = $("story-news"), n = lesson && lesson.news;
+  p.textContent = "";
+  const ok = n && typeof n.url === "string" && /^https:\/\//.test(n.url);
+  p.hidden = !ok;
+  if (!ok) return;
+  const a = el("a", "", n.title || n.url);
+  a.href = n.url; a.target = "_blank"; a.rel = "noopener";
+  p.append("Based on the news: ", a);
+  const site = n.site || (() => { try { return new URL(n.url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } })();
+  if (site) p.append(" · " + site);
+}
 function iconOf(v) { return Array.from(String((v && v.icon) || "").trim()).slice(0, 4).join(""); }
 
 function renderLesson() {
   endFlow();
   $("lesson-title").textContent = lesson.title || "Today's story";
   $("lesson-kicker").textContent = (lessonIsToday ? "Today's story" : (lesson.source === "bundled" ? "Starter story" : "Latest story, " + lesson.date)) + (lesson.level ? " · " + lesson.level : "");
+  renderNews();
   const box = $("sentences"); box.textContent = "";
   box.classList.remove("enter"); void box.offsetWidth; box.classList.add("enter");
   const vs = vocabSet(), scenes = scenesOf(lesson), says = sayMap();
@@ -991,10 +1006,13 @@ function makeLesson() {
   const hard = hardList().slice(0, 8).map((t) => t.word).join(", ") || "none yet";
   const recent = store.all("lessons").sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 7).map((l) => l.title).filter(Boolean).join("; ") || "none";
   const prompt = "Create today's English lesson for a Spanish-speaking senior QA engineer practising reading aloud. Level: " + lv.prose + ". " +
-    "Topic: alternate between everyday life and software/QA work" + (currentHoliday() ? " (" + currentHoliday().story + ")" : "") + "; avoid these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling." +
+    "Topic: a true, surprising and recent story from technology, science or innovation news. Today is " + TODAY + ": first search the web for news from the last few days and pick one item a curious adult would want to tell a friend about, such as a breakthrough, a strange discovery, a clever invention, a bold experiment or an unexpected tech mishap, preferably with a human angle. " +
+    "Tell it as a gripping story: a hook in the first sentence, a question or some tension in the middle, and a payoff or twist at the end. Stay true to what you found: do not invent numbers, names or quotes. When it fits, link it to the learner's world of software testing and quality. If you cannot search, use a surprising true fact you are sure of and leave out the news field." +
+    (currentHoliday() ? " Season: " + currentHoliday().story + "." : "") + " Pick a subject unlike these recent titles: " + recent + ". Reuse some of the learner's difficult words if natural: " + hard + ". No digits, write numbers as words. American spelling." +
     (fixes.length ? " Where it fits naturally, use these correct forms the learner is practicing: " + fixes.join("; ") + "." : "") + "\n" +
     "Reply with only a JSON object with these fields:\n" +
-    '"title": string; "level": "' + lv.label + '"; "topic": string;\n' +
+    '"title": string (catchy, like a good headline); "level": "' + lv.label + '"; "topic": string;\n' +
+    '"news": {"title" (headline of the article the story is based on),"url" (its address exactly as found),"site" (the publication)};\n' +
     '"sentences": array of ' + lv.count + ' sentences forming one story (' + lv.len + ' words each);\n' +
     '"sentencesEs": array with a natural Latin American Spanish translation of each sentence, same order;\n' +
     '"vocab": array of ' + lv.rare + ' objects {"word","inStory" (exact form used in the story),"ipa" (General American, between slashes),"say" (respelling for Spanish speakers, stressed syllable in CAPITALS),"pos","level" ("C1" or "C2"),"meaning" (short English definition),"es" (Spanish translation),"noteEs" (1 or 2 short sentences IN SPANISH on how the word is used: nuance, typical collocations, false friends or a pronunciation trap),"example" (a new sentence),"exampleEs" (its Spanish translation),"icon" (one emoji that pictures the word)};\n' +
@@ -1019,8 +1037,11 @@ function makeLesson() {
     for (const [k, t] of steps) if (u.text.indexOf('"' + k + '"') >= 0) label = t;
     if (b.textContent !== label) b.textContent = label;
   };
-  sample.askJSON(prompt, { effort: "medium", skills: ["vocabulary", "pronunciation", "workplace"], onText }).then((L) => {
+  let found = [];
+  const onSearch = () => { if (b.textContent !== "Reading today's news…") b.textContent = "Reading today's news…"; };
+  sample.askJSON(prompt, { effort: "medium", search: true, skills: ["vocabulary", "pronunciation", "workplace"], onText, onSearch, onSources: (s) => { found = s; } }).then((L) => {
     if (!L || !Array.isArray(L.sentences) || !L.sentences.length) throw { code: "invalid_json" };
+    L.news = newsOf(L.news, found);
     const before = lesson, prev = session;
     L.date = TODAY; L.source = "app"; lesson = L; lessonIsToday = true; status("");
     delete L.scenes; L.scenesPending = true;

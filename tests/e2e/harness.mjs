@@ -112,6 +112,21 @@ export function standIns(cfg) {
       const stream = new ReadableStream({ async start(c) { for (const ch of evs) { c.enqueue(enc.encode(ch)); await new Promise((r) => setTimeout(r, 25)); } c.close(); } });
       return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream", "request-id": "req_ask" } });
     }
+    // Today's story with web search on, when the lesson names its news: the search and its result, then the story.
+    if (prompt.includes("Create today's English lesson") && body.tools && cfg.lesson.news && !next.text) {
+      const { scenes: _s, ...story } = cfg.lesson, j = JSON.stringify(story), n = cfg.lesson.news;
+      const evs = [], ev = (type, data) => evs.push("event: " + type + "\ndata: " + JSON.stringify(Object.assign({ type }, data)) + "\n\n");
+      ev("message_start", { message: { id: "msg_story", type: "message", role: "assistant", model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 50, output_tokens: 1 } } });
+      ev("content_block_start", { index: 0, content_block: { type: "server_tool_use", id: "srvtoolu_2", name: "web_search", input: {} } }); ev("content_block_delta", { index: 0, delta: { type: "input_json_delta", partial_json: '{"query":"tech news this week"}' } }); ev("content_block_stop", { index: 0 });
+      ev("content_block_start", { index: 1, content_block: { type: "web_search_tool_result", tool_use_id: "srvtoolu_2", content: [{ type: "web_search_result", url: "https://other.example.com/x", title: "Another story", encrypted_content: "x", page_age: null }, { type: "web_search_result", url: n.url, title: n.title, encrypted_content: "x", page_age: null }] } }); ev("content_block_stop", { index: 1 });
+      ev("content_block_start", { index: 2, content_block: { type: "text", text: "" } });
+      for (let i = 0; i < 4; i++) ev("content_block_delta", { index: 2, delta: { type: "text_delta", text: j.slice(Math.floor(i * j.length / 4), Math.floor((i + 1) * j.length / 4)) } });
+      ev("content_block_stop", { index: 2 });
+      ev("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 100, server_tool_use: { web_search_requests: 1 } } }); ev("message_stop", {});
+      const enc = new TextEncoder();
+      const stream = new ReadableStream({ async start(c) { for (const ch of evs) { c.enqueue(enc.encode(ch)); await new Promise((r) => setTimeout(r, 25)); } c.close(); } });
+      return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream", "request-id": "req_story" } });
+    }
     let parts;
     if (next.text != null) parts = [next.text];
     else if (prompt.includes("Reply with the single word: ready")) parts = ["ready"];

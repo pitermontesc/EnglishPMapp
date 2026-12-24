@@ -448,11 +448,12 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
       [{ text: "Sorry, here is your lesson without JSON." }, /could not be read/],
       [{ status: 529, errorType: "overloaded_error" }, /Claude is busy right now/],
       [{ status: 500, errorType: "api_error" }, /Claude had a problem/],
-      [{ status: 403, errorType: "permission_error" }, /cannot use the chosen model/],
+      // A 403 is tried again without web search (the key may not allow it); the model refused both times.
+      [[{ status: 403, errorType: "permission_error" }, { status: 403, errorType: "permission_error" }], /cannot use the chosen model/],
       [{ status: 404, errorType: "not_found_error" }, /not available for this key/],
     ];
     for (const [next, re] of failures) {
-      await setW({ __claudeNext: [next] });
+      await setW({ __claudeNext: [].concat(next) });
       await page.$eval("#make-lesson", (b) => b.scrollIntoView({ block: "center" }));
       await page.click("#make-lesson");
       await waitText("#status-text", re);
@@ -642,7 +643,7 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     check("the pictures are their own request, with the story's numbered sentences", !!pics && pics.prompt.includes('"scenes"') && pics.prompt.includes("0: " + LESSON.sentences[0]) && pics.prompt.includes("The Quiet Release"));
     check("the placeholder goes away when they arrive", (await page.$$("#story-cover .scene.drawing")).length === 0);
     const req = (await claude()).find((c) => c.prompt.includes("Create today's English lesson"));
-    check("it avoids repeating recent stories and reuses difficult words", req.prompt.includes("avoid these recent titles: " + YESTERDAY_LESSON.title) && req.prompt.includes("thorough"));
+    check("it avoids repeating recent stories and reuses difficult words", req.prompt.includes("unlike these recent titles: " + YESTERDAY_LESSON.title) && req.prompt.includes("thorough"));
     check("it uses the default model, Opus 5.5", req.model === "claude-opus-5-5");
     check("the story asks for vocabulary icons, not the pictures", !req.prompt.includes('"scenes"') && req.prompt.includes('"icon"'));
     const scenes = await page.$$eval("#sentences .scene", (fs) => fs.map((f) => ({ idx: f.closest(".sent").dataset.idx, src: f.querySelector("img").src.slice(0, 26), w: f.querySelector("img").naturalWidth, cap: f.querySelector("figcaption").textContent })));
