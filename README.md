@@ -194,8 +194,11 @@ Cada audio se descarga la primera vez que se usa y luego funciona sin conexión.
 El resto (respuestas de Talk y Ask, historias de Claude, coaching) se dice así:
 
 - **Web: la voz natural.** La misma voz Kokoro corre en el navegador (`src/platform/neural.js`, en un worker:
-  `neural-worker.js`). El modelo (unos 90 MB) se descarga una vez de Hugging Face y queda guardado. Va frase por
-  frase: mientras suena una se genera la siguiente. Para que vaya rápido necesita varios hilos, es decir, la página
+  `neural-worker.js`). El modelo (unos 90 MB) se descarga una vez de Hugging Face y queda guardado. Va por trozos
+  (`src/core/voiceplan.js`): el primero es corto para que empiece enseguida, y cada siguiente se genera mientras
+  suenan los anteriores, así que crecen a medida que hay audio en cola. Se corta en fin de frase, luego en comas y,
+  solo si hace falta, antes de palabras como *and* o *because*. El worker quita el silencio que Kokoro pone
+  alrededor de cada trozo (~0,8 s entre dos) y deja una pausa corta; Web Audio los encadena sin huecos. Para que vaya rápido necesita varios hilos, es decir, la página
   aislada (*cross-origin isolated*). GitHub Pages no manda esas cabeceras, así que las pone `public/sw.js`
   (`COOP: same-origin`, `COEP: credentialless`) en la página y en el script del worker. Funciona en Chrome, Edge y
   Firefox. Es la voz por defecto en el navegador de un ordenador; en el móvil hay que elegirla (por la descarga).

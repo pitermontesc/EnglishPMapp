@@ -1,7 +1,19 @@
 // A recording of the learner's own voice during a take, so they can play it back next to the model voice.
-// It runs beside the speech recognizer (Chrome lets both use the microphone) and stays in memory only:
-// nothing is saved or sent. Where the device cannot record, start() returns null and the app goes on without it.
-export const canRecord = () => typeof navigator !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof window.MediaRecorder === "function";
+// It runs beside the speech recognizer and stays in memory only: nothing is saved or sent. Where the device
+// cannot record, start() returns null and the app goes on without it.
+import { Capacitor } from "@capacitor/core";
+
+// Only computers let the recognizer and a recording share the microphone. On a phone the recording takes it:
+// Android's recognizer (in the app and in Chrome) and the iPhone's browser then hear nothing, and Read never
+// hears the sentence. So phones read without recording.
+export function sharesMic() {
+  if (Capacitor.getPlatform() === "android") return false;
+  if (Capacitor.isNativePlatform()) return true; // the Apple apps: Apple's recognizer shares it
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // an iPad asking for the desktop site
+  return !(/Android|iPhone|iPad|iPod|Mobile/i.test(ua) || touchMac);
+}
+export const canRecord = () => typeof navigator !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof window.MediaRecorder === "function" && sharesMic();
 
 // Starts recording. Returns { stop(): Promise<Blob|null>, cancel() } or null.
 export function startVoice() {

@@ -7,6 +7,8 @@
 // isolated (several threads): sw.js adds the headers for that, so it works in Chrome, Edge and Firefox once
 // the service worker serves the page. Elsewhere tts.js keeps the system voice.
 
+import { speechSeconds } from "../core/voiceplan.js";
+
 let worker = null, loading = null, ready = false, state = "off", pct = 0;
 const listeners = new Set();
 const set = (s, p) => { state = s; if (p != null) pct = p; listeners.forEach((f) => { try { f(state, pct); } catch (e) { /* a listener failed */ } }); };
@@ -50,7 +52,7 @@ export function loadNeural() {
       else if (data.type === "audio" || data.type === "error") {
         const w = waiting.get(data.id); if (!w) return;
         waiting.delete(data.id);
-        if (data.type === "audio") w.resolve(data.wav); else w.reject({ code: "error", message: data.error });
+        if (data.type === "audio") w.resolve(data); else w.reject({ code: "error", message: data.error });
       }
     };
     worker.postMessage({ type: "load" });
@@ -58,25 +60,35 @@ export function loadNeural() {
   return loading;
 }
 
-// One sentence at a time, in order: a job is sent to the worker only when the one before it is done.
+// One piece at a time, in order: a job is sent to the worker only when the one before it is done.
 let queue = Promise.resolve();
-const made = new Map(); // "speed|text" -> Promise<object URL>
-const KEEP = 40;
+const made = new Map(); // "speed|pause|text" -> Promise<{ samples, rate, speech }>
+const KEEP = 24;
 
-// The audio of a short text (a sentence) as an object URL. alive(): the job is skipped if it is still waiting
-// when the voice moved on, so a stopped reply does not hold up the next one.
-export function neuralClip(text, speed = 1, alive = () => true) {
-  const key = speed.toFixed(2) + "|" + text;
+// Seconds this device takes to make one second of speech (measured, so the plan fits a slow computer too).
+let pace = 0.8;
+export const neuralPace = () => pace;
+
+// The audio of a short text: { samples: Float32Array, rate, speech } (speech: seconds before the pause at its end).
+// pause: seconds of silence after it. alive(): the job is skipped if it is still waiting when the voice moved on,
+// so a stopped reply does not hold up the next one.
+export function neuralClip(text, speed = 1, alive = () => true, pause = 0) {
+  const key = speed.toFixed(2) + "|" + pause.toFixed(2) + "|" + text;
   if (made.has(key)) { const p = made.get(key); made.delete(key); made.set(key, p); return p; }
   const job = queue.then(() => {
     if (!alive()) throw { code: "cancelled" };
     if (!worker || !ready) throw { code: "failed" };
-    const id = nextId++;
-    return new Promise((resolve, reject) => { waiting.set(id, { resolve, reject }); worker.postMessage({ type: "say", id, text, speed }); });
-  }).then((wav) => URL.createObjectURL(new Blob([wav], { type: "audio/wav" })));
+    const id = nextId++, t0 = performance.now();
+    return new Promise((resolve, reject) => { waiting.set(id, { resolve, reject }); worker.postMessage({ type: "say", id, text, speed, pause }); })
+      .then((d) => {
+        const k = (performance.now() - t0) / 1000 / speechSeconds(text.length, speed);
+        if (isFinite(k) && k > 0) pace = Math.min(3, Math.max(0.2, pace * 0.6 + k * 0.4));
+        return { samples: d.samples, rate: d.rate, speech: d.speech };
+      });
+  });
   queue = job.catch(() => {});
   made.set(key, job);
   job.catch(() => { if (made.get(key) === job) made.delete(key); });
-  while (made.size > KEEP) { const [k, p] = made.entries().next().value; made.delete(k); p.then((u) => URL.revokeObjectURL(u), () => {}); }
+  while (made.size > KEEP) made.delete(made.keys().next().value);
   return job;
 }
