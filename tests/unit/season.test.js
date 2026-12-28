@@ -1,6 +1,6 @@
 // Which holiday's look is on, when, and what the app says about it.
 import { describe, it, expect } from "vitest";
-import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, EVENTS, LOCAL, LOGO_HATS, BULBS, hatSvg, byId } from "../../src/season.js";
+import { holidayOn, nextHoliday, easter, thanksgiving, countdown, holidayGreeting, holidayWord, HOLIDAYS, EVENTS, LOCAL, LOGO_HATS, BULBS, hatSvg, byId, comingYear } from "../../src/season.js";
 import { detectCountry, countryOfZone, COUNTRIES } from "../../src/countries.js";
 
 const day = (y, m, d) => new Date(y, m - 1, d, 12);
@@ -228,5 +228,14 @@ describe("Mariangel's birthday", () => {
     expect(holidayOn("auto", new Date(2026, 11, 21, 9)).greet).toBe("Happy 11th birthday, Mariangel!");
     expect(holidayOn("auto", new Date(2026, 11, 20, 9)).id).toBe("christmas");
     expect(holidayOn("auto", new Date(2026, 11, 22, 9)).id).toBe("christmas");
+  });
+});
+
+describe("the New Year hat", () => {
+  it("is a top hat, not the birthday cone, and shows the year that is coming", () => {
+    expect(byId("newyear").hat).toBe("newyear");
+    expect(hatSvg("newyear")).toContain("<svg");
+    expect(comingYear(new Date(2026, 11, 28))).toBe(2027);
+    expect(comingYear(new Date(2027, 0, 3))).toBe(2027);
   });
 });

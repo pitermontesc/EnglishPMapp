@@ -31,7 +31,7 @@ export function thanksgiving(y) {
 // shoes: Ravncito's sneakers, [upper, sole].
 export const HOLIDAYS = [
   { id: "newyear", name: "New Year's Day", day: (y) => ymd(y, 1, 1), from: 5, to: 5,
-    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "party", shoes: ["#fbdb87", "#b9a3ff"], bulbs: ["star", "sparkle"],
+    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "newyear", shoes: ["#fbdb87", "#b9a3ff"], bulbs: ["star", "sparkle"],
     colors: ["#fbdb87", "#ffffff", "#f8e3a0", "#c9b3ff", "#7fd6ff"], lights: ["#fbdb87", "#ffffff", "#c9b3ff", "#7fd6ff"],
     glow: ["rgba(251, 219, 135, .16)", "rgba(185, 163, 255, .14)", "rgba(127, 214, 255, .1)"],
     accent: { c: "#f2d48a", text: "#f6dc9c", soft: "#2a2416", gold: "linear-gradient(#fff4cc, #d9b45a)" },
@@ -349,6 +349,8 @@ export function drawHat(ctx, kind, [bx, by], [ux, uy], back, s, paint) {
   draw(ctx, back, s, paint);
   ctx.restore();
 }
+// The year on the New Year hat: next year in December, this year in January.
+export const comingYear = (d = new Date()) => d.getFullYear() + (d.getMonth() === 11 ? 1 : 0);
 const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
 const heart = (ctx, x, y, r) => { ctx.beginPath(); ctx.moveTo(x, y + r * 0.9); ctx.bezierCurveTo(x - r * 1.4, y - r * 0.1, x - r * 0.6, y - r * 1.2, x, y - r * 0.4); ctx.bezierCurveTo(x + r * 0.6, y - r * 1.2, x + r * 1.4, y - r * 0.1, x, y + r * 0.9); };
 const star = (ctx, x, y, r) => { ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * TAU) / 10, d = k % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.closePath(); };
@@ -391,6 +393,22 @@ const HATS = {
     for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-s, -0.15 * s - k * 0.28 * s); ctx.lineTo(s, 0.15 * s - k * 0.28 * s); ctx.stroke(); }
     ctx.restore();
     ctx.fillStyle = "#fbdb87"; star(ctx, back * 0.12 * s, -1.05 * s, 0.2 * s); ctx.fill(); ctx.stroke();
+  },
+  // New Year's Eve: a shiny black top hat, tipped to one side, with a gold band that shows the year that is
+  // coming and two sparkles. Not the party cone, which is for birthdays.
+  newyear(ctx, back, s) {
+    ctx.rotate(-0.16 * back);
+    ctx.fillStyle = "#1d1b26";
+    ctx.beginPath(); ctx.ellipse(0, 0.04 * s, 0.82 * s, 0.16 * s, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    rr(ctx, -0.44 * s, -0.86 * s, 0.88 * s, 0.9 * s, 0.07 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.16)"; rr(ctx, -0.34 * s, -0.8 * s, 0.12 * s, 0.5 * s, 0.06 * s); ctx.fill();
+    ctx.fillStyle = "#fbdb87"; ctx.fillRect(-0.44 * s, -0.36 * s, 0.88 * s, 0.3 * s);
+    ctx.beginPath(); ctx.rect(-0.44 * s, -0.36 * s, 0.88 * s, 0.3 * s); ctx.stroke();
+    ctx.fillStyle = "#1d1b26"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `800 ${(0.25 * s).toFixed(1)}px Inter, system-ui, sans-serif`;
+    ctx.fillText(String(comingYear()), 0, -0.205 * s);
+    ctx.fillStyle = "#fbdb87"; star(ctx, back * 0.62 * s, -0.95 * s, 0.17 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c9b3ff"; star(ctx, -back * 0.66 * s, -0.62 * s, 0.11 * s); ctx.fill(); ctx.stroke();
   },
   hearts(ctx, back, s) {
     ctx.strokeStyle = "#1a0d0d"; ctx.lineWidth = 0.06 * s;
@@ -574,6 +592,7 @@ export const LOGO_HATS = {
   santa: `<path d='M4 21C6 10 12 3 21 3c4 0 7 3 7 8-2-3-5-4-7-3-3 2-3 8-3 13z' fill='#d63b3b' ${K}/><rect x='2' y='18' width='19' height='6' rx='3' fill='#f6f2ea' ${K}/><circle cx='27' cy='12' r='2.8' fill='#f6f2ea' ${K}/>`,
   witch: `<ellipse cx='13' cy='21.5' rx='12' ry='3' fill='#2a1840' ${K}/><path d='M6 21C8 13 13 6 25 1c-4 5-6 10-5 20z' fill='#2a1840' ${K}/><path d='M6.6 17.5h13.6v3H6.3z' fill='#ff8a1f'/><rect x='11' y='16.8' width='4' height='4.4' rx='.8' fill='#ffd08a' ${K}/>`,
   party: `<path d='M6 24L16 1l9 23z' fill='#b9a3ff' ${K}/><path d='M9.8 15.2l9.6 3.6M12.6 8.6l6.2 2.4' stroke='#fbdb87' stroke-width='2.4'/><path d='M16 0l1.2 2.6 2.8.3-2.1 1.9.6 2.8L16 6.2l-2.5 1.4.6-2.8L12 2.9l2.8-.3z' fill='#fbdb87' ${K}/>`,
+  newyear: `<g transform='rotate(-8 15 22)'><ellipse cx='15' cy='22' rx='13' ry='3' fill='#1d1b26' ${K}/><rect x='7' y='5' width='16' height='17' rx='1.5' fill='#1d1b26' ${K}/><rect x='8.6' y='6.4' width='2' height='8' rx='1' fill='#ffffff' opacity='.2'/><rect x='7.6' y='14.4' width='14.8' height='4.4' fill='#fbdb87' ${K}/></g><path d='M25.5 1.5l.9 2 2.1.2-1.6 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.6-1.4 2.1-.2z' fill='#fbdb87' ${K}/><path d='M3.5 6.5l.6 1.3 1.4.1-1 .9.3 1.4-1.3-.7-1.3.7.3-1.4-1-.9 1.4-.1z' fill='#c9b3ff' ${K}/>`,
   hearts: `<path d='M10 24C9 18 8 13 6 9M19 24c1-6 2-11 4-15' fill='none' stroke='#1a0d0d' stroke-width='1.3'/><path d='M6 11C1 7 2 2 6 4c4-2 5 3 0 7z' fill='#ff6f9c' ${K}/><path d='M23 11c-5-4-4-9 0-7 4-2 5 3 0 7z' fill='#ff6f9c' ${K}/><rect x='4' y='21' width='22' height='4' rx='2' fill='#e2504f' ${K}/>`,
   tophat: `<ellipse cx='15' cy='22' rx='13' ry='3' fill='#1f8a4c' ${K}/><rect x='7' y='4' width='16' height='18' rx='1.5' fill='#1f8a4c' ${K}/><rect x='7.6' y='15' width='14.8' height='3.6' fill='#14301f'/><rect x='12.6' y='14.4' width='4.8' height='4.8' rx='.6' fill='#fbdb87' ${K}/><g fill='#8ee6a8'><circle cx='19' cy='7.4' r='1.6'/><circle cx='20.8' cy='9.6' r='1.6'/><circle cx='17.4' cy='9.8' r='1.6'/></g>`,
   bunny: `<ellipse cx='10' cy='11' rx='3.6' ry='10' transform='rotate(-12 10 11)' fill='#f6f2ea' ${K}/><ellipse cx='10' cy='11' rx='1.6' ry='7' transform='rotate(-12 10 11)' fill='#ffb3cf'/><ellipse cx='20' cy='11' rx='3.6' ry='10' transform='rotate(12 20 11)' fill='#f6f2ea' ${K}/><ellipse cx='20' cy='11' rx='1.6' ry='7' transform='rotate(12 20 11)' fill='#ffb3cf'/><rect x='4' y='20' width='22' height='4.4' rx='2.2' fill='#c9b3ff' ${K}/>`,
