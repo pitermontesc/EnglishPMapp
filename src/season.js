@@ -31,7 +31,7 @@ export function thanksgiving(y) {
 // shoes: Ravncito's sneakers, [upper, sole].
 export const HOLIDAYS = [
   { id: "newyear", name: "New Year's Day", day: (y) => ymd(y, 1, 1), from: 5, to: 5,
-    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "newyear", shoes: ["#fbdb87", "#b9a3ff"], bulbs: ["star", "sparkle"],
+    greet: "Happy New Year!", soon: "A new year is almost here!", fall: "sparkles", hat: "newyear", shoes: ["#2b2935", "#f2c24f"], bulbs: ["star", "sparkle"],
     colors: ["#fbdb87", "#ffffff", "#f8e3a0", "#c9b3ff", "#7fd6ff"], lights: ["#fbdb87", "#ffffff", "#c9b3ff", "#7fd6ff"],
     glow: ["rgba(251, 219, 135, .16)", "rgba(185, 163, 255, .14)", "rgba(127, 214, 255, .1)"],
     accent: { c: "#f2d48a", text: "#f6dc9c", soft: "#2a2416", gold: "linear-gradient(#fff4cc, #d9b45a)" },
