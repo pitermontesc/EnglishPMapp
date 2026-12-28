@@ -1,4 +1,4 @@
-// Toby the dachshund and Michi the Angora kitty: the other two reading buddies, besides Ravncito. Original
+// Blacky the dachshund and Michi the Angora kitty: the other two reading buddies, besides Ravncito. Original
 // characters drawn with canvas shapes. They take the same pose values as Ravncito's puppet (ravncito/anim.js:
 // x, y, rot, sx, sy, flip, head, wing, tail, jaw, eye, look), so every motion he has (listen, talk, think,
 // cheer, wave, nod, hop, sleep…) works for them too: the wing becomes a front paw, the beak a mouth.
@@ -11,7 +11,7 @@ const HEAD_TOP = [160, 44], HEAD_LOW = [160, 96];
 export const PETS = {
   // A black-and-tan dachshund with a blue collar.
   puppy: {
-    name: "Toby", kind: "puppy",
+    name: "Blacky", kind: "puppy",
     fur: "#221c20", shade: "#141013", gloss: "#4a4047", tan: "#c8742c", tanLight: "#e09a52", nose: "#0c090b",
     line: "#5e525a", edge: "#f3e7d3", collar: "#2f8fc4", eyeColor: "#b8661f", eyeLine: "#f0dcc0",
   },
@@ -108,7 +108,7 @@ function eyes(ctx, P, p, kind, cx, cy, far) {
   draw(far[0], far[1], kind === "kitty" ? 8.5 : 6.5); // the far eye, smaller in three-quarter view
 }
 
-// ---------- Toby, the dachshund ----------
+// ---------- Blacky, the dachshund ----------
 // Long and low: the body runs back from the chest to a thin tail; four short legs with tan socks.
 const PUP_SHOULDER = [190, 226];
 function puppyTail(ctx, pass, P, p, t) {
@@ -195,9 +195,15 @@ function kittyTail(ctx, pass, P, p, t) {
   ctx.restore();
 }
 function kittyBody(ctx, pass, P) {
-  shape(ctx, pass, rrect(136, 206, 22, 64, 11), P.dark, P);                    // far front leg
   union(ctx, pass, [fluff(120, 214, 52, 54, 16, 0.07), fluff(96, 246, 38, 26, 10, 0.1, 0, 0.3), fluff(156, 172, 34, 32, 10, 0.12, 0, 0.2)], P.fur, P); // body, haunch, chest mane
   shape(ctx, pass, fluff(92, 265, 20, 9, 8, 0.12), P.fur, P);                   // back foot
+  // The far front leg, in front of the body and just behind the near one, a shade darker: both front paws show.
+  union(ctx, pass, [rrect(134, 210, 26, 56, 13), fluff(146, 263, 17, 10, 8, 0.12)], "#ede6db", P);
+  if (pass === "fill") {
+    ctx.strokeStyle = P.line; ctx.globalAlpha = 0.35; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+    [[141, 259, 141, 268], [147, 259, 147, 269], [153, 259, 153, 268]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); });
+    ctx.globalAlpha = 1;
+  }
   if (pass === "fill") {
     ctx.strokeStyle = P.dark; ctx.lineWidth = 3; ctx.lineCap = "round";         // a few strands of fur
     [[100, 196, 92, 214], [84, 230, 80, 246], [150, 200, 146, 216], [124, 236, 120, 252]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); });
@@ -250,7 +256,7 @@ function kittyHead(ctx, pass, P, p, t, collar) {
 }
 
 // Draws the pet with its feet at (x, y). t: seconds, for the tail and the ears. opts.collar: a holiday color
-// (Michi's ribbon; Toby keeps his blue collar and wears it as a tag).
+// (Michi's ribbon; Blacky keeps his blue collar and wears it as a tag).
 export function drawPet(ctx, kind, x, y, scale, pose, t, opts = {}) {
   const P = PETS[kind] || PETS.puppy;
   const p = Object.assign({}, NEUTRAL, pose);

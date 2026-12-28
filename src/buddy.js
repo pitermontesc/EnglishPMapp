@@ -1,4 +1,4 @@
-// The reading buddy on the reading bar: Ravncito (Ravn's mascot), or Toby the puppy or Michi the kitty (pets.js).
+// The reading buddy on the reading bar: Ravncito (Ravn's mascot), or Blacky the puppy or Michi the kitty (pets.js).
 // He mirrors what the app is doing (listening, talking, checking) and reacts to results.
 // The puppet and its motions come from ./ravncito (see its README); this file only maps app
 // events to them and draws him in a small canvas.
@@ -25,7 +25,7 @@ let root = null, cv = null, ctx = null, bubble = null, legs = null;
 let t0 = 0, beats = [], base = "idle", baseOpts,  reactUntil = 0, fx = [], raf = 0, lastFrame = 0;
 let enabled = true, inView = true, lastInput = Date.now(), sayTimer = 0, sleepTimer = 0;
 let geo = { w: 120, h: 136, x: 64, y: 128, scale: 0.3 };
-// Which buddy sits on the reading bar: Ravncito the raven, Toby the puppy or Michi the kitty.
+// Which buddy sits on the reading bar: Ravncito the raven, Blacky the puppy or Michi the kitty.
 let kind = "ravncito";
 export const BUDDIES = { ravncito: "Ravncito", puppy: PETS.puppy.name, kitty: PETS.kitty.name };
 export function setBuddyKind(k) { kind = BUDDIES[k] ? k : "ravncito"; if (root) root.dataset.kind = kind; redrawBuddy(); }
@@ -165,7 +165,7 @@ function draw(at) {
   if (base === "think") thinkDots(ctx, [head[0] - 28, head[1] + 2], t, { scale: scale * 0.8 });
 }
 
-// Toby or Michi: the same pose and effects; a holiday colors the collar and puts the hat on their head.
+// Blacky or Michi: the same pose and effects; a holiday colors the collar and puts the hat on their head.
 function drawPetFrame(t, p, hol) {
   const { x, y, scale } = geo;
   drawPet(ctx, kind, x, y, scale, p, t, { collar: hol && hol.shoes ? hol.shoes[0] : null });
