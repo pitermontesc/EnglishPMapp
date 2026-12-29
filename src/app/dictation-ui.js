@@ -1,6 +1,7 @@
 // Dictation (Play tab): the voice says a sentence from the learner's stories and the learner writes it.
 // Five sentences a round, graded word by word (core/dictation.js). No microphone: it works on every device.
 import { app } from "./ctx.js";
+import { lessonKey } from "../core/stories.js";
 import * as G from "../game-ui.js";
 import { store, deviceId } from "../platform/storage.js";
 import { pickDictation, checkDictation, dictationXp, XP_CAP } from "../core/dictation.js";
@@ -16,7 +17,7 @@ export let dz = null; // the round being played: { list, i, results, xp, checked
 function pool() {
   const out = [], add = (L, from) => (L.sentences || []).forEach((text, i) => out.push({ text, es: (L.sentencesEs || [])[i] || "", from, title: L.title || "" }));
   if (app.lesson) add(app.lesson, "story");
-  store.all("lessons").filter((L) => L && L.date !== (app.lesson && app.lesson.date) && !(L.date > app.TODAY)).forEach((L) => add(L, "more"));
+  store.all("lessons").filter((L) => L && lessonKey(L) !== lessonKey(app.lesson) && !(L.date > app.TODAY)).forEach((L) => add(L, "more"));
   return out;
 }
 const sentence = () => dz && dz.list[dz.i];

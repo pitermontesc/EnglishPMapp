@@ -5,6 +5,7 @@ import { store, deviceId } from "../platform/storage.js";
 import { bumpTally } from "../core/tally.js";
 import { norm, words, docId } from "../core/text.js";
 import { XP } from "../core/game.js";
+import { lessonKey } from "../core/stories.js";
 import { pickRound, syllables, saidIt, points, multiplier, wordXp, HEARTS, FAST_MS } from "../core/sprint.js";
 import { $, el, setButton, revealCard } from "../ui/dom.js";
 import { dict, rec, expectedPhrases, micHelp, startRec, stopRec } from "./mic.js";
@@ -19,7 +20,7 @@ export const SP_FROM = { hard: "One of your difficult words", story: "From today
 // the cards due for review, and the words of earlier stories.
 export function sprintPool() {
   const out = [], phon = {};
-  const lessons = store.all("lessons").filter((L) => L && L.date !== (app.lesson && app.lesson.date));
+  const lessons = store.all("lessons").filter((L) => L && lessonKey(L) !== lessonKey(app.lesson));
   const index = (L, from) => {
     (L.vocab || []).forEach((v) => { const k = words(v.word).join(" "); if (!phon[k]) phon[k] = v; out.push({ word: v.word, say: v.say, ipa: v.ipa, es: v.es, meaning: v.meaning, from }); });
     (Array.isArray(L.hard) ? L.hard : []).forEach((x) => { if (!x) return; const k = words(x.word).join(" "); if (!phon[k]) phon[k] = x; out.push({ word: x.word, say: x.say, ipa: x.ipa, from }); });

@@ -4,6 +4,7 @@ import { app } from "./ctx.js";
 import * as G from "../game-ui.js";
 import { cleanQuestions, questionsPrompt, listenScore } from "../core/listen.js";
 import { XP } from "../core/game.js";
+import { lessonKey } from "../core/stories.js";
 import { $, el, es, setButton } from "../ui/dom.js";
 import { rec } from "./mic.js";
 import { renderGame } from "./rewards-ui.js";
@@ -17,7 +18,7 @@ const questions = () => cleanQuestions(L() && L().listen);
 // Today's answers, when they belong to the story on screen.
 function mine() {
   const s = app.session.listen;
-  return s && L() && s.lesson === L().date && s.title === (L().title || "") ? s : null;
+  return s && L() && s.lesson === lessonKey(L()) && s.title === (L().title || "") ? s : null;
 }
 
 export function renderListen() {
@@ -58,7 +59,7 @@ function questionRow(q, i, picked) {
 }
 function pick(i, option, btn) {
   const lesson = L(), qs = questions(); if (!lesson || !qs[i]) return;
-  const s = mine() || { lesson: lesson.date, title: lesson.title || "", answers: {}, right: 0 };
+  const s = mine() || { lesson: lessonKey(lesson), title: lesson.title || "", answers: {}, right: 0 };
   if (s.answers[i] != null) return;
   s.answers = Object.assign({}, s.answers, { [i]: option });
   s.right = listenScore(qs, s.answers).right;
@@ -93,7 +94,7 @@ function getQuestions() {
     const qs = cleanQuestions(out && out.listen);
     if (!qs.length) throw { code: "invalid_json" };
     lesson.listen = qs;
-    if (lesson.date) app.save("lessons", lesson.date, lesson);
+    if (lessonKey(lesson)) app.save("lessons", lessonKey(lesson), lesson);
   }).catch((e) => { $("ls-msg").textContent = app.aiError(e, "The questions"); })
     .finally(() => { if (asking === lesson) asking = null; if (L() === lesson) renderListen(); });
 }

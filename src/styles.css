@@ -1216,6 +1216,14 @@ button.res-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 
 .book-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .book-t { margin-top: 4px; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--head); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .book-d { font-size: 12px; color: var(--muted); }
+/* A story on the shelf opens again on Today. */
+button.book { font: inherit; color: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
+button.book:hover { border-color: rgba(251, 219, 135, .45); transform: translateY(-1px); }
+button.book:focus-visible { outline: 2px solid var(--accent, #fbdb87); outline-offset: 2px; }
+.book .book-d { display: block; }
+.book .stars { display: flex; }
+.book.here { border-color: rgba(251, 219, 135, .6); }
+@media (prefers-reduced-motion: reduce) { button.book { transition: none; } button.book:hover { transform: none; } }
 .book .stars i { width: 15px; height: 15px; }
 .book.unfinished .book-cover { filter: grayscale(.7) brightness(.6); }
 @media (min-width: 1100px) { #view-progress > .stories-card { grid-column: 1 / -1; } }

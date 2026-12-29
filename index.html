@@ -89,6 +89,8 @@
         </p>
         <div class="row">
           <button id="make-lesson" class="primary pill" hidden>Create today's story</button>
+          <button id="more-story" class="primary pill" hidden>Read another story</button>
+          <button id="back-today" class="pill quiet" hidden>Back to today's story</button>
           <button class="pill" id="play-story"></button>
         </div>
       </div>
@@ -104,6 +106,7 @@
           <div class="row">
             <button class="primary pill" id="done-fix">Practice the words to fix</button>
             <button class="pill" id="done-again">Read it again</button>
+            <button class="pill" id="done-more" hidden>Read another story</button>
           </div>
         </div>
       </div>
@@ -457,7 +460,7 @@
     </div>
     <div class="card stories-card">
       <div class="row" style="justify-content:space-between"><h3 data-icon="library">Your stories</h3><span class="chip" id="stories-chip">0 stars</span></div>
-      <p class="hint" id="stories-hint">Every story you finish earns up to 3 stars: 1 for finishing, 2 at 90% understood, 3 when every sentence is read at 100%.</p>
+      <p class="hint" id="stories-hint">Every story you finish earns up to 3 stars: 1 for finishing, 2 at 90% understood, 3 when every sentence is read at 100%. Tap a story to read it again.</p>
       <div class="shelf" id="shelf"></div>
     </div>
     <div class="card" id="sounds-card">

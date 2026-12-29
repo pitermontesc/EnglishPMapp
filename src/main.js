@@ -21,6 +21,7 @@ import STARTER from "./lessons/starter.json";
 import BUNDLED_KEYS from "virtual:bundled-keys";
 import { words, docId, align, alignPrefix, accuracy as accuracyOf, percent, grade, dateKey, addDays, nextReview, streak as streakOf } from "./core/text.js";
 import { readXp, storyXp, statsOf, starsOf, GOALS, DEFAULT_GOAL, XP } from "./core/game.js";
+import { lessonKey, extraKey, switchStory } from "./core/stories.js";
 import * as G from "./game-ui.js";
 // The parts of the app split out of this file; they reach its state through app (app/ctx.js).
 import { app } from "./app/ctx.js";
@@ -57,17 +58,19 @@ const PLATFORM = Capacitor.getPlatform(); // "web", "ios" (iPhone, iPad, and the
 
 // ---------- state ----------
 let sample = null;
-let lesson = null, lessonIsToday = false;
+// lessonIsToday: the story on screen was written today (the day's story or an extra one); haveToday: the day's
+// story exists, so the app does not offer to write it.
+let lesson = null, lessonIsToday = false, haveToday = false;
 const newSession = () => ({ date: TODAY, reads: {}, missed: [], drills: {}, speak: "", fixed: [], reviews: [], bonus: 0, claimed: [], chest: false, combo: 0, sprint: { xp: 0, best: 0, plays: 0, right: 0 }, sprintBy: {}, dictation: { xp: 0, best: 0, plays: 0, right: 0 }, dictationBy: {}, shadowed: [], talks: [], rounds: [], corrected: [], own: [], listen: null });
 let session = newSession();
 let allSessions = [], troub = {}, vocabDocs = {};
 let booted = false; // true once the first story is on screen
 // What the modules in ./app read and call (see app/ctx.js). State is exposed through getters, so it is never stale.
-const STATE = { TODAY: () => TODAY, lesson: () => lesson, lessonIsToday: () => lessonIsToday, session: () => session, allSessions: () => allSessions,
+const STATE = { TODAY: () => TODAY, lesson: () => lesson, lessonIsToday: () => lessonIsToday, haveToday: () => haveToday, session: () => session, allSessions: () => allSessions,
   troub: () => troub, vocabDocs: () => vocabDocs, sample: () => sample, flow: () => flow, prefs: () => prefs, statusKey: () => statusKey, booted: () => booted };
 for (const k in STATE) Object.defineProperty(app, k, { get: STATE[k], enumerable: true });
 Object.assign(app, { PLATFORM, status, aiError, save, saveSession, say, stopAudio, listenButton, endFlow, select, count, accuracy, planSteps, goToCard,
-  goToReader, starsHtml, scenesOf, lessonOf, gameStats, streak, goal, dueList, hardList, renderHard, loadFromStore, makeLesson, refreshAI,
+  goToReader, starsHtml, scenesOf, lessonOf, gameStats, openStory, storySig, streak, goal, dueList, hardList, renderHard, loadFromStore, makeLesson, refreshAI,
   updateAIButtons });
 function save(col, id, body, opts) { store.set(col, id, body, opts).catch((e) => status("Could not save: " + ((e && e.code) || "error") + ". Your results stay on screen.")); }
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -226,7 +229,8 @@ function iconOf(v) { return Array.from(String((v && v.icon) || "").trim()).slice
 function renderLesson() {
   endFlow();
   $("lesson-title").textContent = lesson.title || "Today's story";
-  $("lesson-kicker").textContent = (lessonIsToday ? "Today's story" : (lesson.source === "bundled" ? "Starter story" : "Latest story, " + lesson.date)) + (lesson.level ? " · " + lesson.level : "");
+  const key = lessonKey(lesson);
+  $("lesson-kicker").textContent = (key === TODAY ? "Today's story" : lessonIsToday ? "Another story today" : session.picked ? "Story from " + shortDay(lesson.date) : lesson.source === "bundled" ? "Starter story" : "Latest story, " + lesson.date) + (lesson.level ? " · " + lesson.level : "");
   renderNews();
   const box = $("sentences"); box.textContent = "";
   box.classList.remove("enter"); void box.offsetWidth; box.classList.add("enter");
@@ -650,6 +654,7 @@ function renderDone() {
   $("done-xp").textContent = "+" + st.today + " XP today · Level " + st.level.level + " " + st.level.title;
   starsHtml($("done-stars"), starsOf(session, lesson));
   box.hidden = false;
+  storyButtons();
 }
 // Today's plan: the four parts of the daily practice, each with its state; a tap jumps there.
 function planSteps() {
@@ -690,7 +695,7 @@ function goToCard(id) {
 }
 function saveSession() {
   if (!lesson) return;
-  const body = { date: TODAY, lesson: lesson.date, sig: storySig(lesson), title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, sprintBy: session.sprintBy || {}, dictation: session.dictation, dictationBy: session.dictationBy || {}, shadowed: session.shadowed || [], talks: session.talks || [], rounds: session.rounds || [], corrected: session.corrected || [], own: session.own || [], listen: session.listen || null, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
+  const body = { date: TODAY, lesson: lessonKey(lesson), sig: storySig(lesson), past: session.past || [], picked: !!session.picked, title: lesson.title || "", reads: session.reads, missed: session.missed, drills: session.drills, speak: session.speak || "", fixed: session.fixed || [], reviews: session.reviews || [], bonus: session.bonus || 0, claimed: session.claimed || [], chest: !!session.chest, combo: session.combo || 0, sprint: session.sprint, sprintBy: session.sprintBy || {}, dictation: session.dictation, dictationBy: session.dictationBy || {}, shadowed: session.shadowed || [], talks: session.talks || [], rounds: session.rounds || [], corrected: session.corrected || [], own: session.own || [], listen: session.listen || null, size: count(), accuracy: accuracy(session), updatedAt: new Date().toISOString() };
   let found = false; allSessions = allSessions.map((s) => { if (s.date === TODAY) { found = true; return body; } return s; }); if (!found) allSessions.push(body);
   save("sessions", TODAY, body);
 }
@@ -898,8 +903,15 @@ function updateAIButtons() {
   $("speak-fb").disabled = !sample || !session.speak || feedbacking;
   $("speak-need").hidden = !!sample;
   renderFix();
-  const needToday = !lessonIsToday;
-  $("make-lesson").hidden = !(sample && needToday);
+  storyButtons();
+}
+// The buttons beside the story: write the day's story, read another one, back to the day's story.
+function storyButtons() {
+  $("make-lesson").hidden = !(sample && !haveToday);
+  const n = count(), done = n > 0 && Object.keys(session.reads).length >= n;
+  $("more-story").hidden = !(sample && haveToday && (done || making === "extra"));
+  $("done-more").hidden = !(sample && haveToday);
+  $("back-today").hidden = !(haveToday && lessonKey(lesson) !== TODAY);
 }
 
 // ---------- rewards: XP, the daily goal, levels, streaks and badges ----------
@@ -914,7 +926,26 @@ function dayCarried(prev, prevLesson) {
     combo: prev.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.sprint), sprintBy: prev.sprintBy || {},
     dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, prev.dictation), dictationBy: prev.dictationBy || {}, shadowed: prev.shadowed || [], talks: prev.talks || [], rounds: prev.rounds || [], corrected: prev.corrected || [], own: prev.own || [], bonus: (Number(prev.bonus) || 0) + storyXp(prev, prevLesson) + (Number(prev.listen && prev.listen.right) || 0) * XP.listen }); // listening answers belong to the old story: their XP stays as bonus
 }
-function lessonOf(id) { return (lesson && lesson.date === id) ? lesson : store.get("lessons", id) || undefined; }
+function lessonOf(id) { return (lesson && lessonKey(lesson) === id) ? lesson : store.get("lessons", id) || undefined; }
+const shortDay = (d) => new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// Opens another story on Today: an earlier one from Your stories, or the day's story again. The story left
+// behind keeps its results (see core/stories.js) and the day keeps every XP it earned.
+function openStory(key) {
+  const L = lessonOf(key);
+  if (!L || !Array.isArray(L.sentences) || !L.sentences.length) return;
+  location.hash = "#today";
+  if (key !== lessonKey(lesson)) {
+    if (rec) stopRec("cancel");
+    stopAudio();
+    const before = lesson, prev = session;
+    lesson = L; lessonIsToday = L.date === TODAY;
+    session = switchStory(prev, before, L, dayCarried(prev, before), storySig);
+    session.picked = key !== TODAY;
+    saveSession(); combo = 0; showCombo();
+    renderLesson(); seedVocab(); renderDue(); renderProgress(); renderGame({ silent: true });
+  }
+  setTimeout(() => goToCard("story-card"), 60);
+}
 function gameStats() { return statsOf(allSessions, lessonOf, troub, vocabDocs, TODAY, goal()); }
 // Brings the sentence to read into view and makes the Read button wave; the learner presses it.
 function goToReader() {
@@ -961,23 +992,23 @@ function askScenes(title, sentences) {
 // place without redrawing the story, so a sentence being read is not interrupted.
 let drawingFor = "";
 function finishScenes(L, pics) {
-  if (!pics || drawingFor === L.date) return;
-  drawingFor = L.date;
+  if (!pics || drawingFor === lessonKey(L)) return;
+  drawingFor = lessonKey(L);
   sceneWait(L, true);
   pics.then((out) => {
     L.scenes = out && Array.isArray(out.scenes) ? out.scenes : [];
     delete L.scenesPending;
-    save("lessons", L.date, L);
+    save("lessons", lessonKey(L), L);
     sceneWait(L, false);
     // The story on screen may be a fresh copy of L (a sync or an import reloads it): give it the pictures.
-    if (lesson && lesson.date === L.date) { if (lesson !== L) { lesson.scenes = L.scenes; delete lesson.scenesPending; } insertScenes(); }
+    if (lesson && lessonKey(lesson) === lessonKey(L)) { if (lesson !== L) { lesson.scenes = L.scenes; delete lesson.scenesPending; } insertScenes(); }
     renderShelf();
   }).catch(() => {
     sceneWait(L, false); // the story works without pictures; they are asked for again next time the app opens
-  }).finally(() => { if (drawingFor === L.date) drawingFor = ""; });
+  }).finally(() => { if (drawingFor === lessonKey(L)) drawingFor = ""; });
 }
 function sceneWait(L, on) {
-  if (!lesson || lesson.date !== L.date) return;
+  if (!lesson || lessonKey(lesson) !== lessonKey(L)) return;
   const cover = $("story-cover");
   if (on) {
     cover.textContent = ""; cover.hidden = false;
@@ -996,11 +1027,15 @@ function insertScenes() {
 
 // ---------- lesson creation (asks Claude) ----------
 let making = false;
-function makeLesson() {
+// extra: another story after the day's one ("Read another story"); it is saved under its own key (date-2…).
+function makeLesson(extra) {
   if (!sample || making) return;
-  making = true;
-  const b = $("make-lesson"); b.hidden = false; b.disabled = true; b.textContent = "Writing your story…";
-  status("Claude is writing today's story. This can take up to a minute.");
+  extra = extra === true && haveToday;
+  making = extra ? "extra" : "day";
+  const idle = extra ? "Read another story" : "Create today's story";
+  if (extra) { location.hash = "#today"; goToCard("story-card"); }
+  const b = $(extra ? "more-story" : "make-lesson"); b.hidden = false; b.disabled = true; b.textContent = "Writing your story…";
+  status(extra ? "Claude is writing another story. This can take up to a minute." : "Claude is writing today's story. This can take up to a minute.");
   adaptBeforeStory(); // automatic difficulty: may move one step after the last finished stories
   const lv = levelPrompt(storyLevel()), fixes = openFixes();
   const hard = hardList().slice(0, 8).map((t) => t.word).join(", ") || "none yet";
@@ -1043,10 +1078,13 @@ function makeLesson() {
     if (!L || !Array.isArray(L.sentences) || !L.sentences.length) throw { code: "invalid_json" };
     L.news = newsOf(L.news, found);
     const before = lesson, prev = session;
-    L.date = TODAY; L.source = "app"; lesson = L; lessonIsToday = true; status("");
+    L.date = TODAY; L.source = "app";
+    if (extra) L.id = extraKey(TODAY, store.all("lessons").map(lessonKey));
+    lesson = L; lessonIsToday = true; haveToday = true; status("");
     delete L.scenes; L.scenesPending = true;
-    save("lessons", TODAY, L);
-    session = dayCarried(prev, before);
+    save("lessons", lessonKey(L), L);
+    session = switchStory(prev, before, L, dayCarried(prev, before), storySig);
+    session.picked = extra;
     saveSession(); combo = 0; showCombo(); // a run of good sentences does not carry over to another story
     renderLesson(); seedVocab(); renderDue(); renderProgress();
     startPics(L.title, L.sentences);
@@ -1054,7 +1092,7 @@ function makeLesson() {
   }).catch((e) => {
     status(aiError(e, "Today's story"));
   }).finally(() => {
-    making = false; b.disabled = false; b.textContent = "Create today's story"; updateAIButtons();
+    making = false; b.disabled = false; b.textContent = idle; updateAIButtons();
   });
 }
 
@@ -1144,26 +1182,31 @@ function loadFromStore() {
   troub = {}; store.all("words").forEach((t) => { if (t.word) troub[t.word] = t; });
   vocabDocs = {}; store.all("vocab").forEach((v) => { if (v.word) vocabDocs[docId(v.word)] = v; });
   const todays = store.get("lessons", TODAY);
+  haveToday = !!todays;
   // Stories bundled ahead of time (the rest of the week) wait for their day.
   const latest = store.all("lessons").filter((l) => !(l.date > TODAY)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-  if (todays) { lesson = todays; lessonIsToday = true; }
-  else if (latest) { lesson = latest; lessonIsToday = false; }
-  else { lesson = JSON.parse(JSON.stringify(STARTER)); lessonIsToday = false; }
   const mine = allSessions.find((s) => s.date === TODAY);
+  // A story the learner chose today (an extra one, or an earlier one opened again) stays on screen.
+  const picked = mine && mine.picked && mine.lesson ? store.get("lessons", mine.lesson) : null;
+  if (picked && Array.isArray(picked.sentences)) lesson = picked;
+  else if (todays) lesson = todays;
+  else if (latest) lesson = latest;
+  else lesson = JSON.parse(JSON.stringify(STARTER));
+  lessonIsToday = lesson.date === TODAY;
   session = !mine ? newSession()
-    : (mine.lesson === lesson.date && (!mine.sig || mine.sig === storySig(lesson)))
+    : (mine.lesson === lessonKey(lesson) && (!mine.sig || mine.sig === storySig(lesson)))
       ? { date: TODAY, reads: mine.reads || {}, missed: mine.missed || [], drills: mine.drills || {}, speak: mine.speak || "", fixed: mine.fixed || [], reviews: mine.reviews || [], bonus: mine.bonus || 0, claimed: mine.claimed || [], chest: !!mine.chest, combo: mine.combo || 0, sprint: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.sprint), sprintBy: mine.sprintBy || {},
-        dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.dictation), dictationBy: mine.dictationBy || {}, shadowed: mine.shadowed || [], talks: mine.talks || [], rounds: mine.rounds || [], corrected: mine.corrected || [], own: mine.own || [], listen: mine.listen || null }
-      : dayCarried(mine, lessonOf(mine.lesson)); // today's reads were on another story: keep what the day earned
+        dictation: Object.assign({ xp: 0, best: 0, plays: 0, right: 0 }, mine.dictation), dictationBy: mine.dictationBy || {}, shadowed: mine.shadowed || [], talks: mine.talks || [], rounds: mine.rounds || [], corrected: mine.corrected || [], own: mine.own || [], listen: mine.listen || null, past: mine.past || [], picked: !!mine.picked }
+      : switchStory(mine, lessonOf(mine.lesson), lesson, dayCarried(mine, lessonOf(mine.lesson)), storySig); // today's reads were on another story: keep what the day earned
   loadPhrases(); loadMistakes();
   renderLesson(); seedVocab(); renderDue(); renderHard(); renderPhrases(); renderProgress();
   renderGame({ silent: true });
   if (lessonIsToday && lesson.scenesPending && sample && Array.isArray(lesson.sentences)) {
     // Ask for the pictures once: a reload while they are being drawn only shows the placeholder again.
-    if (drawingFor === lesson.date) sceneWait(lesson, true);
+    if (drawingFor === lessonKey(lesson)) sceneWait(lesson, true);
     else finishScenes(lesson, askScenes(lesson.title, lesson.sentences));
   }
-  if (!lessonIsToday) {
+  if (!haveToday) {
     if (sample && getSetting("autoLesson", true)) makeLesson();
     else if (sample) status("Today's story is not ready yet. This is the latest one. You can create today's story now.", { key: "notready-" + TODAY });
     else status("Add your Anthropic API key to get a new story every day. Until then, practice with this one.", { key: "nokey", action: { label: "Open Settings", href: "#settings" } });
@@ -1176,6 +1219,8 @@ async function init() {
   showDate();
   $("coach-btn").onclick = coach;
   $("make-lesson").onclick = makeLesson;
+  $("more-story").onclick = $("done-more").onclick = () => makeLesson(true);
+  $("back-today").onclick = () => openStory(TODAY);
   $("done-fix").onclick = () => goToCard("fix-card");
   $("done-again").onclick = () => { endFlow(); readFrom(0); };
   await openStore();

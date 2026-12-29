@@ -158,7 +158,7 @@ export function wireSettings() {
     app.refreshAI(); renderSettings(); app.updateAIButtons();
     $("set-msg").textContent = app.sample ? "Saved." : "Saved. Without an API key you can still use the starter story and the stories you already have.";
     if (app.sample && app.statusKey === "nokey") app.status(""); // the "add your key" note is done
-    if (app.sample && !app.lessonIsToday && getSetting("autoLesson", true)) app.makeLesson();
+    if (app.sample && !app.haveToday && getSetting("autoLesson", true)) app.makeLesson();
   };
   $("set-test").onclick = async () => {
     const ai = createAI($("set-key").value.trim(), $("set-model").value);

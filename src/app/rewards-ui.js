@@ -5,6 +5,7 @@ import * as G from "../game-ui.js";
 import { getSetting, setSettings } from "../platform/storage.js";
 import { reactBuddy } from "../buddy.js";
 import { badgesOf, weekOf, heatmapOf, questsOf, starsOf, chestXp, XP } from "../core/game.js";
+import { shelfOf, lessonKey } from "../core/stories.js";
 import { $, el, icon, shortDate } from "../ui/dom.js";
 import { renderSprintInfo } from "./sprint-ui.js";
 import { syncReminder } from "./reminder.js";
@@ -126,6 +127,7 @@ export function nextAction(qs) {
   if (ready.length) return { icon: "gift", label: "Claim your rewards", xp: ready.length * XP.quest, go: () => app.goToCard("quest-card") };
   if (qs.length && qs.every((q) => q.claimed) && !app.session.chest) return { icon: "gift", label: "Open the chest", go: () => app.goToCard("quest-card") };
   if (starsOf(app.session, app.lesson) < 3) return { icon: "play", label: "Read again for 3 stars", go: () => { app.select(0); app.goToReader(); } };
+  if (app.sample && app.haveToday) return { icon: "book", label: "Read another story", go: () => app.makeLesson(true) };
   return { icon: "check", label: "All done for today" };
 }
 // ---------- daily quests and the chest ----------
@@ -234,21 +236,25 @@ export function wireResults() {
   }, true);
   $("chest-open").onclick = openChest;
 }
-// ---------- Progress: the stories read, with their stars ----------
+// ---------- Progress: the stories read, with their stars; a tap opens one again on Today ----------
 export function renderShelf() {
-  const list = app.allSessions.filter((s) => Object.keys(s.reads || {}).length).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 12);
+  const list = shelfOf(app.allSessions, app.lessonOf);
   const box = $("shelf"); box.textContent = "";
   let total = 0;
   list.forEach((s) => {
-    const L = app.lessonOf(s.lesson), stars = starsOf(s, L); total += stars;
-    const tile = el("div", "book" + (stars ? "" : " unfinished"));
-    const cov = el("div", "book-cover");
+    const L = s.L, stars = s.stars; total += stars;
+    // It opens when its story is still saved as it was read (two devices may each have written a story that day).
+    const open = !!(L && Array.isArray(L.sentences) && L.sentences.length && (!s.sig || s.sig === app.storySig(L)));
+    const here = open && app.lesson && lessonKey(app.lesson) === s.lesson;
+    const tile = el(open ? "button" : "div", "book" + (stars ? "" : " unfinished") + (here ? " here" : ""));
+    if (open) { tile.type = "button"; tile.onclick = () => app.openStory(s.lesson); }
+    const cov = el("span", "book-cover");
     const sc = L ? app.scenesOf(L)[0] : null;
     if (sc) { const img = el("img"); img.alt = ""; img.decoding = "async"; img.loading = "lazy"; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sc.svg); cov.appendChild(img); }
     else cov.dataset.icon = "book";
-    const st = el("p", "stars"); st.innerHTML = "<i></i><i></i><i></i>"; app.starsHtml(st, stars);
-    tile.append(cov, el("p", "book-t", s.title || (L && L.title) || "Story"), el("p", "book-d", shortDate(s.date) + (stars ? "" : " · not finished")), st);
-    tile.setAttribute("aria-label", (s.title || "Story") + ", " + shortDate(s.date) + ": " + stars + " of 3 stars");
+    const st = el("span", "stars"); st.innerHTML = "<i></i><i></i><i></i>"; app.starsHtml(st, stars);
+    tile.append(cov, el("span", "book-t", s.title || "Story"), el("span", "book-d", here ? "On Today now" : shortDate(s.date) + (stars ? "" : " · not finished")), st);
+    tile.setAttribute("aria-label", (s.title || "Story") + ", " + shortDate(s.date) + ": " + stars + " of 3 stars" + (here ? ", on Today now" : open ? ". Read it again" : ""));
     box.appendChild(tile);
   });
   if (!list.length) box.appendChild(el("p", "hint", "Your stories appear here once you read them."));
