@@ -64,6 +64,7 @@ try {
   await page.evaluate(() => [...document.querySelectorAll("#shelf .book")].find((b) => /Old Deploy/.test(b.textContent)).click());
   await waitText("#lesson-title", /The Old Deploy/);
   check("it opens on Today, read from the start, marked as an earlier story", (await page.evaluate(() => location.hash)) === "#today" && /Story from/.test(await text("#lesson-kicker")) && (await h.scores()).every((x) => x === ""));
+  if (process.env.SHOTS) await pause(1500);
   await shot("old-story", "#story-card");
   check("Back to today's story shows; the XP of the day stays", await visible("#back-today") && (await xp()) === xpToday, (await xp()) + " vs " + xpToday);
   await readAll(OLD.sentences);
