@@ -179,10 +179,11 @@ describe("the country's own holidays", () => {
     expect(nextHoliday(day(2027, 7, 10), "BO").id).toBe("bo-independence");
     expect(nextHoliday(day(2027, 7, 10)).id).not.toBe("bo-independence");
   });
-  it("draws the flag hat in the flag's stripes, top stripe at the tip", () => {
+  it("draws the flag hat as a bicorne whose cockade wears the flag's stripes, top stripe the outer ring", () => {
     const svg = hatSvg("flag", byId("bo-independence").flag);
-    expect(svg.indexOf("#007934")).toBeLessThan(svg.indexOf("#d52b1e"));
+    expect(svg.indexOf("#d52b1e")).toBeLessThan(svg.indexOf("#007934"));
     expect(svg).toContain("#f9e300");
+    expect(svg).not.toContain("M6 24L16 1l9 23z"); // not the birthday cone
   });
 });
 

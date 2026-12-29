@@ -67,7 +67,7 @@ const INDEPENDENCE_WORDS = [["independence", "independencia"], ["parade", "desfi
 const NATIONAL_WORDS = [["national holiday", "fiesta nacional"], ["parade", "desfile"], ["flag", "bandera"], ["national anthem", "himno nacional"],
   ["heritage", "herencia, patrimonio"], ["proud", "orgulloso"], ["long weekend", "puente, fin de semana largo"], ["celebrate", "celebrar"]];
 
-// A national day in the flag's colors. flag: the stripes in order (the hat's bands); shoes: [upper, sole].
+// A national day in the flag's colors. flag: the stripes in order (the rings of the hat's cockade); shoes: [upper, sole].
 function nationalDay(code, { id = "independence", month, day, title, flag, shoes, words = INDEPENDENCE_WORDS, story }) {
   const c = COUNTRIES[code], glowing = unique(flag).map(lift), main = glowing.filter((x) => x !== "#ffffff");
   const lights = [0, 1, 2, 3].map((i) => glowing[i % glowing.length]);

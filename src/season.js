@@ -116,7 +116,7 @@ export const EVENTS = [
       ["balloon", "globo"], ["surprise", "sorpresa"], ["celebrate", "celebrar"], ["eleven years old", "once años"], ["party", "fiesta"]],
     story: "today is Mariangel's eleventh birthday: a birthday party, a cake with eleven candles, balloons, gifts, a surprise, friends and family singing are welcome; warm, cheerful and kid-friendly" },
 ].map((e) => Object.assign(e, { day: () => e.start, from: 0, to: 0 }));
-// The countries' own holidays (countries.js): each has country, its code; flag: the stripes its hat wears.
+// The countries' own holidays (countries.js): each has country, its code; flag: the stripes on its hat's cockade.
 export const LOCAL = localHolidays(easter);
 export const holidaysOf = (country) => (country ? LOCAL.filter((h) => h.country === country) : []);
 // The learner's own special dates (core/special.js), set from Settings.
@@ -340,7 +340,7 @@ function stopFalling() { if (falling) { falling.stop(); falling = null; } }
 
 // ---------- Ravncito's hat ----------
 // base: the crown of his head on screen; up: unit vector pointing out of his head; back: +1 or -1,
-// the side the tip flops to (behind him); s: size in pixels; paint: the flag's stripes for the "flag" hat.
+// the side the tip flops to (behind him); s: size in pixels; paint: the flag's stripes for the "flag" hat's cockade.
 export function drawHat(ctx, kind, [bx, by], [ux, uy], back, s, paint) {
   const draw = HATS[kind]; if (!draw) return;
   ctx.save();
@@ -462,15 +462,33 @@ const HATS = {
     ctx.beginPath(); ctx.moveTo(back * 0.1 * s, -0.7 * s); ctx.quadraticCurveTo(back * 0.75 * s, -0.5 * s, back * 0.72 * s, 0.3 * s); ctx.quadraticCurveTo(back * 0.45 * s, 0.05 * s, back * 0.2 * s, 0.03 * s); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#c9d3dc"; ctx.beginPath(); ctx.arc(0, 0.02 * s, 0.11 * s, 0, TAU); ctx.fill(); ctx.stroke();
   },
-  // A party cone striped in the country's flag, with a gold star on top.
+  // A national day: the bicorne of the independence heroes, navy with gold edging, and a cockade in the
+  // flag's colors (top stripe the outer ring). Not the party cone, which is for birthdays.
   flag(ctx, back, s, paint = ["#ffffff"]) {
-    ctx.beginPath(); ctx.moveTo(-0.45 * s, 0.08 * s); ctx.lineTo(back * 0.12 * s, -1.0 * s); ctx.lineTo(0.45 * s, 0.08 * s); ctx.closePath();
-    ctx.save(); ctx.clip();
-    const band = 1.12 / paint.length;
-    [...paint].reverse().forEach((c, k) => { ctx.fillStyle = c; ctx.fillRect(-s, 0.08 * s - (k + 1) * band * s - 0.01 * s, 2 * s, band * s + 0.02 * s); });
+    const body = (k) => {
+      ctx.beginPath();
+      ctx.moveTo(-0.98 * s, -0.16 * s * k);
+      ctx.bezierCurveTo(-0.72 * s * k, -0.7 * s * k, -0.36 * s * k, -0.88 * s * k, 0, -0.88 * s * k);
+      ctx.bezierCurveTo(0.36 * s * k, -0.88 * s * k, 0.72 * s * k, -0.7 * s * k, 0.98 * s, -0.16 * s * k);
+      ctx.quadraticCurveTo(0, 0.34 * s, -0.98 * s, -0.16 * s * k);
+      ctx.closePath();
+    };
+    ctx.fillStyle = "#1f2a44"; body(1); ctx.fill();
+    ctx.save(); body(1); ctx.clip();
+    ctx.strokeStyle = "#fbdb87"; ctx.lineWidth = 0.09 * s;
+    ctx.beginPath(); ctx.moveTo(-0.9 * s, -0.12 * s);
+    ctx.bezierCurveTo(-0.66 * s, -0.6 * s, -0.33 * s, -0.76 * s, 0, -0.76 * s);
+    ctx.bezierCurveTo(0.33 * s, -0.76 * s, 0.66 * s, -0.6 * s, 0.9 * s, -0.12 * s); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.ellipse(back * 0.42 * s, -0.42 * s, 0.22 * s, 0.1 * s, back * 0.5, 0, TAU); ctx.fill();
     ctx.restore();
-    ctx.beginPath(); ctx.moveTo(-0.45 * s, 0.08 * s); ctx.lineTo(back * 0.12 * s, -1.0 * s); ctx.lineTo(0.45 * s, 0.08 * s); ctx.closePath(); ctx.stroke();
-    ctx.fillStyle = "#fbdb87"; star(ctx, back * 0.12 * s, -1.05 * s, 0.2 * s); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#1a0d0d"; ctx.lineWidth = 1.6; body(1); ctx.stroke();
+    ctx.fillStyle = "#fbdb87"; rr(ctx, -0.07 * s, -0.8 * s, 0.14 * s, 0.4 * s, 0.04 * s); ctx.fill(); ctx.stroke();
+    const cy = -0.36 * s, R = 0.34 * s;
+    ctx.fillStyle = paint[0]; ctx.beginPath();
+    for (let k = 0; k < 24; k++) { const a = (k * TAU) / 24, d = (k % 2 ? 0.9 : 1) * R; ctx.lineTo(Math.cos(a) * d, cy + Math.sin(a) * d); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    paint.slice(1).forEach((c, k) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, cy, R * 0.88 * (paint.length - 1 - k) / paint.length, 0, TAU); ctx.fill(); });
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, cy, R * 0.88 * (paint.length - 1) / paint.length, 0, TAU); ctx.stroke();
   },
   // A crown of marigolds for the Day of the Dead.
   marigold(ctx, back, s) {
@@ -600,12 +618,12 @@ export const LOGO_HATS = {
   hood: `<path d='M3 25C2 13 7 4 15 3c8 1 13 10 12 22-3-4-7-6-12-6S6 21 3 25z' fill='#1f7a47' ${K}/><path d='M15 3c5 1 11 7 12 22-2-3-4-5-7-5 1-7-1-13-5-17z' fill='rgba(0,0,0,.25)'/><path d='M9 20l6-3 6 3' fill='none' stroke='#c9d3dc' stroke-width='1.6'/><circle cx='15' cy='18' r='1.8' fill='#c9d3dc' ${K}/>`,
   pilgrim: `<ellipse cx='15' cy='22' rx='13' ry='3' fill='#2b2420' ${K}/><path d='M8 22L9.6 5h10.8L22 22z' fill='#2b2420' ${K}/><path d='M8.6 16h12.8v3.6H8.4z' fill='#4a3426'/><rect x='12.4' y='15.2' width='5.2' height='5.2' fill='none' stroke='#f5b041' stroke-width='1.4'/>`,
 };
-// The flag hat on the logo: the cone striped in the flag's colors, top stripe at the tip.
+// The flag hat on the logo: the bicorne with a cockade in the flag's colors, top stripe the outer ring.
 LOGO_HATS.flag = (paint = ["#ffffff"]) => {
-  const band = 23 / paint.length;
-  return "<defs><clipPath id='c'><path d='M6 24L16 1l9 23z'/></clipPath></defs><g clip-path='url(#c)'>" +
-    [...paint].reverse().map((c, k) => `<rect x='0' y='${(24 - (k + 1) * band).toFixed(2)}' width='30' height='${(band + 0.3).toFixed(2)}' fill='${c}'/>`).join("") +
-    `</g><path d='M6 24L16 1l9 23z' fill='none' ${K}/><path d='M16 0l1.2 2.6 2.8.3-2.1 1.9.6 2.8L16 6.2l-2.5 1.4.6-2.8L12 2.9l2.8-.3z' fill='#fbdb87' ${K}/>`;
+  const n = paint.length, R = 4.2;
+  return `<path d='M1 21C3 12 8.4 4.6 15 4.6S27 12 29 21Q15 15.4 1 21z' fill='#2a3658' ${K}/>` +
+    `<path d='M3.6 18.4C5.8 11.6 9.8 7 15 7s9.2 4.6 11.4 11.4' fill='none' stroke='#fbdb87' stroke-width='1.4' stroke-linecap='round'/>` +
+    paint.map((c, k) => `<circle cx='15' cy='12.6' r='${(k ? R * 0.86 * (n - k) / n : R).toFixed(2)}' fill='${c}'${k ? "" : " " + K}/>`).join("");
 };
 LOGO_HATS.marigold = `<rect x='2' y='19' width='26' height='4.4' rx='2.2' fill='#3a7d44' ${K}/>` +
   [[5, 16, 4, "#ff9f1c"], [25, 16, 4, "#ff9f1c"], [10, 12.5, 4.6, "#ffbf3f"], [20, 12.5, 4.6, "#ffbf3f"], [15, 9.5, 5.2, "#ff7a00"]]
