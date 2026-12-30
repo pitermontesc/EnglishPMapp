@@ -2,6 +2,7 @@
 // says words that have them, week by week. Worked out from the readings already saved (sessions and their
 // stories), so nothing new is stored. Pure functions.
 import { words, align, addDays } from "./text.js";
+import { storiesOfDay } from "./stories.js";
 
 const VOWELS = /[aeiouy]+/g;
 // Rough syllable count from spelling: vowel groups, minus a silent final e.
@@ -48,8 +49,7 @@ export function soundStats(sessions, lessonOf, today, weeks = 6) {
   for (let i = weeks - 1; i >= 0; i--) starts.push(addDays(thisWeek, -7 * i));
   const blank = () => ({ said: 0, missed: 0 });
   const by = {}; SOUNDS.forEach((s) => { by[s.id] = { weeks: starts.map(blank), total: blank(), misses: {} }; });
-  // A day may hold more than one story: the one on screen and the ones set aside in `past` (core/stories.js).
-  const reads = (sessions || []).flatMap((s) => [...(s.past || []), s].map((x) => ({ date: s.date, lesson: x.lesson, reads: x.reads })));
+  const reads = (sessions || []).flatMap((s) => storiesOfDay(s).map((x) => ({ date: s.date, lesson: x.lesson, reads: x.reads })));
   for (const s of reads) {
     const L = lessonOf ? lessonOf(s.lesson) : null;
     if (!L || !Array.isArray(L.sentences) || !s.date) continue;

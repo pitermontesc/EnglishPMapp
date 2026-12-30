@@ -12,6 +12,9 @@ export function extraKey(date, keys) {
   return date + "-" + n;
 }
 
+// Every story read on a saved day: the ones set aside first, then the one on screen at the end.
+export const storiesOfDay = (s) => (s ? [...(s.past || []), s] : []);
+
 // Moving to another story during the day. carried: the fresh session that keeps what the day earned,
 // with the story left behind already counted as bonus XP (dayCarried in main.js). The story left behind
 // is parked in `past` with its results. Coming back to a parked story brings its results back and takes

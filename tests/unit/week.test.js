@@ -80,6 +80,14 @@ describe("weekly review", () => {
     expect(f.missedWords).toEqual(["thirty ×2", "thieves ×2"]);
     expect(f.speak).toEqual(["yesterday I go to the office"]);
   });
+  it("counts the stories set aside during a day too: their missed words, their pace and their titles", () => {
+    const day = sess("2026-12-21", { reads: { 0: { heard: "x", total: 10, ms: 4000 } }, missed: ["thirty"],
+      past: [{ lesson: "L1", title: "Set aside", reads: { 0: { heard: "y", total: 10, ms: 6000 } }, missed: ["throne", "thirty"] }] });
+    const g = weekFacts({ sessions: [day], lessonOf: (id) => lessons[id], today, mistakes: [] });
+    expect(g.missedWords).toEqual(["thirty ×2", "throne"]);
+    expect(g.wpm).toBe(120); // 20 words in 10 seconds, not only the 150 of the story on screen
+    expect(g.stories).toEqual(["Set aside", "Story 2026-12-21"]);
+  });
   it("keeps this week's corrections and the mistakes mastered", () => {
     expect(f.newMistakes).toEqual([{ said: "I go yesterday", fix: "I went yesterday", why: "pasado" }]);
     expect(f.fixedMistakes).toBe(1); expect(f.openMistakes).toBe(2);

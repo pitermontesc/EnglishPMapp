@@ -3,7 +3,8 @@
 // what to practice this week). Pure functions; the card is in app/weekly-ui.js.
 import { addDays } from "./text.js";
 import { soundStats, weekStart } from "./sounds.js";
-import { paceOf } from "./pace.js";
+import { dayPace } from "./pace.js";
+import { storiesOfDay } from "./stories.js";
 
 export const DAYS = 7;
 // A review belongs to the week (Monday) it was written in: one a week, written again only on request.
@@ -20,8 +21,8 @@ export function weekFacts({ sessions, lessonOf, today, mistakes }) {
   const accs = (list) => list.map((s) => s.accuracy).filter((a) => a != null);
   const sum = (list, f) => list.reduce((a, s) => a + f(s), 0);
   const missed = {};
-  week.forEach((s) => (s.missed || []).forEach((w) => { const k = String(w).toLowerCase(); missed[k] = (missed[k] || 0) + 1; }));
-  const wpms = (list) => list.map((s) => paceOf(s.reads)).filter(Boolean);
+  week.forEach((s) => storiesOfDay(s).flatMap((x) => x.missed || []).forEach((w) => { const k = String(w).toLowerCase(); missed[k] = (missed[k] || 0) + 1; }));
+  const wpms = (list) => list.map(dayPace).filter(Boolean);
   // Sounds: this window against the one before, as two "weeks" of the same length.
   const shifted = week.map((s) => Object.assign({}, s, { date: today })).concat(prev.map((s) => Object.assign({}, s, { date: addDays(today, -DAYS) })));
   const sounds = soundStats(shifted, lessonOf, today, 2).map((x) => {
@@ -34,7 +35,7 @@ export function weekFacts({ sessions, lessonOf, today, mistakes }) {
     days: week.filter((s) => s.accuracy != null || (s.talks || []).length || s.speak).length,
     daysBefore: prev.filter((s) => s.accuracy != null || (s.talks || []).length || s.speak).length,
     accuracy: avg(accs(week)), accuracyBefore: avg(accs(prev)),
-    stories: week.map((s) => s.title).filter(Boolean).slice(0, 7),
+    stories: [...new Set(week.flatMap((s) => storiesOfDay(s).map((x) => x.title)).filter(Boolean))].slice(0, 7),
     wpm: avg(wpms(week)), wpmBefore: avg(wpms(prev)),
     talks: sum(week, (s) => (s.talks || []).length),
     listen: week.reduce((a, s) => (s.listen && s.listen.answers ? { right: a.right + (s.listen.right || 0), of: a.of + Object.keys(s.listen.answers).length } : a), { right: 0, of: 0 }),

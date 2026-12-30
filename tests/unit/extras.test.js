@@ -163,6 +163,8 @@ describe("reading speed", () => {
   it("pace of a story and by day", () => {
     const reads = { 0: { total: 10, ms: 4000 }, 1: { total: 10, ms: 4000 }, 2: { total: 10 } };
     expect(paceOf(reads)).toBe(150);
+    // a day with a story set aside: its takes count in the day's pace
+    expect(paceByDay([{ date: "2026-12-22", reads: { 0: { total: 10, ms: 4000 } }, past: [{ reads: { 0: { total: 10, ms: 6000 } } }] }])).toEqual([{ date: "2026-12-22", wpm: 120 }]);
     expect(paceByDay([{ date: "2026-12-21", reads }, { date: "2026-12-20", reads: { 0: { total: 12, ms: 6000 } } }, { date: "2026-12-19", reads: {} }]))
       .toEqual([{ date: "2026-12-20", wpm: 120 }, { date: "2026-12-21", wpm: 150 }]);
     expect(paceLabel(150).id).toBe("natural");

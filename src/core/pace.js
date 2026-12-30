@@ -2,6 +2,8 @@
 // microphone (app/mic.js): from the first to the last sound of the voice when the level is known (Mac app),
 // otherwise from when the first to the last word was recognized. Pure functions.
 
+import { storiesOfDay } from "./stories.js";
+
 // Words a minute for one take, or null when the take is too short or the time cannot be right.
 export function wpm(wordCount, ms) {
   if (!(wordCount >= 4) || !(ms >= 1000)) return null;
@@ -22,9 +24,11 @@ export function paceOf(reads) {
   for (const k in reads || {}) { const r = reads[k]; if (r && r.ms && wpm(r.total, r.ms)) { w += r.total; ms += r.ms; } }
   return ms ? wpm(w, ms) : null;
 }
+// The pace of a saved day, over every story read that day (the ones set aside too).
+export const dayPace = (s) => paceOf(storiesOfDay(s).flatMap((x) => Object.values(x.reads || {})));
 // One entry per day with a pace, oldest first: { date, wpm }.
 export function paceByDay(sessions) {
-  return (sessions || []).map((s) => ({ date: s.date, wpm: paceOf(s.reads) })).filter((d) => d.wpm).sort((a, b) => (a.date < b.date ? -1 : 1));
+  return (sessions || []).map((s) => ({ date: s.date, wpm: dayPace(s) })).filter((d) => d.wpm).sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 // How a pace sounds. Reading aloud, native speakers are around 150–170 words a minute.
 export function paceLabel(v) {
