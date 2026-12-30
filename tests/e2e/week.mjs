@@ -115,14 +115,22 @@ try {
   check("a new round starts clean", !/Round complete/.test(await text("#hands-pos")) && !/of 4 right/.test(await text("#hands-text")));
   await page.waitForFunction(() => document.getElementById("hands-text").textContent.length > 0);
   await page.click("#hands-pause");
-  check("Pause stops the voice and says so", /Resume/.test(await text("#hands-pause")) && /Paused/.test(await text("#hands-live")));
+  await waitText("#hands-live", /Paused/, 2000).catch(() => {}); // a take closing just then repaints the line a moment later
+  check("Pause stops the voice and says so", /Resume/.test(await text("#hands-pause")) && /Paused/.test(await text("#hands-live")), JSON.stringify(await text("#hands-live")));
   const before = (await h.spoken()).length;
   await shot("hands-run", "#hands");
   await pause(600);
   check("nothing more is said while paused", (await h.spoken()).length === before);
+  // Resume with nothing to hear: the sentence is said again and the microphone listens. Pause right then.
+  await page.click("#hands-pause");
+  await page.waitForFunction(() => document.getElementById("hands-mic").classList.contains("rec"), { timeout: 15000 });
+  await page.click("#hands-pause");
+  await pause(500);
+  check("paused while listening, it still says Paused once the microphone has closed", /Paused/.test(await text("#hands-live")) && !(await page.$eval("#hands-mic", (b) => b.classList.contains("rec"))), JSON.stringify(await text("#hands-live")));
+  const before2 = (await h.spoken()).length;
   await say(LESSON.sentences[0]);
   await page.click("#hands-pause");
-  await page.waitForFunction((n) => window.__spoken.length > n, {}, before);
+  await page.waitForFunction((n) => window.__spoken.length > n, {}, before2);
   check("Resume goes on", /Pause/.test(await text("#hands-pause")));
   await page.click("#hands-stop");
   await page.waitForFunction(() => !document.getElementById("hands-go").hidden);

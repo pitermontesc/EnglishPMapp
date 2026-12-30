@@ -51,7 +51,7 @@ function listen(text) {
     const target = words(text);
     pending = resolve;
     const ok = startRec({ key: "hf", btn: $("hands-mic"), live: $("hands-live"), target, phrases: expectedPhrases(text), quiet: 7000,
-      onRecState: (state) => { micState(state); if (state === "idle") setTimeout(() => settle(CUT), 0); }, // after done()/onEmpty() when they come
+      onRecState: (state) => { micState(state); if (state === "idle") setTimeout(afterTake, 0); }, // after done()/onEmpty() when they come
       done: (heard, how, okIdx) => {
         const res = align(target, words(heard)), seen = new Set(okIdx || []);
         const missed = target.filter((_, i) => !((res[i] && res[i].ok) || seen.has(i)));
@@ -63,6 +63,11 @@ function listen(text) {
   });
 }
 function settle(v) { const r = pending; pending = null; if (r) r(v); }
+// Once a take has closed. Closing clears the live line, so a pause made while listening says so again.
+function afterTake() {
+  settle(CUT);
+  if (round && round.paused) $("hands-live").textContent = "Paused.";
+}
 function micState(state) {
   const b = $("hands-mic");
   b.classList.toggle("rec", state === "rec"); b.classList.toggle("closing", state === "closing");
