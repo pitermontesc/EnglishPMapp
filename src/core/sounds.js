@@ -40,7 +40,7 @@ export function wordResults(sentence, read) {
   return target.map((w, i) => ({ w, ok: !!(res[i] && res[i].ok) || seen.has(i) }));
 }
 
-// sessions: saved days; lessonOf(id): the story a session was read from. Returns one entry per sound with
+// sessions: saved days, with the stories set aside during each day; lessonOf(id): the story a session was read from. Returns one entry per sound with
 // its last `weeks` weeks (oldest first, { start, said, missed, pct }), totals, a trend (change in points
 // between the first and the second half of the weeks that have data) and the words it missed most.
 export function soundStats(sessions, lessonOf, today, weeks = 6) {
@@ -48,7 +48,9 @@ export function soundStats(sessions, lessonOf, today, weeks = 6) {
   for (let i = weeks - 1; i >= 0; i--) starts.push(addDays(thisWeek, -7 * i));
   const blank = () => ({ said: 0, missed: 0 });
   const by = {}; SOUNDS.forEach((s) => { by[s.id] = { weeks: starts.map(blank), total: blank(), misses: {} }; });
-  for (const s of sessions || []) {
+  // A day may hold more than one story: the one on screen and the ones set aside in `past` (core/stories.js).
+  const reads = (sessions || []).flatMap((s) => [...(s.past || []), s].map((x) => ({ date: s.date, lesson: x.lesson, reads: x.reads })));
+  for (const s of reads) {
     const L = lessonOf ? lessonOf(s.lesson) : null;
     if (!L || !Array.isArray(L.sentences) || !s.date) continue;
     const wk = starts.indexOf(weekStart(s.date));

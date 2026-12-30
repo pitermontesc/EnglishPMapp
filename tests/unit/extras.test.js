@@ -136,6 +136,16 @@ describe("progress per sound", () => {
     expect(th.worst).toContain("think");
     expect(st.find((s) => s.id === "ed").missed).toBe(1);
   });
+  it("counts the stories set aside during the day too, not only the one on screen at the end", () => {
+    const L = { A: { sentences: ["They think the weather is better."] }, B: { sentences: ["We asked three questions."] } };
+    const day = { date: "2026-12-21", lesson: "B", reads: { 0: { heard: "we asked three questions", ok: [] } },
+      past: [{ lesson: "A", reads: { 0: { heard: "they sink the wedder is better", ok: [] } } }] };
+    const st = soundStats([day], (k) => L[k], "2026-12-21", 1);
+    const th = st.find((s) => s.id === "th");
+    expect(th.said).toBe(5); // they, think, the, weather from A (set aside) + three from B (on screen)
+    expect(th.missed).toBe(2);
+    expect(th.worst).toEqual(expect.arrayContaining(["think", "weather"]));
+  });
 });
 
 describe("reading speed", () => {
