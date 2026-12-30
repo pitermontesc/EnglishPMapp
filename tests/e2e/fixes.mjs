@@ -107,6 +107,15 @@ try {
     });
     check(w + "px: every button is at least 44px, none sticks out of the row, Listen keeps its name", row.small === 0 && row.out === 0 && !!row.name, JSON.stringify(row));
   }
+  const note = await page.evaluate(() => {
+    const box = document.getElementById("status"), a = document.getElementById("status-action");
+    document.getElementById("status-text").textContent = "Add your Anthropic API key to get a new story every day. Until then, practice with this one.";
+    a.textContent = "Open Settings"; a.href = "#settings"; a.hidden = false; box.hidden = false;
+    const t = document.getElementById("status-text").getBoundingClientRect(), r = a.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.hidden = true;
+    return { h: Math.round(r.height), under: r.top >= t.bottom - 1, wide: Math.round(t.width / b.width * 100) };
+  });
+  check("320px: the status note's action is a 44px target under the message, which keeps the width", note.h >= 44 && note.under && note.wide >= 70, JSON.stringify(note));
   await page.setViewport({ width: 1100, height: 1000 });
 
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));

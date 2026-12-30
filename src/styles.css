@@ -518,6 +518,11 @@ table.no-sound th:nth-child(2), table.no-sound td:nth-child(2) { display: none; 
   nav.tabs a { min-height: 44px; display: inline-flex; align-items: center; }
   button, button.pill, button.pill.quiet, .drill button.opt { min-height: 44px; }
   button.note-x { min-width: 44px; min-height: 44px; }
+  /* The status note: the message takes the width, its action goes under it as a 44px target. */
+  #status { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: start; }
+  #status-text { grid-column: 1; grid-row: 1; align-self: center; }
+  #status-close { grid-column: 2; grid-row: 1; margin: -10px -12px -10px 0; }
+  #status-action:not([hidden]) { grid-column: 1; grid-row: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin: -4px 0 -10px; }
   .field input, .field select { min-height: 44px; }
   .check { min-height: 44px; align-items: center; }
   .check input { margin-top: 0; }
