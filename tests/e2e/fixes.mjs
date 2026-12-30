@@ -116,6 +116,15 @@ try {
     return { h: Math.round(r.height), under: r.top >= t.bottom - 1, wide: Math.round(t.width / b.width * 100) };
   });
   check("320px: the status note's action is a 44px target under the message, which keeps the width", note.h >= 44 && note.under && note.wide >= 70, JSON.stringify(note));
+  // A button with an icon and a word lays them out side by side, with room between them.
+  const loose = [];
+  for (const r of ["today", "play", "review", "progress", "settings"]) {
+    await page.evaluate((x) => { location.hash = "#" + x; }, r); await pause(300);
+    loose.push(...(await page.evaluate(() => [...document.querySelectorAll("button")].filter((b) => b.offsetParent && b.querySelector(":scope > svg.i") && b.querySelector(":scope > span"))
+      .filter((b) => !/flex|grid/.test(getComputedStyle(b).display) || b.querySelector(":scope > svg.i").innerHTML.includes("undefined")).map((b) => b.id || b.className))));
+  }
+  await page.evaluate(() => { location.hash = "#today"; }); await pause(300);
+  check("every button with an icon draws it, beside its word", loose.length === 0, loose.join(", "));
   await page.setViewport({ width: 1100, height: 1000 });
 
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));

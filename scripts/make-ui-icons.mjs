@@ -28,6 +28,7 @@ const BUTTON = {
   arrow: "arrow-right", gift: "gift", check: "check", gamepad: "gamepad-2", turtle: "turtle", skip: "skip-forward", close: "x",
   ear: "ear", compare: "audio-lines", headphones: "headphones", eye: "eye", send: "send-horizontal", flag: "flag",
   sparkles: "sparkles", melody: "activity", walk: "footprints", ask: "message-circle-question", search: "search", plus: "plus",
+  pencil: "pencil", filetext: "file-text", book: "book-open", talk: "messages-square",
 };
 
 const inner = (name) => {
