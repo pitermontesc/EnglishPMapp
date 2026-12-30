@@ -969,6 +969,15 @@ button.mic { height: 56px; min-width: 170px; border-radius: 16px; font-size: 17p
 button.mic svg.i { width: 20px; height: 20px; }
 .reader button.pill, .reader button.icon { border-radius: 14px; height: 48px; }
 .reader button.icon { width: 48px; }
+/* The reader's row on a phone: the arrows keep their 48px, Listen shows only its icon (its word stays for
+   screen readers) and Read takes the room left, so nothing is squeezed or cut on a narrow screen. */
+.reader-main > button.icon { flex: none; }
+@media (max-width: 420px) {
+  .reader-main > button.mic { min-width: 0; flex: 1 1 auto; max-width: 240px; padding: 0 12px; }
+  .reader-main > button.mic span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reader-main > #r-listen { flex: none; width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .reader-main > #r-listen span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 button.mic.rec { background: linear-gradient(180deg, #fecaca, #f87171 50%, #dc2626); border-color: #fecaca; color: #2a0808; text-shadow: none; box-shadow: 0 4px 0 #8f1d1d; }
 button.mic.rec.metered { box-shadow: 0 4px 0 #8f1d1d, 0 0 0 calc(2px + var(--lvl, 0) * 14px) rgba(248, 113, 113, .3); }
 @media (prefers-reduced-motion: no-preference) { button.mic.rec:not(.metered) { animation: ring3d 1.4s ease-out infinite; } }

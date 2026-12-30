@@ -97,6 +97,18 @@ try {
   check("today's reading is saved under the new day", d1 !== d0 && !!all[d1] && Object.keys(all[d1].reads || {}).length === 1, Object.keys(all).join(","));
   check("yesterday's session is left as it was", Object.keys(all[d0].reads).length === 3);
 
+  section("5. On a narrow phone, the reader's buttons keep a size a finger can hit");
+  for (const w of [390, 320]) {
+    await page.setViewport({ width: w, height: 800 }); await pause(300);
+    const row = await page.evaluate(() => {
+      const box = (id) => document.getElementById(id).getBoundingClientRect(), m = document.querySelector(".reader-main").getBoundingClientRect();
+      const b = ["r-prev", "r-listen", "r-read", "r-next"].map(box);
+      return { small: b.filter((r) => r.width < 44 || r.height < 44).length, out: b.filter((r) => r.left < m.left - 1 || r.right > m.right + 1).length, name: document.getElementById("r-listen").textContent.trim() };
+    });
+    check(w + "px: every button is at least 44px, none sticks out of the row, Listen keeps its name", row.small === 0 && row.out === 0 && !!row.name, JSON.stringify(row));
+  }
+  await page.setViewport({ width: 1100, height: 1000 });
+
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 } catch (e) {
   check("the drill ran to the end", false, [e.message, ...String(e.stack || "").split("\n").filter((l) => l.includes("/tests/e2e/"))].slice(0, 4).join(" | "));
