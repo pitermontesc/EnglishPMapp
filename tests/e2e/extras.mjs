@@ -129,7 +129,8 @@ try {
     await page.waitForFunction((n) => document.getElementById("dz-pos").textContent.startsWith("Sentence " + n), { timeout: 5000 }, k + 1);
     await pause(400);
     const said = await page.evaluate(() => window.__spoken[window.__spoken.length - 1].text);
-    const t = k === 0 ? said.replace("widened", "widenned").replace("slowly", "slowley").replace("every", "evry") : said;
+    // The first one with spelling slips and its last word left out.
+    const t = k === 0 ? said.replace("widened", "widenned").replace("slowly", "slowley").replace("every", "evry").replace(/\s+\S+$/, "") : said;
     typed.push({ said, t });
     await page.type("#dz-input", t);
     await page.keyboard.press("Enter");
@@ -137,6 +138,8 @@ try {
     const res = await page.$eval("#dz-result", (e) => e.textContent);
     if (k === 0) await shot("dictation", "#dictation");
     if (k === 0) check("a spelling slip counts half and is shown", /\d+%/.test(res) && !res.startsWith("100%") && (await page.$$("#dz-result .sw.close")).length >= 1, res.slice(0, 80));
+    const last = said.split(/\s+/).pop().toLowerCase().replace(/[^a-z']/g, "");
+    if (k === 0) check("the word left out is named in words, not only marked", res.includes("Missing: " + last + "."), res.slice(-120));
     else check("sentence " + (k + 1) + " written right: 100%", res.startsWith("100%"), res.slice(0, 80));
     await page.keyboard.press("Enter"); // the Next button has the focus
   }

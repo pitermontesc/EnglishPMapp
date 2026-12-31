@@ -1467,7 +1467,7 @@ button.sp-quit:hover:not(:disabled) { color: var(--head); }
 .dz-line .sw { font-family: inherit; font-size: inherit; }
 .sw.close { background: rgba(252, 208, 98, .14); color: #fcd062; text-decoration: underline dotted #fcd062; text-underline-offset: 3px; }
 .sw.wrong { background: rgba(248, 113, 113, .16); color: var(--miss-text, var(--miss)); text-decoration: underline wavy var(--miss); text-underline-offset: 3px; }
-.sw.missing { color: var(--miss-text, var(--miss)); opacity: .8; text-decoration: line-through; }
+.sw.missing { color: var(--miss-text, var(--miss)); opacity: .8; text-decoration: underline dashed var(--miss); text-underline-offset: 3px; } /* a word to write, not one to cross out */
 .dz-rev-t { flex: 1; font-family: var(--font-story); }
 
 .special { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }

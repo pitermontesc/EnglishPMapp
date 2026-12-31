@@ -8,7 +8,7 @@ import { mergeSession } from "../../src/core/sync.js";
 import { soundsOf, soundStats, syllableCount, weekStart, wordResults } from "../../src/core/sounds.js";
 import { wpm, spokenMs, paceOf, paceByDay, paceLabel } from "../../src/core/pace.js";
 import { phraseId, notePhrase, gradePhrase, duePhrases } from "../../src/core/phrases.js";
-import { pickDictation, checkDictation, dictationXp } from "../../src/core/dictation.js";
+import { pickDictation, checkDictation, dictationXp, dictationNotes } from "../../src/core/dictation.js";
 import { sessionXp, statsOf, badgesOf, XP } from "../../src/core/game.js";
 
 const d = (y, m, day) => new Date(y, m - 1, day, 10);
@@ -224,6 +224,11 @@ describe("dictation", () => {
     expect(dictationXp(100)).toBe(4);
     expect(dictationXp(85)).toBe(2);
     expect(dictationXp(50)).toBe(0);
+  });
+  it("names every slip in words: misspelled, missing and extra", () => {
+    expect(dictationNotes(checkDictation("We widened the rollout on Tuesday.", "we widenned the big rollout tuesday")))
+      .toEqual(["You wrote: widenned → widened.", "Missing: on.", "Not in the sentence: big."]);
+    expect(dictationNotes(checkDictation("Nobody complained.", "Nobody complained."))).toEqual([]);
   });
 });
 

@@ -58,5 +58,15 @@ export function checkDictation(target, typed) {
   const pct = n ? Math.max(0, Math.floor(100 * (score - extra.length * 0.5) / n)) : 0;
   return { words: out, extra, pct };
 }
+// The notes under a graded sentence, in words: what was misspelled, what was left out and what is not in it.
+// Colors and the title on each word don't reach a phone or a screen reader, so every slip is named here.
+export function dictationNotes(g) {
+  const pick = (states) => g.words.filter((w) => states.includes(w.state)), out = [];
+  const wrote = pick(["close", "wrong"]).map((w) => w.typed + " → " + w.w), gone = pick(["missing"]).map((w) => w.w);
+  if (wrote.length) out.push("You wrote: " + wrote.join(", ") + ".");
+  if (gone.length) out.push("Missing: " + gone.join(", ") + ".");
+  if (g.extra.length) out.push("Not in the sentence: " + g.extra.join(", ") + ".");
+  return out;
+}
 // XP for one sentence: 4 when perfect, 2 at 80% or better.
 export function dictationXp(pct) { return pct >= 100 ? 4 : pct >= 80 ? 2 : 0; }
