@@ -40,7 +40,9 @@ const close = (t, h) => !!h && t.length >= 4 && distance(t, h) <= (t.length >= 8
 // and pct (0–100: right words count 1, close ones half).
 export function checkDictation(target, typed) {
   const t = words(target), h = words(typed).map(norm);
-  const n = t.length, m = h.length, cost = (a, b) => (a === b ? 0 : close(a, b) ? 0.5 : 1);
+  // A wrong word costs a hair over 1: when swapping words ties with "one extra, one missing", the alignment keeps
+  // the words written right in place ("the big rollout" for "the rollout on": big is extra, on is missing).
+  const n = t.length, m = h.length, cost = (a, b) => (a === b ? 0 : close(a, b) ? 0.5 : 1.001);
   const dp = Array.from({ length: n + 1 }, (_, i) => { const r = new Array(m + 1).fill(0); r[0] = i; return r; });
   for (let j = 0; j <= m; j++) dp[0][j] = j;
   for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)

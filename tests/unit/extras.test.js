@@ -231,6 +231,14 @@ describe("dictation", () => {
     expect(dictationNotes(checkDictation("Nobody complained.", "nobody really complained"))).toEqual(["Not in the sentence: really."]);
     expect(dictationNotes(checkDictation("Nobody complained.", "Nobody complained."))).toEqual([]);
   });
+  it("an extra word does not push the words written right out of place", () => {
+    const g = checkDictation("We widened the rollout on Tuesday.", "we widenned the big rollout tuesday");
+    expect(g.words.map((w) => w.state)).toEqual(["ok", "close", "ok", "ok", "missing", "ok"]);
+    expect(dictationNotes(g)).toEqual(["You wrote: widenned → widened.", "Missing: on.", "Not in the sentence: big."]);
+    expect(g.pct).toBe(66); // 4.5 of 6 words, less half a word for the extra one
+    // A plain swap is still a wrong word, not "one extra, one missing".
+    expect(checkDictation("We shipped it slowly.", "we sent it slowly").words.map((w) => w.state)).toEqual(["ok", "wrong", "ok", "ok"]);
+  });
 });
 
 describe("XP and badges for the extras", () => {
