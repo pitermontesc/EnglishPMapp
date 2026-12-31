@@ -47,6 +47,7 @@ function questionRow(q, i, picked) {
   row.appendChild(el("div", "q", (i + 1) + ". " + q.q));
   if (q.qEs) row.appendChild(es("div", "small hint", q.qEs));
   const opts = el("div", "row"), note = el("div", "small hint");
+  note.tabIndex = -1;
   q.options.forEach((o) => {
     const b = el("button", "opt", o);
     if (picked != null) { b.disabled = true; if (o === q.answer) b.classList.add("right"); else if (o === picked) b.classList.add("wrong"); }
@@ -65,6 +66,9 @@ function pick(i, option, btn) {
   s.right = listenScore(qs, s.answers).right;
   app.session.listen = s; app.saveSession();
   renderListen();
+  // The questions are drawn again, so the button pressed is gone: the focus goes to its note, which says right or not.
+  const note = $("ls-qs").children[i] && $("ls-qs").children[i].querySelector(".answer");
+  if (note) note.focus({ preventScroll: true });
   const right = option === qs[i].answer;
   renderGame({ anchor: $("ls-qs").children[i] || btn, tune: right ? "perfect" : "tap" });
   if (listenScore(qs, s.answers).done === qs.length && s.right === qs.length) G.burst("top", 90);

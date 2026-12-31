@@ -169,6 +169,7 @@ try {
   await press("#ls-qs .ls-q:nth-child(1) button", "A small group");
   await press("#ls-qs .ls-q:nth-child(2) button", "On Friday");
   check("answers are marked right and wrong", (await page.$$("#ls-qs .right")).length === 2 && (await page.$$("#ls-qs .wrong")).length === 1 && (await text("#ls-chip")) === "2/3 answered");
+  check("the focus stays on the question just answered (its note), not the top of the page", await page.evaluate(() => !!document.activeElement.closest("#ls-qs .ls-q:nth-child(2) .answer")), await page.evaluate(() => document.activeElement.tagName + "." + document.activeElement.className));
   check("one right answer is saved for today", ((await sessionNow()).listen || {}).right === 1);
   check("the questions are kept with the story", (Object.values(await stored("lessons"))[0].listen || []).length === 3);
   await shot("listen", "#listen");

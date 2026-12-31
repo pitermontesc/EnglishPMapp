@@ -292,6 +292,8 @@ const files = mkdtempSync(join(tmpdir(), "de-e2e-files-"));
     section("B16. Exercises, all correct");
     for (let i = 0; i < STARTER.drills.length; i++) await clickText("#drills .drill:nth-child(" + (i + 1) + ") button", STARTER.drills[i].answer);
     check("a right answer bounces as it is picked", (await page.$$("#drills button.right.just")).length === STARTER.drills.length);
+    // The buttons lock once answered; the keyboard focus must not fall back to the top of the page.
+    check("the focus lands on the answer's explanation, not the top of the page", await page.evaluate(() => !!document.activeElement.closest("#drills .drill:last-child .answer")), await page.evaluate(() => document.activeElement.tagName + "." + document.activeElement.className));
     check("each answer is explained in Spanish", (await page.$$eval("#drills .drill .es", (els) => els.map((e) => e.textContent))).join("|") === STARTER.drills.map((d) => d.whyEs).join("|"));
     check("the chip shows a perfect score", (await text("#drill-chip")) === STARTER.drills.length + "/" + STARTER.drills.length + " correct" && await page.$eval("#drill-chip", (c) => c.classList.contains("good")));
     await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".sent");

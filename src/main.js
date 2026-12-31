@@ -841,10 +841,12 @@ function renderDrills() {
   const box = $("drills"); box.textContent = "";
   (lesson.drills || []).forEach((d, i) => {
     const row = el("div", "drill"); row.appendChild(el("div", "q", (i + 1) + ". " + d.prompt));
+    // The answer disables its buttons, which drops the keyboard focus: it moves to the note, which then says right or not.
     const opts = el("div", "row"), note = el("div", "small hint");
+    note.tabIndex = -1;
     (d.options || []).forEach((o) => {
       const b = el("button", "opt", o);
-      b.onclick = () => { session.drills[i] = o; saveSession(); paint(); updateDrillChip(); Array.from(opts.children).forEach((x) => { if (x === b || x.classList.contains("right")) x.classList.add("just"); }); renderGame({ anchor: b, tune: o === d.answer ? "perfect" : "tap" }); };
+      b.onclick = () => { session.drills[i] = o; saveSession(); paint(); updateDrillChip(); Array.from(opts.children).forEach((x) => { if (x === b || x.classList.contains("right")) x.classList.add("just"); }); note.focus({ preventScroll: true }); renderGame({ anchor: b, tune: o === d.answer ? "perfect" : "tap" }); };
       opts.appendChild(b);
     });
     function paint() {
