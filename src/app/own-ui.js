@@ -98,7 +98,9 @@ export function wireOwn() {
   input.value = getSetting("ownText", "");
   setButton($("own-go"), "filetext", "Practice this text");
   $("own-go").onclick = practice;
-  $("own-clear").onclick = () => { input.value = ""; setSettings({ ownText: "" }); sentences = []; $("own-list").textContent = ""; $("own-reading").hidden = true; renderCount(); input.focus(); };
-  input.addEventListener("input", () => { $("own-count").textContent = input.value.length + "/" + MAX_CHARS; });
-  $("own-count").textContent = input.value.length + "/" + MAX_CHARS;
+  const count = () => { $("own-count").textContent = input.value.length + "/" + MAX_CHARS; };
+  // Clearing also empties the note and the character count (setting the value by code fires no input event).
+  $("own-clear").onclick = () => { input.value = ""; setSettings({ ownText: "" }); sentences = []; $("own-list").textContent = ""; $("own-reading").hidden = true; $("own-msg").textContent = ""; count(); renderCount(); input.focus(); };
+  input.addEventListener("input", count);
+  count();
 }

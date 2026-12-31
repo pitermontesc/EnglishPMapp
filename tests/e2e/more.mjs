@@ -217,6 +217,12 @@ try {
   await page.$eval("#own-input", (e, t) => { e.value = t; }, OWN);
   await page.$eval("#own-go", (b) => b.click());
   check("a text that fits clears the note", (await text("#own-msg")) === "", await text("#own-msg"));
+  await page.$eval("#own-input", (e, t) => { e.value = t; }, Array.from({ length: 34 }, (_, i) => "This is sentence number " + (i + 1) + ".").join(" "));
+  await page.$eval("#own-go", (b) => b.click());
+  await page.$eval("#own-clear", (b) => b.click());
+  check("Clear empties the text, the note and the character count", (await page.$eval("#own-input", (e) => e.value)) === "" && (await text("#own-msg")) === "" && (await text("#own-count")) === "0/3000" && (await page.$$("#own-list .own-row")).length === 0, (await text("#own-msg")) + " | " + (await text("#own-count")));
+  await page.$eval("#own-input", (e, t) => { e.value = t; }, OWN);
+  await page.$eval("#own-go", (b) => b.click());
 
   section("8. Difficulty in Settings, and the next day's story");
   await go("settings");
