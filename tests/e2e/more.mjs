@@ -159,12 +159,18 @@ try {
   section("6. Listening");
   await page.$eval("#listen", (e) => e.scrollIntoView());
   check("a story without questions offers to get them", await page.$eval("#ls-get", (b) => !b.hidden) && (await page.$$("#ls-qs .ls-q")).length === 0);
-  await page.evaluate(() => { window.__spoken.length = 0; });
+  // The first try fails (no connection); playing the story tries again and must clear that message.
+  await page.evaluate(() => { window.__offline = true; });
+  await page.click("#ls-get");
+  await waitText("#ls-msg", /\S/, 20000);
+  check("a failed try says so", /questions/i.test(await text("#ls-msg")), await text("#ls-msg"));
+  await page.evaluate(() => { window.__offline = false; window.__spoken.length = 0; });
   await page.click("#ls-play");
   await page.waitForFunction((n) => window.__spoken.length >= n, { timeout: 10000 }, LESSON.sentences.length);
   check("Play the story says every sentence, in order", JSON.stringify((await h.spoken()).slice(0, 3).map((s) => s.text)) === JSON.stringify(LESSON.sentences));
   await page.waitForFunction(() => document.querySelectorAll("#ls-qs .ls-q").length === 3, { timeout: 10000 });
   check("Claude wrote the questions while it played", (await claude()).some((c) => c.prompt.includes("Write listening comprehension questions")));
+  check("and the old failure message is gone", (await text("#ls-msg")) === "", await text("#ls-msg"));
   check("the text stays hidden", await page.$eval("#ls-text", (e) => e.hidden));
   await press("#ls-qs .ls-q:nth-child(1) button", "A small group");
   await press("#ls-qs .ls-q:nth-child(2) button", "On Friday");

@@ -93,7 +93,8 @@ function setPlay(on) { setButton($("ls-play"), on ? "stop" : "headphones", on ? 
 function getQuestions() {
   const lesson = L();
   if (!lesson || !app.sample || asking === lesson) return;
-  asking = lesson; renderListen();
+  // A new try clears the last failure, also when it starts from Play the story and not from the button.
+  asking = lesson; $("ls-msg").textContent = ""; renderListen();
   app.sample.askJSON(questionsPrompt(lesson), { effort: "low", skills: [] }).then((out) => {
     const qs = cleanQuestions(out && out.listen);
     if (!qs.length) throw { code: "invalid_json" };
@@ -109,6 +110,6 @@ export function wireListen() {
   $("ls-play").onclick = () => playStory(app.prefs.slow ? 0.75 : 0.95);
   setButton($("ls-slow"), "turtle"); $("ls-slow").onclick = () => playStory(0.7);
   $("ls-show").onclick = () => { shown = !shown; renderText(); };
-  $("ls-get").onclick = () => { $("ls-msg").textContent = ""; getQuestions(); };
+  $("ls-get").onclick = getQuestions;
   $("ls-xp").textContent = "+" + XP.listen + " XP for each right answer.";
 }
