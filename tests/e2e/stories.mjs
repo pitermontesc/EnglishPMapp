@@ -56,6 +56,11 @@ try {
   await shot("story-done", "#story-card");
 
   section("S2. An earlier story opens again from Your stories");
+  // Listening's questions for today's story fail first (no connection): that message is about today's story only.
+  await page.evaluate(() => { location.hash = "#play"; window.__offline = true; }); await pause(300);
+  await page.click("#ls-get");
+  await waitText("#ls-msg", /\S/, 20000);
+  await page.evaluate(() => { window.__offline = false; });
   await page.evaluate(() => { location.hash = "#progress"; }); await pause(300);
   const s1 = await shelf();
   await shot("shelf", ".stories-card");
@@ -66,6 +71,9 @@ try {
   check("it opens on Today, read from the start, marked as an earlier story", (await page.evaluate(() => location.hash)) === "#today" && /Story from/.test(await text("#lesson-kicker")) && (await h.scores()).every((x) => x === ""));
   if (process.env.SHOTS) await pause(1500);
   await shot("old-story", "#story-card");
+  await page.evaluate(() => { location.hash = "#play"; }); await pause(300);
+  check("Listening shows the earlier story without today's failure message", /The Old Deploy/.test(await text("#ls-title")) && (await text("#ls-msg")) === "", await text("#ls-msg"));
+  await page.evaluate(() => { location.hash = "#today"; }); await pause(300);
   check("Back to today's story shows; the XP of the day stays", await visible("#back-today") && (await xp()) === xpToday, (await xp()) + " vs " + xpToday);
   await readAll(OLD.sentences);
   const xpAfterOld = await xp();

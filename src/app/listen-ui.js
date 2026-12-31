@@ -100,11 +100,11 @@ function getQuestions() {
     if (!qs.length) throw { code: "invalid_json" };
     lesson.listen = qs;
     if (lessonKey(lesson)) app.save("lessons", lessonKey(lesson), lesson);
-  }).catch((e) => { $("ls-msg").textContent = app.aiError(e, "The questions"); })
+  }).catch((e) => { if (L() === lesson) $("ls-msg").textContent = app.aiError(e, "The questions"); }) // not under another story
     .finally(() => { if (asking === lesson) asking = null; if (L() === lesson) renderListen(); });
 }
-// Leaving the tab or a new story stops the playback.
-export function stopListen() { if (playing) { playing = 0; app.stopAudio(); setPlay(false); } shown = false; }
+// Leaving the tab or a new story stops the playback, and the last failure belongs to the story it was about.
+export function stopListen() { if (playing) { playing = 0; app.stopAudio(); setPlay(false); } shown = false; $("ls-msg").textContent = ""; }
 export function wireListen() {
   setPlay(false);
   $("ls-play").onclick = () => playStory(app.prefs.slow ? 0.75 : 0.95);
