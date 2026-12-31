@@ -226,8 +226,9 @@ describe("dictation", () => {
     expect(dictationXp(50)).toBe(0);
   });
   it("names every slip in words: misspelled, missing and extra", () => {
-    expect(dictationNotes(checkDictation("We widened the rollout on Tuesday.", "we widenned the big rollout tuesday")))
-      .toEqual(["You wrote: widenned → widened.", "Missing: on.", "Not in the sentence: big."]);
+    expect(dictationNotes(checkDictation("We widened the rollout on Tuesday.", "we widenned the rollout tuesday")))
+      .toEqual(["You wrote: widenned → widened.", "Missing: on."]);
+    expect(dictationNotes(checkDictation("Nobody complained.", "nobody really complained"))).toEqual(["Not in the sentence: really."]);
     expect(dictationNotes(checkDictation("Nobody complained.", "Nobody complained."))).toEqual([]);
   });
 });
