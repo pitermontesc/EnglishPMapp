@@ -151,9 +151,14 @@ function finishTalk() {
   me.finishing = true; me.seq++; me.busy = true; app.stopAudio();
   $("talk-game").hidden = true; $("talk-done").hidden = false;
   $("talk-done-title").textContent = me.scene.title;
-  const out = $("talk-feedback"); out.textContent = "Claude is reading your conversation…";
   $("talk-saved").textContent = "";
-  const id = me.scene.id + "@" + Date.now();
+  askFeedback(me, me.scene.id + "@" + Date.now());
+  setButton($("talk-again"), "talk", "New conversation");
+}
+// Claude's feedback on the conversation. When it fails, Try again asks once more with the same conversation:
+// the answers given are not lost, and their corrections still reach the notebook.
+function askFeedback(me, id) {
+  const out = $("talk-feedback"); out.textContent = "Claude is reading your conversation…";
   app.sample.ask(talkFeedbackPrompt(me.scene, me.history), { effort: "low", skills: ["grammar", "vocabulary"], onText: (u) => { out.textContent = visibleFeedback(u.text); } })
     .then((full) => {
       const fb = splitFeedback(full);
@@ -165,9 +170,14 @@ function finishTalk() {
       renderGame({ anchor: $("talk-done-title"), tune: "perfect" });
       G.chime("goal");
     })
-    .catch((e) => { out.textContent = app.aiError(e, "The feedback"); })
+    .catch((e) => {
+      if ($("talk-done").hidden) return; // the learner has left this screen
+      out.textContent = app.aiError(e, "The feedback");
+      const again = el("button", "pill", "Try again"); again.id = "talk-retry";
+      again.onclick = () => askFeedback(me, id);
+      out.append(" ", again); again.focus({ preventScroll: true });
+    })
     .finally(() => { if (talk === me) talk = null; });
-  setButton($("talk-again"), "talk", "New conversation");
 }
 function quitTalk() {
   if (!talk) return;

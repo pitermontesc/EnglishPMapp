@@ -146,9 +146,17 @@ try {
   await page.$eval(".topbar", (e) => { e.style.position = "relative"; });
   await shot("talk", "#talk");
   check("Claude's replies show as bubbles", /Did anything block you\?[\s\S]*What will you do today\?/.test(await text("#talk-log")) && (await page.$$("#talk-log .bubble.you")).length === 2);
+  // The feedback fails first (no connection): Try again asks once more with the same conversation.
+  await page.evaluate(() => { window.__offline = true; });
   await page.click("#talk-finish");
   await page.waitForSelector("#talk-done:not([hidden])");
+  await waitText("#talk-feedback", /No connection/, 20000);
+  check("a failed feedback offers Try again, without counting the conversation", !!(await page.$("#talk-retry")) && !((await sessionNow()).talks || []).length);
+  await page.evaluate(() => { window.__offline = false; });
+  await page.click("#talk-retry");
   await waitText("#talk-saved", /mistake notebook/, 10000);
+  const fbAsks = (await claude()).filter((c) => c.prompt.includes("The role-play conversation is over"));
+  check("Try again sends the same conversation", fbAsks.length >= 1 && /yesterday I fixed the login bug[\s\S]*nothing blocks me right now/.test(fbAsks.pop().prompt), String(fbAsks.length));
   await shot("talk-done", "#talk");
   check("Finish shows Claude's feedback without the hidden list", /I am agree with the plan -> I agree with the plan/.test(await text("#talk-feedback")) && !/@@FIXES/.test(await text("#talk-feedback")));
   check("its corrections join the notebook", Object.keys(await stored("mistakes")).length === 4 && Object.values(await stored("mistakes")).some((m) => m.source === "talk:Daily standup"));
