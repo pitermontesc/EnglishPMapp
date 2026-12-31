@@ -6,7 +6,7 @@ export const MAX_CHARS = 3000;
 export const MAX_SENTENCES = 30;
 
 // The sentences of a pasted text: split after . ! ? (and line breaks), very short bits joined to the next one.
-export function splitSentences(text) {
+export function splitSentences(text, max = MAX_SENTENCES) {
   const t = String(text || "").slice(0, MAX_CHARS).replace(/\r/g, "");
   const parts = [];
   t.split(/\n+/).forEach((para) => {
@@ -22,5 +22,10 @@ export function splitSentences(text) {
     out.push(s); carry = "";
   }
   if (carry) { if (out.length) out[out.length - 1] += " " + carry; else if (words(carry).length) out.push(carry); }
-  return out.filter((s) => words(s).length).slice(0, MAX_SENTENCES);
+  return out.filter((s) => words(s).length).slice(0, max);
+}
+// What the learner is told when the text has more sentences than a practice holds; "" when it all fits.
+export function leftOutNote(total, max = MAX_SENTENCES) {
+  const n = total - max;
+  return n > 0 ? "Only the first " + max + " sentences are here: " + (n === 1 ? "1 sentence was" : n + " sentences were") + " left out. To practice the rest, paste it as a new text." : "";
 }

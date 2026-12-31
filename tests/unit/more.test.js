@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { splitFeedback, visibleFeedback, fixesFromLines, noteMistakes, gradeMistake, dueMistakes, scoreFix, mistakeId, cleanFix, FIXES_MARK } from "../../src/core/mistakes.js";
 import { SCENES, turnPrompt, talkFeedbackPrompt, cleanLine, storyScene, TURNS } from "../../src/core/roleplay.js";
 import { cleanQuestions, listenScore, questionsPrompt } from "../../src/core/listen.js";
-import { splitSentences } from "../../src/core/own.js";
+import { splitSentences, leftOutNote } from "../../src/core/own.js";
 import { adaptLevel, finishedSince, levelPrompt, levelInfo, LEVELS } from "../../src/core/level.js";
 import { sessionXp, statsOf, badgesOf, XP } from "../../src/core/game.js";
 import { mergeSession, SYNC_COLLECTIONS } from "../../src/core/sync.js";
@@ -129,6 +129,13 @@ describe("your own text", () => {
   it("is empty for blank text and caps long text", () => {
     expect(splitSentences("   ")).toEqual([]);
     expect(splitSentences(Array.from({ length: 50 }, (_, i) => "This is sentence number " + i + ".").join(" "))).toHaveLength(30);
+  });
+  it("says how many sentences a long text left out", () => {
+    const long = Array.from({ length: 50 }, (_, i) => "This is sentence number " + i + ".").join(" ");
+    expect(splitSentences(long, Infinity)).toHaveLength(50);
+    expect(leftOutNote(50)).toBe("Only the first 30 sentences are here: 20 sentences were left out. To practice the rest, paste it as a new text.");
+    expect(leftOutNote(31)).toMatch(/: 1 sentence was left out\./);
+    expect(leftOutNote(30)).toBe("");
   });
 });
 

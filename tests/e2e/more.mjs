@@ -210,6 +210,13 @@ try {
   check("both readings count for today", ((await sessionNow()).own || []).length === 2 && (await text("#own-chip")) === "2/3 read");
   await page.reload({ waitUntil: "networkidle0" });
   check("the text is still there after reopening", (await page.$eval("#own-input", (e) => e.value)) === OWN);
+  // A text longer than a practice holds: the learner is told how much was left out.
+  await page.$eval("#own-input", (e, t) => { e.value = t; }, Array.from({ length: 34 }, (_, i) => "This is sentence number " + (i + 1) + ".").join(" "));
+  await page.$eval("#own-go", (b) => b.click());
+  check("a long text keeps 30 sentences and says 4 were left out", (await page.$$("#own-list .own-row")).length === 30 && /4 sentences were left out/.test(await text("#own-msg")), await text("#own-msg"));
+  await page.$eval("#own-input", (e, t) => { e.value = t; }, OWN);
+  await page.$eval("#own-go", (b) => b.click());
+  check("a text that fits clears the note", (await text("#own-msg")) === "", await text("#own-msg"));
 
   section("8. Difficulty in Settings, and the next day's story");
   await go("settings");

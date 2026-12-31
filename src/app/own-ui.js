@@ -4,7 +4,7 @@
 import { app } from "./ctx.js";
 import { getSetting, setSettings } from "../platform/storage.js";
 import { words, percent, grade, align } from "../core/text.js";
-import { splitSentences, MAX_CHARS } from "../core/own.js";
+import { splitSentences, leftOutNote, MAX_CHARS, MAX_SENTENCES } from "../core/own.js";
 import { phraseId } from "../core/phrases.js";
 import { XP } from "../core/game.js";
 import { $, el, setButton } from "../ui/dom.js";
@@ -81,11 +81,12 @@ function renderCount() {
 }
 function practice() {
   const text = $("own-input").value;
-  sentences = splitSentences(text);
+  const all = splitSentences(text, Infinity);
+  sentences = all.slice(0, MAX_SENTENCES);
   setSettings({ ownText: text.slice(0, MAX_CHARS) });
   const list = $("own-list"); list.textContent = "";
   sentences.forEach((s, i) => list.appendChild(row(s, i)));
-  $("own-msg").textContent = sentences.length ? "" : "Paste or write a few English sentences first.";
+  $("own-msg").textContent = sentences.length ? leftOutNote(all.length) : "Paste or write a few English sentences first.";
   $("own-reading").hidden = !sentences.length;
   renderCount();
   if (sentences.length) list.firstChild.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
